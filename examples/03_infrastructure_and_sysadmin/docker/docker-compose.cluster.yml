@@ -1,0 +1,66 @@
+# Docker Compose — multi-service cluster starter ({{PROJECT_NAME}})
+# Edge proxy → app replicas → cache → database, with explicit resource limits
+# and named networks. Replace {{…}} placeholders. Respect SYSTEM_INVENTORY.md.
+
+services:
+  proxy:
+    image: traefik:v3
+    restart: unless-stopped
+    command:
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "8080:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [edge]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: "256M" }
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.app.rule=Host(`{{APP_HOST}}`)"
+    networks: [edge, backend]
+    depends_on: [cache, db]
+    deploy:
+      replicas: 2
+      resources:
+        limits: { cpus: "1.0", memory: "512M" }
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: "256M" }
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "{{DB_NAME}}"
+      MYSQL_USER: "{{DB_USER}}"
+      MYSQL_PASSWORD: "{{DB_PASSWORD}}"
+      MYSQL_ROOT_PASSWORD: "{{DB_ROOT_PASSWORD}}"
+    volumes:
+      - "{{PROJECT_NAME}}_db:/var/lib/mysql"
+    networks: [backend]
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: "1G" }
+
+networks:
+  edge:
+    driver: bridge
+  backend:
+    driver: bridge
+    internal: true
+
+volumes:
+  "{{PROJECT_NAME}}_db":
