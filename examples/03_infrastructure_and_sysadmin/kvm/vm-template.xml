@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!-- libvirt/KVM domain template — {{PROJECT_NAME}}
+     Replace {{…}} placeholders. Create with: virsh define vm-template.xml -->
+<domain type="kvm">
+  <name>{{VM_NAME}}</name>
+  <memory unit="GiB">4</memory>
+  <currentMemory unit="GiB">4</currentMemory>
+  <vcpu placement="static">2</vcpu>
+
+  <os>
+    <type arch="x86_64" machine="q35">hvm</type>
+    <boot dev="hd"/>
+  </os>
+
+  <features>
+    <acpi/>
+    <apic/>
+  </features>
+
+  <cpu mode="host-passthrough"/>
+
+  <devices>
+    <disk type="file" device="disk">
+      <driver name="qemu" type="qcow2"/>
+      <source file="/var/lib/libvirt/images/{{VM_NAME}}.qcow2"/>
+      <target dev="vda" bus="virtio"/>
+    </disk>
+
+    <interface type="network">
+      <source network="default"/>
+      <model type="virtio"/>
+    </interface>
+
+    <graphics type="spice" autoport="yes"/>
+    <video>
+      <model type="virtio"/>
+    </video>
+
+    <console type="pty"/>
+  </devices>
+</domain>

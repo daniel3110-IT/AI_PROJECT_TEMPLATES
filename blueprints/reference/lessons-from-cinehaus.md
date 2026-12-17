@@ -15,7 +15,7 @@
 | L-6 | **Clients never throw** — `{ok,data,error}` + short timeout + fallback | `LlmBridge`/`ImageBridge` make AI optional, not a SPOF |
 | L-7 | **Server-side truth** — prices, rights, occupancy recomputed | `seats.php` + UNIQUE constraints stopped double bookings |
 | L-8 | **AI-agent friendly** — `AGENT.md`, clear folders, machine gates | quality held because the structure + DoD were explicit |
-| L-9 | **Budget-bounded containers** — CPU/RAM limits + healthchecks | 2 vCPU / 6 GB budget; without limits → OOM |
+| L-9 | **Budget-bounded containers** — CPU/RAM limits + healthchecks | 2 vCPU / 6 GB budget; without limits → OOM (note: KI_CINEHAUS removed its own limits again in Rev. 47 by client order) |
 | L-10 | **One language for code** — English from line one | German DB identifiers froze; two rename waves + alias map |
 
 ## B. Twenty optimization lessons (do these from day 1)

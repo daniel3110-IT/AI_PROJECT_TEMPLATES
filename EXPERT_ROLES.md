@@ -80,3 +80,19 @@ Every file in `roles/` contains these six sections so behaviour is predictable:
 
 Keep each persona file focused; if it grows past ~90 lines, move depth to a
 `blueprints/` or `skills/` file and link it.
+
+---
+
+## 4. Domain-agnostic artifacts & persona ownership (v1.2.0)
+
+The template ships a domain-agnostic layer (indexed in `DOMAIN_EXTENSIONS.md`). The
+roster itself is unchanged (**21 personas**); the new artifacts attach to existing
+owners:
+
+| Artifact | Primary owner | Load when… |
+|---|---|---|
+| `SYSTEM_INVENTORY.md` | `roles/architecture/senior-principal-infrastructure-architect.md` | host/tooling/port facts or capacity limits are needed |
+| `rules/3TIER_PIPELINE.md` | `roles/engineering/senior-automation-architect-engineer.md` | asset/AI escalation decisions (Tier 1 → 3) |
+| `scripts/asset_generator/` | `roles/engineering/senior-automation-architect-engineer.md` | deterministic icon/audio/diagram/3D placeholders |
+| `scripts/project_init/init_project.py` | `roles/engineering/senior-devops-engineer.md` | bootstrapping a new project by domain |
+| `examples/01–03_*` | `roles/strategy-management/lead-technical-strategist.md` | picking a domain starting point |

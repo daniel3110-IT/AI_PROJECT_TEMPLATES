@@ -1,0 +1,24 @@
+# LXD / LXC profile template — {{PROJECT_NAME}}
+# Create:  lxc profile create {{PROFILE_NAME}}
+# Apply:    lxc profile edit {{PROFILE_NAME}}  (paste below)
+#           lxc launch images:ubuntu/24.04 {{CT_NAME}} -p {{PROFILE_NAME}}
+
+name: {{PROFILE_NAME}}
+description: "{{PROJECT_NAME}} standard system-container profile"
+
+config:
+  limits.cpu: "2"
+  limits.memory: "2GiB"
+  limits.memory.enforce: soft
+  security.privileged: "false"
+  security.nesting: "false"
+
+devices:
+  root:
+    path: /
+    pool: default
+    type: disk
+  eth0:
+    name: eth0
+    network: lxdbr0
+    type: nic

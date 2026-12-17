@@ -1,4 +1,4 @@
-# Enterprise AI Project Template — v1.1.0
+# Enterprise AI Project Template — v1.2.0
 
 > A **universal, cost-optimized, AI-driven software engineering blueprint** for new
 > projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
@@ -53,12 +53,17 @@ git clone <this-repo-url> ../KI_PROJECT_TEMPLATES
 | `AGENTS.md` | Universal AI-agent contract (anti-regression, vertical-slice, context hygiene, Plan-before-Act, FE/BE boundary) |
 | `EXPERT_ROLES.md` | Roster of 21 expert personas + dynamic routing |
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
+| `SYSTEM_INVENTORY.md` | Canonical workstation hardware/OS/tools/AI stack/ports (single source of truth — reference or symlink, never duplicate) |
+| `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `roles/` | One file per expert + `_routing_matrix.md` (task→persona, tier→persona, conflict order) |
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
 | `workflows/` | 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
 | `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `reference/` |
 | `blueprints/` | architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
 | `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops |
+| `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
+| `examples/` | Domain examples: `01_software_engineering/`, `02_design_and_media/`, `03_infrastructure_and_sysadmin/` (each with `AGENT.md` + `PROJECT_CHARTER.md`) |
+| `scripts/` | Deterministic, stdlib-only helpers: `asset_generator/` (icon/audio/diagram/3D → SVG, PNG, WAV, OBJ) + `project_init/init_project.py` (bootstrap a new project by domain) |
 | `LICENSE` | MIT |
 
 ## 4. How to use the roles
@@ -123,6 +128,10 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 
 ## 9. Provenance, versions & license
 
+- **v1.2.0** (17.12.2026): documented the domain-agnostic layer already in the repo —
+  `SYSTEM_INVENTORY.md`, `DOMAIN_EXTENSIONS.md`, `rules/3TIER_PIPELINE.md`, `examples/`
+  (3 domain examples), `scripts/` (`asset_generator/`, `project_init/`); README folder
+  table + provenance updated (no curated policy files changed).
 - **v1.1.0** (16.12.2026): + `blueprints/api`, `blueprints/frontend`, `blueprints/backend`
   (FE↔BE separation), FE/BE boundary in `AGENTS.md` §2b + engineer role, FinOps optimization
   report + OpenRouter analyses, `TEMPLATE_INDEX.md` updates.
