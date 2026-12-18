@@ -62,3 +62,17 @@
 When personas disagree, precedence is:
 **Architect (quality gate) → Audit (compliance) → Engineer (feasibility) → PM (scope/time)**.
 The PM may override only with an explicit, recorded trade-off (ADR).
+
+## 4. Lead-to-Specialist chain of command (Rev. 52 model routing, Dec 2026)
+
+Two operating modes, strictly separated. **PLAN produces specs only; ACT executes them.**
+
+| Mode | Roles | Model (OpenRouter ID) | Output |
+|---|---|---|---|
+| **PLAN** | Lead Senior Software Engineer & Architect · Lead Senior DevOps Engineer & Architect · Product & Delivery Lead · Design & UI/UX Lead · FinOps & AI-Workflow Lead · QA & Release Lead | **`qwen/qwen3.6-plus`** (default) · escalation **`qwen/qwen4-max`** only with explicit approval (<5 % of plan tokens) | audit/architecture specs + Deepdrift reports (`docs/Deepdrift_Reports/`, ≤10 `.md`/cycle) with acceptance commands |
+| **ACT** | Senior Full-Stack & DevOps Implementer · UI/UX Craft Specialist · Documentation & Template Steward | **`deepseek/deepseek-v4.1-flash-1214`** (aux: `deepseek/deepseek-v4.1-flash`, `qwen/qwen3.6-flash`, `qwen/qwen4-35b-a3b`) | code/doc diffs strictly per plan + Proof-of-Work log |
+
+**Persona mapping (template roster → DSH roles):** `architecture/senior-principal-software-architect` → Lead Software Architect · `architecture/senior-principal-devops-architect` → Lead DevOps Architect · `strategy-management/lead-senior-project-manager` → Product & Delivery Lead · `design-ux/lead-designer` → Design & UI/UX Lead · `strategy-management/ai-engineering-lead` → FinOps & AI-Workflow Lead · `quality-docs/lead-senior-audit-specialist` → QA & Release Lead · `engineering/senior-software-engineer` + `senior-devops-engineer` → Full-Stack & DevOps Implementer · `design-ux/senior-ui-ux-designer` → UI/UX Craft Specialist · `quality-docs/senior-documentation-specialist` → Documentation & Template Steward.
+
+**Hard rules:** no auto-switch to any frontier model (stop + ask); 85/12/3 cost distribution (cheap/medium/frontier); Deepdrift report set is the hand-off artefact from PLAN to ACT.
+

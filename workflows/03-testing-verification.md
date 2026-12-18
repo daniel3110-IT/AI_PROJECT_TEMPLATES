@@ -50,3 +50,19 @@ if **zero new failures** appear. This is the heart of the anti-regression protoc
 - [ ] Layout verified where a UI exists (evidence attached).
 - [ ] Full existing suite: **zero new failures**.
 - [ ] Results recorded (command + outcome) in the task report.
+
+## 8. Proof of Work — "host gate open" is NOT done (Rev. 52 hardening)
+
+A gate that could not run in the agent environment is recorded as `SKIP (host gate: <exact command>)`
+and **blocks the DONE status** until it ran somewhere (CI runtime job or host):
+
+| Gate | Proof artefact |
+|---|---|
+| Syntax | `php -l` / `bash -n` / `py_compile` output |
+| Static | `code_audit.py` exit 0 + unit test discovery output |
+| Runtime | CI runtime job log (`services: mariadb`) or host-gate command+output |
+| UI / DOM | DOM assertions (rendered HTML) + screenshot review — "looks fine" is not evidence |
+| Scope | `git --no-pager diff --stat` limited to the task |
+
+**No false "passed" claims:** report `UNVERIFIED (host gate)` instead of implying success.
+**No retry loops:** the same gate failing twice → stop, report failing line + cause (≤2 lines), escalate.
