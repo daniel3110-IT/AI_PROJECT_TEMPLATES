@@ -1,8 +1,8 @@
-# Enterprise AI Project Template — v1.2.0
+# Enterprise AI Project Template — v1.5.0
 
 > A **universal, cost-optimized, AI-driven software engineering blueprint** for new
 > projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
-> Built from the hard-won lessons of `KI_CINEHAUS` (Rev. 11→45), generalized so no
+> Built from the hard-won lessons of AI_CINEHAUS_Cinemasystem_SASS (Rev. 11→45), generalized so no
 > project relearns them. **License: MIT · Language: English only.**
 
 This is a **GitHub template repository**, not a runnable app. It is the operating
@@ -18,13 +18,23 @@ turns those failure modes into enforceable contracts.
 | Failure mode | Guardrail |
 |---|---|
 | New module silently breaks an existing feature | `AGENTS.md` + `workflows/05-vertical-slice-protocol.md` |
-| Frontend code grows business logic / backend emits HTML | `AGENTS.md` §2b + `blueprints/frontend|backend/api` |
-| Token budget blown on over-reading | Context budgets + `finops/llm-token-optimization.md` |
-| 78 % of spend lands on 8 % of tokens (escalation sprawl) | `finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` + `model-routing-table.md` |
+| Frontend code grows business logic / backend emits HTML | `AGENTS.md` §2b + `blueprints/frontend/`, `blueprints/backend/`, `blueprints/api/` |
+| Token budget blown on over-reading | `TEMPLATE_INDEX.md` §2 context budgets + `finops/llm-token-optimization.md` |
+| 78 % of spend lands on 8 % of tokens (escalation sprawl) | `finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` + `finops/model-routing-table.md` |
 | Wrong experts activated (or all of them) | `roles/_routing_matrix.md` |
-| Over-engineering a simple app | `tiers/` matrix + questionnaire |
+| Over-engineering a simple app | `tiers/scaling_matrix.md` + `tiers/tier_selection_questionnaire.md` |
 | Core breaks when LDAP/mail/AI is down | `blueprints/architecture/decoupling-core-integrations.md` |
 | Secrets leaked into git | `blueprints/security/secrets-and-crypto.md` |
+| Agent loops endlessly on failing commands / rewrites whole files | `AGENTS.md` §2d (Anti-Drift & 3-Failure Circuit Breaker) |
+| Manual boilerplate copying for different AI IDEs | `adapters/` + `scripts/project_init/init_project.py` |
+| Model/infra choice made on a hunch — no cost visibility | `AGENTS.md` §2c Human-in-the-Loop Decision Gate + `scripts/audit/decision_advisor.py` |
+| Leaked API key / private key committed | `scripts/audit/secret_scanner.py` + `.github/workflows/template-lint.yml` |
+| Unhardened container stack or host | `blueprints/infrastructure/docker-compose-hardened.yml` + `blueprints/infrastructure/server-baseline-hardening.md` |
+| Docs, links or role counts drift out of sync | `scripts/audit/verify_repo_integrity.py` + `.github/workflows/template-lint.yml` |
+| Host exposed (`0.0.0.0` binds, open ports, weak SSH) | `roles/quality-docs/security-hardening-auditor.md` |
+| Infra change locks out the host / destroys state | `roles/architecture/senior-principal-infrastructure-architect.md` + `roles/engineering/sre-disaster-recovery.md` (safety protocol: `roles/_routing_matrix.md` §5) |
+| Context lost across fresh threads | `workflows/00-handoff-snapshot.md` + `adr/000-template.md` |
+| Data model / state machine discovered after coding starts | `blueprints/analysis/data-and-state-modeling.md` + `roles/architecture/discovery-domain-analyst.md` |
 | No verification before "done" | `workflows/03-testing-verification.md` |
 
 ## 2. Installation
@@ -35,62 +45,115 @@ turns those failure modes into enforceable contracts.
 3. Copy `AGENTS.md` to your project root; fill only the `«…»` project slots.
 4. Copy the `blueprints/`, `skills/`, `roles/` your tier activates (`scaling_matrix.md`).
 5. Copy `finops/cost-tracking-template.md` to `docs/finops/ledger.md` and fill the budget header.
-6. Run the Phase 0 checklist in your tier file (`tiers/tier1…tier4`).
+6. Start the decision log: copy `adr/000-template.md` to your project's `adr/0001-<decision>.md`.
+7. Run the Phase 0 checklist in your tier file (`tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`).
+8. (Optional) enable CI lint: copy `.github/workflows/template-lint.yml` + `scripts/audit/` into your repository.
 
 **Option B — Sibling reference library.**
 ```bash
-git clone <this-repo-url> ../KI_PROJECT_TEMPLATES
+git clone https://github.com/daniel3110-IT/AI_PROJECT_TEMPLATES.git ../AI_PROJECT_TEMPLATES
 # load files on demand via TEMPLATE_INDEX.md — never the whole tree
 ```
 
-**Option C — Absorb into an existing project.** Start with `AGENTS.md` +
-`workflows/05-vertical-slice-protocol.md` (they alone cut regressions), then `finops/`.
+**Option C — Absorb into an existing project (brownfield, non-destructive).** Adopt
+incrementally from the outside in — never a full-repo rewrite:
+1. **Anti-regression shield (5 min, zero code changes):** copy `AGENTS.md` +
+   `workflows/05-vertical-slice-protocol.md` + one adapter (`adapters/CLAUDE.md`,
+   `.cursorrules`, `.clinerules` or `copilot-instructions.md`).
+2. **FinOps & decision gate (10 min):** `finops/cost-tracking-template.md` →
+   `docs/finops/ledger.md` + `TEMPLATE_INDEX.md` — budget ceiling, 85/12/3, human
+   decision gate, grep-first / line-range reading.
+3. **Role & blueprint overlay (per task):** pick your tier
+   (`tiers/tier_selection_questionnaire.md`), then copy only the `roles/` + `blueprints/`
+   the next task needs; record legacy quirks as `ADR-001` (`adr/000-template.md`).
+4. **Automated guardrails:** copy `scripts/audit/secret_scanner.py` +
+   `scripts/audit/verify_repo_integrity.py` and scan the existing tree — zero LLM tokens.
+
+Full playbook (safe `cp` commands, manual vs. CLI notes, the copy-paste onboarding prompt,
+brownfield checklist): [`USAGE_GUIDE.md` → Adopting Into an Existing Project](USAGE_GUIDE.md#6-adopting-into-an-existing-project-brownfield-integration).
+
+**Option D — Interactive bootstrap CLI (fastest path for a new project).**
+```bash
+python3 scripts/project_init/init_project.py --interactive
+```
+Asks three scoping questions (complexity, hosting, multi-language UI), presents a
+comparison table of **Tier (1–4) + estimated monthly infra & AI-token cost**, and
+**waits for your decision** before copying a single file (`AGENTS.md` §2c). Only the
+chosen tier/domain artifacts are copied, the matching IDE adapter is installed,
+`docs/finops/ledger.md` is pre-filled with the tier's budget cap, and a "Next Steps"
+checklist is printed.
+
+Non-interactive (CI / agents):
+```bash
+python3 scripts/project_init/init_project.py --name MY_PROJECT --domain software \
+  --tier 2 --ide claude --target /path/to/new/project
+```
+Flags: `--domain software|design|infra`, `--tier 1-4`,
+`--ide claude|cursor|cline|copilot|all|none`, `--dry-run`, `--force`.
 
 ## 3. Folder structure
 
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | Universal AI-agent contract (anti-regression, vertical-slice, context hygiene, Plan-before-Act, FE/BE boundary) |
-| `EXPERT_ROLES.md` | Roster of 21 expert personas + dynamic routing |
+| `EXPERT_ROLES.md` | Roster of **27** expert personas + dynamic routing |
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
+| `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt |
 | `SYSTEM_INVENTORY.md` | Canonical workstation hardware/OS/tools/AI stack/ports (single source of truth — reference or symlink, never duplicate) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
-| `roles/` | One file per expert + `_routing_matrix.md` (task→persona, tier→persona, conflict order) |
+| `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |
+| `adapters/` | 4 thin entry-point wrappers (<35 lines each) for AI coding tools: `CLAUDE.md` (Claude Code) · `.cursorrules` (Cursor) · `.clinerules` (Cline / Roo Code) · `copilot-instructions.md` (→ `.github/`) — read `AGENTS.md` first, route via `TEMPLATE_INDEX.md`, obey §2c + §2d |
+| `roles/` | 27 personas in 5 category folders (`architecture/`, `engineering/`, `design-ux/`, `strategy-management/`, `quality-docs/`) + `_routing_matrix.md` — task→persona, tier→persona, domain-aware routing (`01_software_engineering`, `02_design_and_media`, `03_infrastructure_and_sysadmin`), conflict order, infrastructure safety protocol |
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
-| `workflows/` | 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
-| `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `reference/` |
-| `blueprints/` | architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
-| `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops |
+| `workflows/` | 00 handoff-snapshot · 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
+| `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `2026-12-14_*.md` (research notes) · `reference/` |
+| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
+| `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure) + `_manifest.md` |
 | `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
-| `examples/` | Domain examples: `01_software_engineering/`, `02_design_and_media/`, `03_infrastructure_and_sysadmin/` (each with `AGENT.md` + `PROJECT_CHARTER.md`) |
-| `scripts/` | Deterministic, stdlib-only helpers: `asset_generator/` (icon/audio/diagram/3D → SVG, PNG, WAV, OBJ) + `project_init/init_project.py` (bootstrap a new project by domain) |
+| `examples/` | Domain examples: `01_software_engineering/` · `02_design_and_media/` (storyboards/, assets/, Blender template) · `03_infrastructure_and_sysadmin/` (kvm/, lxc/, docker/, virtualbox/) — each with `AGENT.md` + `PROJECT_CHARTER.md` + `reference_run/` one-shot examples (`ADR-001-example.md`, `00-handoff-snapshot-example.md`, `ledger-example.md`) |
+| `scripts/` | Deterministic, stdlib-only helpers: `project_init/init_project.py` (**interactive + CLI bootstrapper**: recommends tier + est. monthly cost, human decides, copies only tier/domain artifacts, installs the IDE adapter, pre-fills the ledger) + `audit/` (verify_repo_integrity · secret_scanner · token_budget_estimator · decision_advisor) + `asset_generator/` (icon/audio/diagram/3D → SVG, PNG, WAV, OBJ) |
+| `.github/` | `workflows/template-lint.yml` — CI on push / PR / manual dispatch: repository integrity (`--strict`) + secret scan on Python 3.12 |
 | `LICENSE` | MIT |
 
 ## 4. How to use the roles
 
 1. **Route, don't activate all:** `roles/_routing_matrix.md` §1 maps task type → primary
    persona (+ supporting personas to load only when the task touches their area).
-2. **Tier default set:** `roles/_routing_matrix.md` §2 shows which personas are active per
-   tier (T1: 3–4 · T2: 6–8 · T3: 10–13 · T4: all 21).
-3. **Every persona file** defines responsibilities, mental model, decision framework,
+2. **Tier default set:** `roles/_routing_matrix.md` §2 defines the active personas per
+   tier — **T1: 3 · T2: 7 · T3: 17 · T4: all 27** (plus `opt` specialists, loaded only
+   when the task touches their area: +4 / +7 / +5 / 0).
+3. **Domain-based persona filter:** `roles/_routing_matrix.md` §5 adapts the set per
+   domain. `03_infrastructure_and_sysadmin` excludes UI/design/localization roles and
+   enforces the mandatory safety gate — **read-only discovery → snapshot/rollback plan →
+   execute → update `SYSTEM_INVENTORY.md`**. `02_design_and_media` activates the
+   visual/asset roles (`roles/design-ux/lead-designer.md`,
+   `roles/design-ux/senior-ui-ux-designer.md`) and enables `skills/localization-i18n/`
+   only when multi-language UI/media is required.
+4. **Every persona file** defines responsibilities, mental model, decision framework,
    quality gates and activation triggers — read its file, don't guess.
-4. **Conflicts:** Architect (quality gate) → Audit (compliance) → Engineer (feasibility)
-   → PM (scope/time); PM overrides only via a recorded ADR.
+5. **Conflicts:** Architect (quality gate) → Audit (compliance) → Engineer (feasibility)
+   → PM (scope/time); PM overrides only via a recorded ADR (`adr/000-template.md`).
+6. **Human-in-the-Loop Decision Gate:** model tiers, local-vs-cloud, infra/cost profiles
+   and optional integrations are never auto-selected — present options + cost +
+   recommendation, then the human chooses (`AGENTS.md` §2c; `scripts/audit/decision_advisor.py`).
 
 ## 5. FinOps guidelines (cost is a first-class NFR)
 
 - **85 / 12 / 3 distribution:** ~85 % of work on cheap/fast models, ≤12 % on medium/reasoning,
   ≤3 % on frontier — and only with a written Yes/No justification per task
-  (`finops/model-routing-table.md`, `FINOPS_MODEL_OPTIMIZATION_REPORT.md` §5 decision matrix).
-- **No automatic escalation:** stop and ask before switching upward.
+  (`finops/model-routing-table.md`, `finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` §5 decision matrix).
+- **No automatic escalation:** stop and ask before switching upward — escalation approvals
+  are gated by `roles/strategy-management/finops-controller.md`.
 - **Prompt caching on + prefix-stable prompts; line-range reads; grep first; fresh thread per task.**
 - **Budget ledger:** copy `finops/cost-tracking-template.md` → `docs/finops/ledger.md`;
   cap + alert thresholds 50/80/100 % + per-phase checkpoints; record actuals after every phase.
 - **Empirical warning (KI_CINEHAUS, Dec 2026):** $73.91 actual vs $16.88 counterfactual when
   the cheap tier had done the escalation-tier tokens → up to **77 % savings** by strict routing
-  (`FINOPS_MODEL_OPTIMIZATION_REPORT.md` §4).
+  (`finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` §4).
 - **Infra:** explicit CPU/RAM limits on every container + worst-case sum check
-  (`infrastructure-cost-control.md`).
+  (`finops/infrastructure-cost-control.md`).
+- **Estimate before spending:** `scripts/audit/token_budget_estimator.py --tier <N> --cost`
+  estimates context tokens and USD per tier; >2× budget = stop and narrow the scope.
 
 ## 6. Reading order (new team / new agent)
 
@@ -100,6 +163,14 @@ git clone <this-repo-url> ../KI_PROJECT_TEMPLATES
 4. `workflows/01-discovery-specification.md` — idea → spec.
 5. `workflows/05-vertical-slice-protocol.md` — the loop for *every* feature.
 6. Your tier's active artifacts only.
+
+**Resuming an active project in a fresh thread:** start with
+`workflows/00-handoff-snapshot.md` — it replaces a repo re-read; decisions that bind
+across threads live in `adr/` (`adr/000-template.md`).
+
+**Before the first vertical slice (data-heavy work):**
+`blueprints/analysis/data-and-state-modeling.md` (+ `roles/architecture/discovery-domain-analyst.md`)
+for the ERD, state machines and edge-case matrix.
 
 Do **not** read the whole repo. Load only what the current task and tier require —
 that is the point of the routing design (`TEMPLATE_INDEX.md` §2 context budgets).
@@ -125,9 +196,46 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 6. **Secrets only from env or an encrypted store** — proven by an automated scan.
 7. **Cost is a first-class NFR** — model routing + budget ledgers are part of design.
 8. **FE ↔ BE boundary** — contract-first API; frontend never holds business logic, backend never emits presentation.
+9. **Anti-drift & circuit breaker** — files stay under ~350 lines, edits are targeted diffs, and after 3 consecutive failures the agent stops, logs the root cause and asks the human (`AGENTS.md` §2d).
 
 ## 9. Provenance, versions & license
 
+- **v1.5.0** (19.12.2026): AI-tool **adapters** (`adapters/` — `CLAUDE.md`, `.cursorrules`,
+  `.clinerules`, `copilot-instructions.md`; <35 lines each, read `AGENTS.md` first);
+  **interactive cost-aware bootstrapper** `scripts/project_init/init_project.py`
+  (`--interactive` wizard recommends tier + est. monthly cost, the human decides;
+  `--tier/--domain/--ide`, selective tier/domain copy, adapter install, ledger pre-fill);
+  **Agent Anti-Drift & Circuit-Breaker Rules** in `AGENTS.md` §2d (350-line file cap,
+  diff-only edits, stop after 3 consecutive failures); **one-shot reference artifacts**
+  `examples/*/reference_run/` (`ADR-001-example.md`, `00-handoff-snapshot-example.md`,
+  `ledger-example.md` per domain); indexes, scaling matrix and `examples/README.md`
+  synchronized; **brownfield adoption playbook** — `USAGE_GUIDE.md` operational handbook
+  with the non-destructive 4-stage incremental path for existing projects (linked from
+  Option C above).
+- **v1.4.0** (19.12.2026): mandatory **Human-in-the-Loop Decision Gate** (`AGENTS.md` §2c;
+  enforced in `rules/3TIER_PIPELINE.md` + `finops/model-routing-table.md` §6) — options +
+  cost + recommendation, then the human decides; **dual-mode audit suite**
+  `scripts/audit/` (`verify_repo_integrity.py`, `secret_scanner.py`,
+  `token_budget_estimator.py`, `decision_advisor.py`; stdlib only, CI exit codes + human
+  `--interactive` modes); **CI** `.github/workflows/template-lint.yml` (push / PR /
+  `workflow_dispatch`); **hardened infrastructure blueprints**
+  `blueprints/infrastructure/` (`docker-compose-hardened.yml` with cost profiles A/B/C,
+  `server-baseline-hardening.md` with `at` rollback timer + hosting cost matrix);
+  rewritten `adr/000-template.md`, `workflows/00-handoff-snapshot.md`,
+  `blueprints/analysis/data-and-state-modeling.md` (Mermaid ERD + state diagrams);
+  indexes, scaling matrix and catalogs synchronized.
+- **v1.3.0** (19.12.2026): roster 21 → 27 — new specialist personas
+  (`architecture/discovery-domain-analyst`, `strategy-management/finops-controller`,
+  `engineering/ai-prompt-eval-engineer`, `engineering/sre-disaster-recovery`,
+  `engineering/network-edge-specialist`, `quality-docs/security-hardening-auditor`);
+  merged aliases — Technical Writer & Knowledge Curator →
+  `quality-docs/senior-documentation-specialist.md`, Infrastructure & Systems Architect →
+  `architecture/senior-principal-infrastructure-architect.md`, Platform & IaC Automation
+  Engineer → `engineering/senior-infrastructure-engineer.md`; conditional
+  `skills/localization-i18n/` (Design/Media + frontend only) and domain-aware routing
+  (`roles/_routing_matrix.md` §5, infrastructure safety protocol); new governance &
+  analysis templates `adr/000-template.md`, `workflows/00-handoff-snapshot.md`,
+  `blueprints/analysis/data-and-state-modeling.md`; index/tier registries refreshed.
 - **v1.2.0** (17.12.2026): documented the domain-agnostic layer already in the repo —
   `SYSTEM_INVENTORY.md`, `DOMAIN_EXTENSIONS.md`, `rules/3TIER_PIPELINE.md`, `examples/`
   (3 domain examples), `scripts/` (`asset_generator/`, `project_init/`); README folder

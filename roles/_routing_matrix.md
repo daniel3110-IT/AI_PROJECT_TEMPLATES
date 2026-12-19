@@ -7,8 +7,8 @@
 
 | Task type | Primary persona(s) | Supporting (load if the task touches their area) |
 |---|---|---|
-| Greenfield architecture / boundaries | `architecture/senior-principal-software-architect.md` | `architecture/senior-principal-system-architect.md` |
-| Infra/hosting/environments/IaC | `architecture/senior-principal-infrastructure-architect.md` | `engineering/senior-infrastructure-engineer.md` |
+| Greenfield architecture / boundaries | `architecture/senior-principal-software-architect.md` | `architecture/senior-principal-system-architect.md`, `architecture/discovery-domain-analyst.md` |
+| Infra/hosting/environments/IaC | `architecture/senior-principal-infrastructure-architect.md` | `engineering/senior-infrastructure-engineer.md`, `quality-docs/security-hardening-auditor.md` |
 | Cross-system integration / NFRs | `architecture/senior-principal-system-architect.md` | `engineering/senior-system-engineer.md` |
 | CI/CD topology / release strategy | `architecture/senior-principal-devops-architect.md` | `engineering/senior-devops-engineer.md` |
 | LLM/RAG/agent architecture, model choice | `architecture/elite-ai-systems-architect.md` | `engineering/senior-ai-engineer.md`, `strategy-management/ai-engineering-lead.md` |
@@ -16,7 +16,7 @@
 | Server/container implementation | `engineering/senior-infrastructure-engineer.md` | `security/*` |
 | OS/network/runtime troubleshooting | `engineering/senior-system-engineer.md` | `workflows/04` |
 | Pipeline/automation/deploy scripts | `engineering/senior-devops-engineer.md` | `blueprints/cicd/*` |
-| Prompt/RAG/bridge implementation | `engineering/senior-ai-engineer.md` | `finops/llm-token-optimization.md` |
+| Prompt/RAG/bridge implementation | `engineering/senior-ai-engineer.md` | `finops/llm-token-optimization.md`, `engineering/ai-prompt-eval-engineer.md` |
 | Build tooling / codegen / generators | `engineering/senior-automation-architect-engineer.md` | – |
 | Flows / layouts / components / a11y | `design-ux/senior-ui-ux-designer.md` | `blueprints/testing/layout-regression.md` |
 | Design system / brand / visual audit | `design-ux/lead-designer.md` | `senior-ui-ux-designer.md` |
@@ -28,6 +28,13 @@
 | Documentation / ADRs / runbooks | `quality-docs/senior-documentation-specialist.md` | – |
 | Code/security/compliance audit | `quality-docs/lead-senior-audit-specialist.md` | domain specialists |
 | Vendor/API/model research | `quality-docs/research-specialist.md` | – |
+| Pre-code discovery / domain modeling | `architecture/discovery-domain-analyst.md` | `workflows/01`, `skills/spec-writing/` |
+| Model-tier escalation / budget audit | `strategy-management/finops-controller.md` | `finops/*`, `skills/finops/` |
+| Prompt templates / JSON output / model-migration evals | `engineering/ai-prompt-eval-engineer.md` | `finops/llm-token-optimization.md` |
+| Host/network hardening / exposure gate | `quality-docs/security-hardening-auditor.md` | `blueprints/security/*`, `engineering/senior-system-engineer.md` |
+| Backups, DR, snapshots, rollback timers, post-mortem | `engineering/sre-disaster-recovery.md` | `workflows/04`, `architecture/senior-principal-infrastructure-architect.md` |
+| Advanced network edge (VPN, proxy, DNS, dual-stack) | `engineering/network-edge-specialist.md` | `architecture/senior-principal-infrastructure-architect.md` |
+| Multi-language UI / locale formatting | conditional skill `skills/localization-i18n/SKILL.md` (no persona) | `design-ux/senior-ui-ux-designer.md` — Design/Media + frontend only |
 
 ## 2. Tier → personas (default active set)
 
@@ -54,6 +61,12 @@
 | Lead Senior Project Manager | – | opt | ✅ | ✅ |
 | Lead Senior Audit Specialist | – | opt | ✅ | ✅ |
 | Research Specialist | opt | ✅ | ✅ | ✅ |
+| Discovery & Domain Analyst | opt | ✅ | ✅ | ✅ |
+| Security & Hardening Auditor | opt | opt | ✅ | ✅ |
+| AI Prompt & Eval Engineer | – | opt | ✅ | ✅ |
+| FinOps & Token-Routing Controller | opt | opt | ✅ | ✅ |
+| Site Reliability & Disaster Recovery Engineer | – | opt | ✅ | ✅ |
+| Network & Edge Specialist | – | – | opt | ✅ |
 
 `✅` active · `–` not active · `opt` load only if the task touches that area.
 
@@ -75,4 +88,29 @@ Two operating modes, strictly separated. **PLAN produces specs only; ACT execute
 **Persona mapping (template roster → DSH roles):** `architecture/senior-principal-software-architect` → Lead Software Architect · `architecture/senior-principal-devops-architect` → Lead DevOps Architect · `strategy-management/lead-senior-project-manager` → Product & Delivery Lead · `design-ux/lead-designer` → Design & UI/UX Lead · `strategy-management/ai-engineering-lead` → FinOps & AI-Workflow Lead · `quality-docs/lead-senior-audit-specialist` → QA & Release Lead · `engineering/senior-software-engineer` + `senior-devops-engineer` → Full-Stack & DevOps Implementer · `design-ux/senior-ui-ux-designer` → UI/UX Craft Specialist · `quality-docs/senior-documentation-specialist` → Documentation & Template Steward.
 
 **Hard rules:** no auto-switch to any frontier model (stop + ask); 85/12/3 cost distribution (cheap/medium/frontier); Deepdrift report set is the hand-off artefact from PLAN to ACT.
+
+## 5. Domain overrides (`02_design_and_media`, `03_infrastructure_and_sysadmin`)
+
+Domain packages live in `examples/01_software_engineering/` (default), `examples/02_design_and_media/`,
+`examples/03_infrastructure_and_sysadmin/`. The §1/§2 software core set stays valid — the
+domain adds or removes specialists **on top** of it.
+
+| Domain | Add / activate | Do NOT load |
+|---|---|---|
+| Software engineering (`01_…`, default) | §1/§2 unchanged; greenfield → `architecture/discovery-domain-analyst.md` | – |
+| Design & media (`02_…`) | `design-ux/lead-designer.md`, `design-ux/senior-ui-ux-designer.md`; conditional skill `skills/localization-i18n/SKILL.md` only when a locale set is requested | `engineering/network-edge-specialist.md`, `engineering/sre-disaster-recovery.md` (unless the project also ships infra) |
+| Infrastructure & sysadmin (`03_…`) | `architecture/senior-principal-infrastructure-architect.md`, `engineering/senior-infrastructure-engineer.md`, `engineering/senior-system-engineer.md`, `quality-docs/security-hardening-auditor.md`, `engineering/sre-disaster-recovery.md`; `engineering/network-edge-specialist.md` at T3–T4 only | `design-ux/*`, `skills/localization-i18n/` (**infra stays English-only**) |
+
+Tier 1 design/media projects still load only their 3–4 core personas; the design-ux pair
+replaces frontend blueprints rather than adding to them.
+
+**Infrastructure safety protocol (binding for every infra-domain persona — infra architect,
+infra engineer, system engineer, security & hardening auditor, SRE/DR, network-edge):**
+
+**read-only discovery → snapshot/rollback plan → execute → update `SYSTEM_INVENTORY.md`**
+
+1. **Read-only discovery** — inspect current state (`ip a`, `ufw status`, `docker ps`, `zpool status`); no mutation.
+2. **Snapshot / rollback plan** — snapshot or a timed rollback (e.g. `at`-scheduled revert) before executing.
+3. **Execute** — the smallest reversible, idempotent change.
+4. **Update `SYSTEM_INVENTORY.md`** — topology, ports, subnets, hosts/VM/containers, capacities.
 

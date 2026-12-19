@@ -64,6 +64,43 @@ Rules:
 
 ---
 
+## 2c. Human-in-the-Loop Decision Gate (Recommend + Cost First)
+
+**The AI agent MUST NOT auto-select or auto-execute a cost-, tier- or infrastructure-bearing
+decision.** Whenever a task involves choosing **model tiers**, **local vs. cloud execution**,
+**infrastructure/cost profiles**, or **optional integrations**:
+
+1. Present a comparison table — `Option | Best For | Est. Cost | Recommendation`.
+2. State a single **primary recommendation** and why.
+3. **Stop and ask the human user**; execute only the option the human chose.
+
+| # | Rule |
+|---|---|
+| 1 | No silent escalation, no "default to the paid model", no unapproved spend (`rules/3TIER_PIPELINE.md`). |
+| 2 | Costs are estimates with a dated basis (`finops/model-routing-table.md`); unknown cost ⇒ state that it is unknown. |
+| 3 | Record the human's choice + approved budget in the project `AGENTS.md` / ADR (`adr/000-template.md`). |
+| 4 | Tool support: `scripts/audit/decision_advisor.py` (interactive menu) and `scripts/audit/token_budget_estimator.py --cost` (estimate before the chat). |
+
+---
+
+## 2d. Agent Anti-Drift & Circuit-Breaker Rules
+
+Binding for every agent session. These rules bound file bloat, output-token waste and
+blind retry loops.
+
+| # | Rule | Enforcement |
+|---|---|---|
+| 1 | **Max-File-Size Guardrail (350-line cap)** — keep code modules, scripts and Markdown docs under ~350 lines; split into clean, single-responsibility modules *before* adding features | check `wc -l`; split before edit |
+| 2 | **Diff-Only / Targeted Edits** — never reprint entire unchanged files; output or apply only targeted diffs/patches | unified diff or replaced block (§4) |
+| 3 | **Stop-After-3-Failures Circuit Breaker** — a test, build command or shell operation fails 3 consecutive times → **STOP**; no 4th blind fix | log root cause via `workflows/04-debugging-postmortem.md`; present options + cost/risk; wait for explicit human approval |
+
+Rules:
+1. **350-line cap** — a file above ~350 lines invites context-window bloat and partial-read bugs. Split it into single-responsibility modules before extending it (the repo's own scripts obey this cap).
+2. **Diff-only** — reprinting an unchanged file wastes output tokens and risks accidental regressions; prefer a unified diff or the replaced block.
+3. **Circuit breaker** — after 3 consecutive failures: stop, capture the failing line + evidence, log the root cause per `workflows/04-debugging-postmortem.md`, present options with cost/risk impact, and wait for the human (§2c).
+
+---
+
 ## 3. Context hygiene (token discipline)
 
 1. **Grep before you read.** `grep -rn "symbol" <source dirs>` first; read files only after.
@@ -98,6 +135,8 @@ Rules:
 - [ ] Unit + integration tests pass; existing suite shows **zero new failures**.
 - [ ] UI (if any) verified — no layout/regression break.
 - [ ] Frontend/Backend boundary respected (§2b): versioned contract only; no business logic or DB access in the frontend.
+- [ ] Human-in-the-Loop Decision Gate respected where triggered (§2c): options + cost + recommendation presented; the human chose.
+- [ ] Anti-drift respected (§2d): touched files ≤ ~350 lines, diff-only edits, circuit breaker honoured.
 - [ ] No secret outside the secret store; no real credentials committed.
 - [ ] Diff limited to task scope (`git --no-pager diff --stat`).
 - [ ] Docs touched only where behaviour/files/schema changed.
@@ -113,5 +152,8 @@ Rules:
 - Rename routes/files/symbols without updating every reference and index.
 - "Fix" known baseline deviations without a stakeholder decision.
 - Add a dependency, model or paid API without a FinOps note (`finops/`).
+- Auto-select a model tier, cost/infra profile, local-vs-cloud path or optional integration without the Human-in-the-Loop Decision Gate (§2c).
+- Reprint a whole unchanged file instead of a targeted diff (§2d).
+- Attempt a 4th blind fix after 3 consecutive failures instead of stopping and escalating (§2d).
 - Put business logic or direct DB access in the frontend, or couple FE↔BE outside the versioned API contract (§2b).
 - Claim success you did not verify.

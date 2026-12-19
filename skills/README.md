@@ -14,6 +14,10 @@ lives in its own folder as `SKILL.md` with a metadata header (`tier`, `trigger`,
 | `testing/` | need tests for a change | unit/contract/integration tests + green result |
 | `debugging/` | something broke | root cause + regression test + (post-mortem) |
 | `finops/` | cost concern / new AI feature | routing + budget + ledger entries |
+| `localization-i18n/` | multi-language UI / locale formatting — **Design/Media + frontend only** | localized UI strings + locale/text-expansion checks |
+
+`localization-i18n/` is a **conditional skill** — never a persona, and never activated for
+pure infrastructure projects (`examples/03_infrastructure_and_sysadmin/` stays English-only).
 
 ## How a skill is used
 1. Confirm the trigger matches.

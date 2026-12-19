@@ -34,3 +34,22 @@ python3 scripts/project_init/init_project.py \
 
 Copies the domain example, substitutes `{{PROJECT_NAME}}`, and symlinks
 `SYSTEM_INVENTORY.md` into `<target>/docs/`.
+
+## `audit/` — dual-mode audit & decision suite (stdlib only)
+
+Every script runs non-interactively for CI/agents (exit codes `0`/`1`) and offers an
+`--interactive` human mode that falls back safely when stdin is not a TTY.
+
+| Script | Purpose | Example |
+|---|---|---|
+| `verify_repo_integrity.py` | broken relative links, role-count consistency, English-only heuristic, TEMPLATE_INDEX coverage | `python3 scripts/audit/verify_repo_integrity.py --strict` |
+| `secret_scanner.py` | leaked API keys, PEM keys, hardcoded secrets; honours `# secret-scan: ignore` | `python3 scripts/audit/secret_scanner.py --staged` |
+| `token_budget_estimator.py` | chars/words/tokens + USD cost across cheap/medium/frontier vs budgets | `python3 scripts/audit/token_budget_estimator.py README.md --tier 2 --cost` |
+| `decision_advisor.py` | Human-in-the-Loop Decision Gate menus (`AGENTS.md` §2c) → constraint snippet | `python3 scripts/audit/decision_advisor.py --category ai --json` |
+
+```bash
+python3 scripts/audit/verify_repo_integrity.py --interactive   # [y/N] role-count auto-sync
+python3 scripts/audit/secret_scanner.py --interactive          # [1] ignore · [2] append ignore comment · [3] abort
+python3 scripts/audit/token_budget_estimator.py --interactive  # numbered bundle menu + cost table
+python3 scripts/audit/decision_advisor.py --interactive        # ai / infra / tier decision menu
+```

@@ -7,16 +7,23 @@
 
 | Artifact | T1 | T2 | T3 | T4 |
 |---|:--:|:--:|:--:|:--:|
+| `workflows/00-handoff-snapshot.md` | opt | opt | opt | opt |
 | `workflows/01-discovery-specification.md` | ✅ | ✅ | ✅ | ✅ |
 | `workflows/02-architecture-incremental.md` | – | ✅ | ✅ | ✅ |
 | `workflows/03-testing-verification.md` | ✅ (basic) | ✅ | ✅ | ✅ (full) |
 | `workflows/04-debugging-postmortem.md` | ✅ | ✅ | ✅ | ✅ |
 | `workflows/05-vertical-slice-protocol.md` | ✅ | ✅ | ✅ | ✅ |
 
+`opt` for `workflows/00-handoff-snapshot.md` means only when resuming an active project in
+a fresh thread.
+
 ## 2. Blueprints
 
 | Artifact | T1 | T2 | T3 | T4 |
 |---|:--:|:--:|:--:|:--:|
+| `blueprints/analysis/data-and-state-modeling.md` | opt | ✅ | ✅ | ✅ |
+| `blueprints/infrastructure/docker-compose-hardened.yml` | opt | ✅ | ✅ | ✅ |
+| `blueprints/infrastructure/server-baseline-hardening.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/architecture/decoupling-core-integrations.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/architecture/contract-first-design.md` | – | ✅ | ✅ | ✅ |
 | `blueprints/architecture/database-migrations.md` | opt | ✅ | ✅ | ✅ |
@@ -52,12 +59,27 @@
 | `skills/testing/` | opt | ✅ | ✅ | ✅ |
 | `skills/debugging/` | ✅ | ✅ | ✅ | ✅ |
 | `skills/finops/` | opt | ✅ | ✅ | ✅ |
+| `skills/localization-i18n/` | – | opt | opt | opt |
+
+`opt` for `skills/localization-i18n/` means **Design/Media (`02_…`) or frontend UI only** —
+never `03_infrastructure_and_sysadmin` (infrastructure stays English-only).
 
 ## 5. Roles
 
 See `roles/_routing_matrix.md` §2 for the per-tier persona activation table.
 
-## 6. Escalation triggers — move up a tier when…
+## 6. Governance, audit & CI
+
+| Artifact | T1 | T2 | T3 | T4 |
+|---|:--:|:--:|:--:|:--:|
+| `adr/000-template.md` | opt | ✅ | ✅ | ✅ |
+| `scripts/audit/verify_repo_integrity.py` | ✅ | ✅ | ✅ | ✅ |
+| `scripts/audit/secret_scanner.py` | ✅ | ✅ | ✅ | ✅ |
+| `scripts/audit/token_budget_estimator.py` | ✅ | ✅ | ✅ | ✅ |
+| `scripts/audit/decision_advisor.py` | ✅ | ✅ | ✅ | ✅ |
+| `.github/workflows/template-lint.yml` | opt | ✅ | ✅ | ✅ |
+
+## 7. Escalation triggers — move up a tier when…
 
 | Signal | From → To |
 |---|---|
@@ -69,3 +91,11 @@ See `roles/_routing_matrix.md` §2 for the per-tier persona activation table.
 | Audit surface >1 team | T3 → T4 |
 
 Escalation is recorded in the project `AGENTS.md` + an ADR. Never downgrade silently.
+
+## 8. Bootstrap, adapters & reference examples
+
+| Artifact | T1 | T2 | T3 | T4 |
+|---|:--:|:--:|:--:|:--:|
+| `adapters/*` | ✅ | ✅ | ✅ | ✅ |
+| `scripts/project_init/init_project.py` | ✅ | ✅ | ✅ | ✅ |
+| `examples/*/reference_run/*` | opt | opt | opt | opt |

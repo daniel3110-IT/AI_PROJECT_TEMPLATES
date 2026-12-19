@@ -23,11 +23,11 @@
 | Governance | audit register, ADRs, change management, DR runbooks |
 
 ## 3. Active artifacts
-- Workflows: all five (full).
+- Workflows: all six (`00` resume only; full).
 - Blueprints: **all** (architecture, security, testing incl. integration envs, cicd, stacks).
 - FinOps: all four (full ledger + egress/DB optimization).
-- Roles: **all 21** (this is where the full roster is justified).
-- Skills: all six.
+- Roles: **all 27** (this is where the full roster is justified).
+- Skills: all seven (incl. conditional `localization-i18n`).
 
 ## 4. Phase 0 checklist
 - [ ] Tier recorded; `AGENTS.md` filled; monolith-vs-microservice decision as ADR.

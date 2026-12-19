@@ -1,0 +1,112 @@
+# docker-compose-hardened.yml — hardened baseline for a two-tier web stack (app + db)
+# Copy:     cp blueprints/infrastructure/docker-compose-hardened.yml docker-compose.yml
+# Validate: docker compose config
+#
+# Cost & Resource Profiles (choose ONE, then edit the values marked "Profile A")
+#   Profile A — Low-Cost / Homelab    : 2 vCPU / 4 GB total      (defaults below)
+#       app 1.00 cpu / 1024M · db 1.00 cpu / 2048M  → worst case 2 vCPU / 3 GB <= 4 GB
+#   Profile B — Standard Production   : 4 vCPU / 8–16 GB total
+#       app 1.50 cpu / 2048M · db 2.00 cpu / 6144M
+#   Profile C — High Availability     : multi-node / orchestrated
+#       one instance of this file per node; replicas + managed/HA database;
+#       app 2.00 cpu / 4096M · db 4.00 cpu / 12288M
+#
+# FinOps: every service MUST have explicit limits and the worst-case sum MUST fit the
+# host budget in SYSTEM_INVENTORY.md (finops/infrastructure-cost-control.md).
+# The profile choice is a human decision: AGENTS.md §2c · scripts/audit/decision_advisor.py.
+# ---------------------------------------------------------------------------------------
+
+name: ${COMPOSE_PROJECT_NAME:-app}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE must be set (e.g. registry.example/app:1.2.3)}
+    user: "10001:10001"                     # non-root — never run as root
+    read_only: true                         # immutable root filesystem
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      APP_ENV: ${APP_ENV:?APP_ENV must be set (dev|staging|prod)}
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL must be set}
+      APP_SECRET: ${APP_SECRET:?APP_SECRET must be set (inject from a secret store)}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"  # loopback only — publish via a reverse proxy
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - edge
+      - backend_internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"                      # Profile A · B: 1.50 · C: 2.00
+          memory: 1024M                     # Profile A · B: 2048M · C: 4096M
+        reservations:
+          cpus: "0.25"
+          memory: 256M
+
+  db:
+    image: postgres:16-alpine
+    # postgres:16-alpine runs as uid 70; the Debian image runs as 999 — set DB_UID/DB_GID
+    user: "${DB_UID:-70}:${DB_GID:-70}"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+      - /var/run/postgresql:size=16m,uid=70,gid=70
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    environment:
+      POSTGRES_USER: ${DB_USER:?DB_USER must be set}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set (inject from a secret store)}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME must be set}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"   # loopback only — drop this line if not needed
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - backend_internal                    # no direct route to the outside world
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          cpus: "1.00"                      # Profile A · B: 2.00 · C: 4.00
+          memory: 2048M                     # Profile A · B: 6144M · C: 12288M
+        reservations:
+          cpus: "0.25"
+          memory: 512M
+
+networks:
+  edge: {}                                  # ingress path (loopback publish only)
+  backend_internal:
+    internal: true                          # isolated: no external connectivity
+
+volumes:
+  db_data:

@@ -21,10 +21,11 @@
 Prefer a proven stack over novelty. No framework is *required*; pick what you can maintain.
 
 ## 3. Active artifacts (from the matrix)
-- Workflows: `01`, `03` (basic), `04`, `05`.
+- Workflows: `00` (fresh-thread resume), `01`, `03` (basic), `04`, `05`.
 - Blueprints: `security/secrets-and-crypto.md` (always); `architecture/decoupling-core-integrations.md` and `database-migrations.md` if you touch a DB.
 - FinOps: `llm-token-optimization.md` (always); `model-routing-table.md` if you use an LLM.
 - Roles: Senior Software Engineer, Senior UI/UX Designer, Senior Coordinator.
+  (opt: Discovery & Domain Analyst for greenfield/complex data modeling; Security & Hardening Auditor; FinOps & Token-Routing Controller; Research Specialist.)
 - Skills: `spec-writing`, `debugging`.
 
 ## 4. Phase 0 checklist

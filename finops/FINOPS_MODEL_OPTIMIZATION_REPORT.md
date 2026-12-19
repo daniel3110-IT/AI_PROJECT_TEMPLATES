@@ -124,7 +124,7 @@ escalation ≈ $0.26–1.05/1M, frontier ≈ $0.45/1M).*
 | P03 consolidation plan & regression risk review | **Mid** | No | dependency graph of paths/CI/GUI | ≈ $0.2–0.4 |
 | P03 *debugging breakage after moves* | **High** — only if failed twice | **Conditional Yes** (Qwen3.6 Plus, user approval) | cross-file runtime coupling (Control Center, executor, CI) | ≈ $0.5–2 (2–8 M) — capped by approval gate |
 | P04 Template audit (diff two suites, link check) | **Mid** | No | consistency/residue scan | ≈ $0.2–0.5 |
-| P04 README rewrite + copy/export to `KI_PROJECT_TEMPLATES/` | **Low** | No | text generation + rsync | ≈ $0.05–0.1 |
+| P04 README rewrite + copy/export to `AI_PROJECT_TEMPLATES/` | **Low** | No | text generation + rsync | ≈ $0.05–0.1 |
 | P05 MVP gates + roadmap stubs M1–M5 | **Mid** | No | planning, budget rows, acceptance criteria | ≈ $0.2–0.5 |
 | M1 Photo gallery (asset pipeline, WebP reuse) | **Low** + Mid review | No | reuses `ImageBridge`/`optimize_images.php` patterns | ≈ $0.3–1 per slice |
 | M2 UI/UX redesign (layout audit) | **Mid (vision)** | No | screenshot/layout checks with a cheap vision model suffice | ≈ $0.5–2 per page batch |

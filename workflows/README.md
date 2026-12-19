@@ -5,6 +5,7 @@ criteria** — you advance only when the criteria are met.
 
 | File | Covers | Use when |
 |---|---|---|
+| `00-handoff-snapshot.md` | compact state hand-off across fresh AI threads | resuming an active project in a new thread |
 | `01-discovery-specification.md` | vague idea → unambiguous spec | before any code |
 | `02-architecture-incremental.md` | isolation, dependency mapping, contract-first, incremental build | designing a feature/system |
 | `03-testing-verification.md` | unit, API contract, containerized integration, UI/layout regression | proving it works |

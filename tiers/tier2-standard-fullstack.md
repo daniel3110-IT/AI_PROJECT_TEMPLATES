@@ -20,11 +20,12 @@
 | Config | `.env` + a settings table for admin-tunable values |
 
 ## 3. Active artifacts
-- Workflows: all five.
+- Workflows: all six (`00` resume only).
 - Blueprints: `decoupling-core-integrations`, `contract-first-design`, `database-migrations`, `rbac-auth`, `frontend/frontend-architecture`, `backend/backend-architecture`, `api/api-contract`, `security/*`, `testing/test-pyramid`, `testing/layout-regression`, `cicd/*`.
 - FinOps: `llm-token-optimization`, `model-routing-table`, `cost-tracking-template`.
-- Roles: Software Engineer, UI/UX Designer, Coordinator, Software Architect, Documentation Specialist, Research Specialist.
-- Skills: `spec-writing`, `report-audit`, `refactor`, `testing`, `debugging`, `finops`.
+- Roles: Software Engineer, UI/UX Designer, Coordinator, Software Architect, Discovery & Domain Analyst, Documentation Specialist, Research Specialist.
+  (opt: Security & Hardening Auditor, FinOps & Token-Routing Controller, AI Prompt & Eval Engineer, SRE & Disaster Recovery Engineer, AI Engineer, PM, Audit Specialist.)
+- Skills: `spec-writing`, `report-audit`, `refactor`, `testing`, `debugging`, `finops` (+ conditional `localization-i18n`, UI only).
 
 ## 4. Phase 0 checklist
 - [ ] Tier recorded; `AGENTS.md` filled.

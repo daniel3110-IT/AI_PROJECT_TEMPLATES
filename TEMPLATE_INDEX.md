@@ -8,8 +8,22 @@
 | Task | Read (one) | Do NOT read |
 |---|---|---|
 | First contact / onboarding | `README.md` → `AGENTS.md` | everything else |
+| Bootstrap a new project (interactive wizard, recommends tier + monthly cost) | `scripts/project_init/init_project.py` | whole repo |
 | Choose project complexity | `tiers/tier_selection_questionnaire.md` → `tiers/scaling_matrix.md` | tier detail docs |
 | Plan a new feature | `workflows/01-discovery-specification.md` | blueprints |
+| Resume an active project in a fresh thread | `workflows/00-handoff-snapshot.md` | repo re-read, entire `workflows/` |
+| Model data & state before the first slice | `blueprints/analysis/data-and-state-modeling.md` + `roles/architecture/discovery-domain-analyst.md` | implementation blueprints |
+| Record a binding decision / governance override | `adr/000-template.md` | – |
+| Harden a container stack / server baseline | `blueprints/infrastructure/docker-compose-hardened.yml` + `blueprints/infrastructure/server-baseline-hardening.md` | app blueprints |
+| Audit the repository (links, role counts, English-only, index) | `scripts/audit/verify_repo_integrity.py` | whole repo |
+| Scan for leaked secrets | `scripts/audit/secret_scanner.py` | everything else |
+| Estimate context tokens & USD cost | `scripts/audit/token_budget_estimator.py --cost` | unrelated docs |
+| Human decision (AI tier / infra / project tier) | `scripts/audit/decision_advisor.py` | – |
+| CI lint (GitHub Actions) | `.github/workflows/template-lint.yml` | – |
+| Install an AI-tool adapter | `adapters/CLAUDE.md` · `adapters/.cursorrules` · `adapters/.clinerules` · `adapters/copilot-instructions.md` | other adapters until matched |
+| See a filled-in one-shot example (ADR · handoff · ledger) | `examples/01_software_engineering/reference_run/` · `examples/02_design_and_media/reference_run/` · `examples/03_infrastructure_and_sysadmin/reference_run/` | – |
+| Run an operator skill (spec / refactor / testing / debugging) | `skills/spec-writing/SKILL.md` · `skills/refactor/SKILL.md` · `skills/testing/SKILL.md` · `skills/debugging/SKILL.md` | other skills until matched |
+| Open your tier's Phase 0 checklist | `tiers/tier1-simple-mvp.md` · `tiers/tier2-standard-fullstack.md` · `tiers/tier3-multi-service.md` · `tiers/tier4-enterprise-distributed.md` | other tier files |
 | Implement a feature slice | `workflows/05-vertical-slice-protocol.md` + matching `blueprints/` | workflows 01–04 |
 | Architecture decision | `roles/architecture/*` + `blueprints/architecture/*` | design/ux, finops |
 | Frontend (UI) work | `blueprints/frontend/frontend-architecture.md` | backend internals |
@@ -20,14 +34,22 @@
 | Handle secrets / crypto | `blueprints/security/secrets-and-crypto.md` | everything else |
 | Add security headers | `blueprints/security/security-headers.md` | – |
 | Write tests | `workflows/03-testing-verification.md` + `blueprints/testing/*` | – |
-| Set up CI/CD | `blueprints/cicd/pipeline-and-gates.md` + `commit-conventions.md` | – |
+| Set up CI/CD | `blueprints/cicd/*` | – |
 | Debug a regression | `workflows/04-debugging-postmortem.md` | blueprints |
 | Control token/API cost | `finops/llm-token-optimization.md` + `finops/model-routing-table.md` | infra cost doc |
+| Approve an escalation / audit budgets | `roles/strategy-management/finops-controller.md` + `skills/finops/SKILL.md` | – |
 | Control infra cost | `finops/infrastructure-cost-control.md` + `cost-tracking-template.md` | model routing |
 | UI / layout regression check | `blueprints/testing/layout-regression.md` | – |
 | Which expert do I need? | `roles/_routing_matrix.md` | individual roles until selected |
+| Frame the domain before architecture | `roles/architecture/discovery-domain-analyst.md` | implementation blueprints |
+| Change prompts / migrate a model | `roles/engineering/ai-prompt-eval-engineer.md` | – |
+| Harden a host / gate an exposure | `roles/quality-docs/security-hardening-auditor.md` + `blueprints/security/*` | – |
+| Backups, DR, rollback timers, incident | `roles/engineering/sre-disaster-recovery.md` + `workflows/04-debugging-postmortem.md` | – |
+| Network edge (VPN, proxy, DNS, dual-stack) | `roles/engineering/network-edge-specialist.md` (T3–T4 only) | – |
+| Curate docs / ADRs / runbooks / styleguides | `roles/quality-docs/senior-documentation-specialist.md` | – |
+| Localize a UI (Design/Media + frontend only) | `skills/localization-i18n/SKILL.md` | infra docs — infra stays English-only |
 | Audit the codebase | `skills/report-audit/SKILL.md` + `roles/quality-docs/lead-senior-audit-specialist.md` | – |
-| Stack-specific reference | `blueprints/language-stacks/*` + `blueprints/reference/php-templates/` | – |
+| Stack-specific reference | `blueprints/language-stacks/*` + `blueprints/reference/*` (incl. `blueprints/reference/php-templates/`) | – |
 
 ## 2. Context budgets (enforce them)
 
@@ -57,14 +79,23 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 
 | Artifact family | T1 | T2 | T3 | T4 |
 |---|---|---|---|---|
+| `workflows/00-handoff-snapshot.md` | opt | opt | opt | opt |
 | `workflows/05-vertical-slice-protocol.md` | ✅ | ✅ | ✅ | ✅ |
 | `workflows/01-discovery-specification.md` | ✅ | ✅ | ✅ | ✅ |
 | `workflows/03-testing-verification.md` | ✅ (basic) | ✅ | ✅ | ✅ |
 | `workflows/02-architecture-incremental.md` | – | ✅ | ✅ | ✅ |
 | `workflows/04-debugging-postmortem.md` | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/analysis/*` | opt | ✅ | ✅ | ✅ |
 | `blueprints/architecture/*` | core only | ✅ | ✅ | ✅ |
 | `blueprints/security/*` | secrets | ✅ | ✅ | ✅ |
 | `blueprints/testing/*` | smoke | unit+contract | +integration | +staging parity |
 | `blueprints/cicd/*` | minimal | ✅ | ✅ | ✅ |
 | `finops/*` | token basics | +routing | +infra | full ledger |
-| `roles/*` | 3–4 | 6–8 | 10–13 | all 21 |
+| `blueprints/infrastructure/*` | opt | ✅ | ✅ | ✅ |
+| `adr/000-template.md` | opt | ✅ | ✅ | ✅ |
+| `scripts/audit/*` | ✅ | ✅ | ✅ | ✅ |
+| `.github/workflows/template-lint.yml` | opt | ✅ | ✅ | ✅ |
+| `adapters/*` | ✅ | ✅ | ✅ | ✅ |
+| `examples/*/reference_run/*` | opt | opt | opt | opt |
+| `scripts/project_init/init_project.py` | ✅ | ✅ | ✅ | ✅ |
+| `roles/*` | 3 (+4 opt) | 7 (+7 opt) | 17 (+5 opt) | all 27 |

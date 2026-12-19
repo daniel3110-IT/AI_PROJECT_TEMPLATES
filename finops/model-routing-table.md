@@ -46,3 +46,13 @@ for rare hard cases. **Prices change** — re-verify and re-date before relying 
 - Every routing decision cites the tier, not the brand.
 - Re-baseline this table at project start and on any billing surprise.
 - A feature whose cost ceiling is hit is routed cheaper before it is re-funded.
+
+## 6. Human-in-the-Loop gate (`AGENTS.md` §2c)
+
+- Before routing a task to a higher tier — or picking a model for a new feature — present
+  `Option | Best For | Est. Cost | Recommendation` with **estimated USD/token cost** and a
+  single primary recommendation, then **stop and ask the human**.
+- No approval = no escalation. The chosen option + approved budget are recorded in the
+  project `AGENTS.md` / ADR (`adr/000-template.md`).
+- Tooling: `scripts/audit/decision_advisor.py --category ai` ·
+  `scripts/audit/token_budget_estimator.py --cost`.

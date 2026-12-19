@@ -9,12 +9,13 @@ refactor/SKILL.md      | opt,T2,T3,T4 | code smell / structure change | behaviou
 testing/SKILL.md       | opt,T2,T3,T4 | need tests for a change       | unit/contract/integration tests | full suite green; new logic covered
 debugging/SKILL.md     | all        | something broke                 | root cause + regression test   | regression test fails-before/passes-after; no side effects
 finops/SKILL.md        | opt,T2,T3,T4 | cost concern / new AI feature | routing + budget + ledger      | ceiling set; ledger updated; routing documented
+localization-i18n/SKILL.md | opt,T2,T3,T4 | multi-language UI / locale formatting (design-media + frontend only) | localized UI + text-expansion checks | all keys translated; longest locale fits; no missing keys; never infra
 ```
 
 ## Validate coverage (bash)
 
 ```bash
-S="_project-templates/skills"
+S="_ai_project_templates/skills"
 while IFS='|' read -r path tier trigger outputs accept; do
   case "$path" in \#*|"") continue;; esac
   p="$S/$(echo "$path" | xargs)"

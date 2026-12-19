@@ -14,6 +14,9 @@
 7. **Define non-goals** (what is explicitly out of scope).
 8. **Write the spec** (template below) and get sign-off.
 
+Deep data modelling (ERD, state machines, edge-case matrix, out-of-scope) → adopt
+`roles/architecture/discovery-domain-analyst.md` before step 4.
+
 ## 2. Spec template (copy)
 
 ```

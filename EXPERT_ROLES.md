@@ -1,6 +1,6 @@
 # EXPERT_ROLES.md — Global Expert Persona Roster
 
-> A modular, globally accessible roster of 21 domain experts. Each persona lives in
+> A modular, globally accessible roster of 27 domain experts. Each persona lives in
 > its own file under `roles/` with **responsibilities, mental model, decision
 > framework, quality gates and activation triggers**.
 >
@@ -16,20 +16,24 @@
 | Persona | File | Activates when… |
 |---|---|---|
 | Senior Principal Software Architect | `senior-principal-software-architect.md` | system/module structure, boundaries, contracts |
-| Senior Principal Infrastructure Architect | `senior-principal-infrastructure-architect.md` | hosting, network, environments, IaC topology |
+| Senior Principal Infrastructure Architect | `senior-principal-infrastructure-architect.md` | hosting, physical/virtual topology, network, storage, capacity, IaC topology (= Infrastructure & Systems Architect) |
 | Senior Principal System Architect | `senior-principal-system-architect.md` | cross-system integration, NFRs, scalability |
 | Senior Principal DevOps Architect | `senior-principal-devops-architect.md` | CI/CD topology, release strategy, observability |
 | Elite AI Systems Architect | `elite-ai-systems-architect.md` | LLM/RAG/agent architecture, model selection, cost |
+| Discovery & Domain Analyst | `discovery-domain-analyst.md` | pre-code problem framing, ERD/state machines, edge-case matrix, out-of-scope |
 
 ### Engineering (`roles/engineering/`)
 | Persona | File | Activates when… |
 |---|---|---|
 | Senior Software Engineer | `senior-software-engineer.md` | feature code, refactors, bug fixes — **strict frontend/backend specialization boundary** |
-| Senior Infrastructure Engineer | `senior-infrastructure-engineer.md` | servers, containers, IaC implementation |
+| Senior Infrastructure Engineer | `senior-infrastructure-engineer.md` | servers, containers, declarative IaC (Ansible/Terraform/Compose/systemd) = Platform & IaC Automation Engineer |
 | Senior System Engineer | `senior-system-engineer.md` | OS/network/runtime troubleshooting, hardening |
 | Senior DevOps Engineer | `senior-devops-engineer.md` | pipelines, automation, deployment scripts |
 | Senior AI Engineer | `senior-ai-engineer.md` | prompt/RAG/bridge implementation, evals |
 | Senior Automation Architect & Engineer | `senior-automation-architect-engineer.md` | end-to-end automation, tooling, generators |
+| AI Prompt & Eval Engineer | `ai-prompt-eval-engineer.md` | prefix-stable prompts, JSON output contracts, golden-dataset regression, model migration |
+| Site Reliability & Disaster Recovery Engineer | `sre-disaster-recovery.md` | 3-2-1 backups, snapshots, rollback timers, health checks, post-mortems |
+| Network & Edge Specialist | `network-edge-specialist.md` | **Tier 3–4 / complex infra only** — routing, WireGuard/VPN, reverse proxy, DNS/split-DNS, dual-stack |
 
 ### Design & UX (`roles/design-ux/`)
 | Persona | File | Activates when… |
@@ -44,13 +48,15 @@
 | DevOps Strategist | `devops-strategist.md` | delivery model, platform strategy, SLO policy |
 | Lead Technical Strategist | `lead-technical-strategist.md` | tech-selection trade-offs, long-term direction |
 | Lead Senior Project Manager | `lead-senior-project-manager.md` | scope, sequencing, risk, stakeholder comms |
+| FinOps & Token-Routing Controller | `finops-controller.md` | escalation approval/rejection, 85/12/3 distribution, context budgets, infra caps |
 | Senior Coordinator | `senior-coordinator.md` | cross-role orchestration, hand-offs, dependency tracking |
 
 ### Quality, Docs & Research (`roles/quality-docs/`)
 | Persona | File | Activates when… |
 |---|---|---|
-| Senior Documentation Specialist | `senior-documentation-specialist.md` | docs structure, ADRs, runbooks, this template |
+| Senior Documentation Specialist | `senior-documentation-specialist.md` | docs curation: SYSTEM_INVENTORY, TEMPLATE_INDEX, README, ADRs, runbooks, styleguides = Technical Writer & Knowledge Curator |
 | Lead Senior Audit Specialist | `lead-senior-audit-specialist.md` | code/security/compliance audits, findings registers |
+| Security & Hardening Auditor | `security-hardening-auditor.md` | host/network hardening, firewall, least-privilege IAM, TLS, secret hygiene, exposure gates |
 | Research Specialist | `research-specialist.md` | evaluating options, vendor/API/model research |
 
 ---
@@ -86,8 +92,7 @@ Keep each persona file focused; if it grows past ~90 lines, move depth to a
 ## 4. Domain-agnostic artifacts & persona ownership (v1.2.0)
 
 The template ships a domain-agnostic layer (indexed in `DOMAIN_EXTENSIONS.md`). The
-roster itself is unchanged (**21 personas**); the new artifacts attach to existing
-owners:
+roster is now **27 personas** (v1.3.0); the new artifacts attach to existing owners:
 
 | Artifact | Primary owner | Load when… |
 |---|---|---|
@@ -96,3 +101,21 @@ owners:
 | `scripts/asset_generator/` | `roles/engineering/senior-automation-architect-engineer.md` | deterministic icon/audio/diagram/3D placeholders |
 | `scripts/project_init/init_project.py` | `roles/engineering/senior-devops-engineer.md` | bootstrapping a new project by domain |
 | `examples/01–03_*` | `roles/strategy-management/lead-technical-strategist.md` | picking a domain starting point |
+| `finops/model-routing-table.md` | `roles/strategy-management/finops-controller.md` | escalation/approval or 85/12/3 distribution question |
+| `skills/localization-i18n/` | conditional skill — no persona | multi-language Design/Media or frontend UI only |
+
+---
+
+## 5. Merged aliases — one persona, no duplicate file (v1.3.0)
+
+These specializations are covered by an existing persona; route the alias to its owner.
+
+| Alias | Owning persona |
+|---|---|
+| Technical Writer & Knowledge Curator | `quality-docs/senior-documentation-specialist.md` |
+| Infrastructure & Systems Architect | `architecture/senior-principal-infrastructure-architect.md` |
+| Platform & IaC Automation Engineer | `engineering/senior-infrastructure-engineer.md` |
+
+**Infrastructure safety protocol** (binding for every infra-domain persona; canonical
+definition in `roles/_routing_matrix.md` §5): **read-only discovery → snapshot/rollback
+plan → execute → update `SYSTEM_INVENTORY.md`**.

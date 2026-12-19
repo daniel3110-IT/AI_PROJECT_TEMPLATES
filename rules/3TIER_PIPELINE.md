@@ -57,11 +57,13 @@ Escalate when local hardware is insufficient or when specialized model benchmark
 | **Groq** | Fast text inference | Free |
 | **Freesound** | SFX / audio assets | Free |
 
-**Escalation gate (MANDATORY before any paid call):**
-1. State *why* Tier 1 and Tier 2 are insufficient.
-2. Estimate cost (tokens / minutes / images) and expected benefit.
-3. Get explicit user approval for paid calls.
-4. Prefer free tiers first (HF / Groq / Freesound) before paid.
+**Human decision gate (MANDATORY before Tier 1 → Tier 2 or Tier 3 — `AGENTS.md` §2c):**
+1. State *why* the lower tier is insufficient.
+2. Present a comparison table — `Option | Best For | Est. Cost | Recommendation` — with
+   **estimated USD and token** cost (estimate: `scripts/audit/token_budget_estimator.py --cost`).
+3. State one clear recommendation, then **stop and ask the human** — no approval, no escalation.
+4. Record the human's choice + approved budget in the project `AGENTS.md` / ADR (`adr/000-template.md`).
+5. Prefer free tiers first (HF / Groq / Freesound) before paid.
 
 ---
 
@@ -77,3 +79,6 @@ Need an asset?
                  │ no
                  └─ Re-scope requirement or return to Tier 1 placeholder
 ```
+
+**At every escalation arrow** (1→2 and 2→3): present options + estimated USD/token cost +
+one recommendation → the **human decides** (`AGENTS.md` §2c; `scripts/audit/decision_advisor.py`).
