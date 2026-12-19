@@ -1,255 +1,255 @@
-# OpenRouter + Lokale KI – Architektur-, Recherche- & Reorganisations-Ergebnis
+# OpenRouter + Local AI – Architecture, Research & Reorganization Result
 
-| Feld | Wert |
+| Field | Value |
 | :--- | :--- |
-| **Stand** | 2026-12-14 |
-| **Bezug** | `2026-12-14_anforderungen_openrouter-lokale-ki.md` (ehem. `00Wichtig/openrouter-lokale-ki-anforderungsplan.md`) |
-| **Zielsystem** | AMD Ryzen 7 7735U (8C/16T), Radeon 680M (RDNA2, gfx1035, iGPU/UMA), 64 GB RAM (61 GiB nutzbar), Linux; VS Code läuft als **Flatpak** |
-| **Datenquellen** | Dateisystem-Audit von `00Wichtig` (43 Dateien / 9 Ordner), OpenRouter-Doku (Provider Routing, Model Fallbacks, Limits, ZDR, Presets, Latest Resolution, FAQ), Live-Katalog `GET /api/v1/models` (469 Modelle, abgerufen 2026-12-14), LiteLLM-Doku (Reliability/Fallbacks, OpenRouter-Provider) |
-| **Begleitdateien** | `config/litellm-config.yaml`, `config/ollama.env`, `scripts/bench_local.py`, `../../00_Meta/reorganize_00wichtig.py` |
+| **As of** | 2026-12-14 |
+| **Related to** | `2026-12-14_anforderungen_openrouter-lokale-ki.md` (formerly `00Wichtig/openrouter-lokale-ki-anforderungsplan.md`) |
+| **Target system** | AMD Ryzen 7 7735U (8C/16T), Radeon 680M (RDNA2, gfx1035, iGPU/UMA), 64 GB RAM (61 GiB usable), Linux; VS Code runs as a **Flatpak** |
+| **Data sources** | File-system audit of `00Wichtig` (43 files / 9 folders), OpenRouter docs (provider routing, model fallbacks, limits, ZDR, presets, latest resolution, FAQ), live catalog `GET /api/v1/models` (469 models, retrieved 2026-12-14), LiteLLM docs (reliability/fallbacks, OpenRouter provider) |
+| **Companion files** | `config/litellm-config.yaml`, `config/ollama.env`, `scripts/bench_local.py`, `../../00_Meta/reorganize_00wichtig.py` |
 
-> **Hinweis zur Belastbarkeit:** Preise und Modell-IDs stammen aus dem Live-Katalog vom 2026-12-14 und ändern sich laufend (bei DeepSeek gibt es z. B. tageszeitabhängige Preise per `pricing.overrides`). Token/s-Angaben für die lokale Hardware sind **physikalisch hergeleitete Schätzungen** (Speicherbandbreite ÷ aktive Modellgröße). Sie müssen in Roadmap-Phase 1 mit `scripts/bench_local.py` gemessen werden.
+> **Note on reliability:** Prices and model IDs come from the live catalog of 2026-12-14 and change continuously (for DeepSeek, for example, prices depend on the time of day via `pricing.overrides`). Token/s figures for the local hardware are **physically derived estimates** (memory bandwidth ÷ active model size). They must be measured with `scripts/bench_local.py` in roadmap phase 1.
 
 ---
 
 ## 1. Management Summary
 
-### 1.1 Kurzfazit
+### 1.1 Brief conclusion
 
-Der bestehende Anforderungsplan ist **inhaltlich solide bei der Aufgaben-/Tier-Einordnung** (7 Aufgabenfelder × 3 Kostenstufen). Für einen belastbaren Betrieb fehlen ihm aber vier Dinge:
+The existing requirements plan is **solid in substance regarding the task/tier classification** (7 task areas × 3 cost tiers). For reliable operation, however, it lacks four things:
 
-1. **Ein zentraler Einstiegspunkt (Gateway).** Heute würde jedes Tool (OpenCode, n8n, Skripte, CINEHAUS-KI-Modul) separat mit OpenRouter, Ollama oder LM Studio sprechen. Folgen: keine einheitliche Kostenkontrolle, keine Fallbacks über die Grenze lokal ↔ Cloud und kein zentrales Logging.
-2. **Datenklassifizierung & Datenschutz-Routing.** Der Plan sagt nichts darüber, *welche Daten* die Maschine verlassen dürfen. Das CINEHAUS-Projekt enthält Kundendaten, Secrets (`config.php`, `logindaten.txt`) und Zugangsdaten. Das ist DSGVO-relevant.
-3. **Konkrete, gepinnte Modell-Aliase.** „Günstig / Mittel / Teuer“ ist bisher nur beschrieben und nicht technisch umgesetzt.
-4. **Eine Hardware-Strategie, die zur iGPU passt.** Der Plan empfiehlt dichte 3B–14B-Modelle. Auf einer bandbreitenlimitierten iGPU mit 64 GB RAM sind **MoE-Modelle mit ca. 3–4 B aktiven Parametern** (z. B. `gpt-oss-20b`, `qwen3-coder-30b-a3b`, `gemma-4-26b-a4b`) deutlich überlegen. Sie liefern die Qualität eines 20–30B-Modells bei etwa der Geschwindigkeit eines 4B-Modells.
+1. **A single central entry point (gateway).** Today every tool (OpenCode, n8n, scripts, CINEHAUS AI module) would talk to OpenRouter, Ollama or LM Studio separately. Consequences: no uniform cost control, no fallbacks across the local ↔ cloud boundary and no central logging.
+2. **Data classification & privacy routing.** The plan says nothing about *which data* is allowed to leave the machine. The CINEHAUS project contains customer data, secrets (`config.php`, `logindaten.txt`) and credentials. That is GDPR-relevant.
+3. **Concrete, pinned model aliases.** "Budget / mid-tier / expensive" has so far only been described, not implemented technically.
+4. **A hardware strategy that fits the iGPU.** The plan recommends dense 3B–14B models. On a bandwidth-limited iGPU with 64 GB RAM, **MoE models with approx. 3–4 B active parameters** (e.g. `gpt-oss-20b`, `qwen3-coder-30b-a3b`, `gemma-4-26b-a4b`) are clearly superior. They deliver the quality of a 20–30B model at roughly the speed of a 4B model.
 
-### 1.2 Wichtigste Entscheidungen (Empfehlung)
+### 1.2 Key decisions (recommendation)
 
-| #   | Entscheidung                                                                                                                                                                                                         | Begründung                                                                                                                                                                                              |
-| :-- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| E1  | **LiteLLM Proxy** (Docker, `127.0.0.1:4000`) als einziges Gateway für alle Clients                                                                                                                                   | OpenAI-kompatibel, Fallbacks lokal → Cloud, Budgets pro Key, Spend-Logs, Caching; OpenRouter wird *ein* Backend unter mehreren                                                                          |
-| E2  | **OpenRouter bleibt das einzige Cloud-Backend** (kein Direktvertrag je Anbieter nötig)                                                                                                                               | Eine Abrechnung, provider-übergreifende Fallbacks, `provider.zdr` / `data_collection: deny` pro Request erzwingbar; keine Aufschläge auf Inferenzpreise, nur 5,5 % (min. 0,80 $) Gebühr beim Kartenkauf |
-| E3  | **Drei Datenklassen**: `C0 öffentlich`, `C1 intern`, `C2 vertraulich` → C2 **nur lokal**, C1 nur Cloud mit `zdr: true` + `data_collection: deny`, C0 frei                                                            | Datenschutz wird technisch erzwungen (eigene Gateway-Keys mit Modell-Whitelist) und nicht nur per Konvention                                                                                            |
-| E4  | **Lokal-zuerst-Kaskade**: `lokal → cloud-günstig → cloud-mittel → cloud-teuer` mit expliziter Eskalation (nicht automatisch nach „teuer“)                                                                            | Kostenmodell (Kap. 4.6, ca. 2.500 Requests/Monat): ca. **7 $/Monat** hybrid mit Prompt-Cache, gegenüber ca. **134 $** bei durchgehend Frontier-Modell (Faktor ca. 20)                                   |
-| E5  | **Lokale Inferenz über Ollama (Vulkan-Backend)** als Standard, llama.cpp-`llama-server` für Feintuning, LM Studio nur als GUI/Testbett; **vLLM nicht lokal** (benötigt dedizierte GPU, kein sinnvoller iGPU-Support) | Die 680M wird von ROCm nicht offiziell unterstützt; Vulkan ist der stabilste Pfad                                                                                                                       |
-| E6  | **Modell-Pinning**: Produktiv nur konkrete Slugs (`deepseek/deepseek-v4.1-flash-1214`), `~…-latest` nur im Experimentier-Alias                                                                                       | `~latest` remappt Parameter stillschweigend (Reasoning-Effort) und ist damit nicht reproduzierbar                                                                                                       |
-| E7  | **Observability**: LiteLLM-Spend-Logs (Postgres) + Langfuse (selbst gehostet, Phase 3)                                                                                                                               | Kosten, Latenz und Qualität pro Aufgabe messbar, als Grundlage für die Tier-Kalibrierung                                                                                                                |
+| # | Decision | Rationale |
+| :-- | :--- | :--- |
+| E1 | **LiteLLM proxy** (Docker, `127.0.0.1:4000`) as the single gateway for all clients | OpenAI-compatible, local → cloud fallbacks, budgets per key, spend logs, caching; OpenRouter becomes *one* backend among several |
+| E2 | **OpenRouter remains the only cloud backend** (no direct contract per provider required) | One invoice, cross-provider fallbacks, `provider.zdr` / `data_collection: deny` enforceable per request; no markups on inference prices, only a 5.5 % (min. $0.80) fee on card purchases |
+| E3 | **Three data classes**: `C0 public`, `C1 internal`, `C2 confidential` → C2 **local only**, C1 only cloud with `zdr: true` + `data_collection: deny`, C0 unrestricted | Privacy is enforced technically (dedicated gateway keys with model whitelist) rather than merely by convention |
+| E4 | **Local-first cascade**: `local → cloud-cheap → cloud-mid → cloud-heavy` with explicit escalation (not automatic to "expensive") | Cost model (Sec. 4.6, approx. 2,500 requests/month): approx. **$7/month** hybrid with prompt cache, versus approx. **$134** with a frontier model throughout (factor approx. 20) |
+| E5 | **Local inference via Ollama (Vulkan backend)** as the default, llama.cpp `llama-server` for fine-tuning, LM Studio only as GUI/test bench; **no local vLLM** (requires a dedicated GPU, no sensible iGPU support) | The 680M is not officially supported by ROCm; Vulkan is the most stable path |
+| E6 | **Model pinning**: production uses concrete slugs only (`deepseek/deepseek-v4.1-flash-1214`), `~…-latest` only in the experimental alias | `~latest` silently remaps parameters (reasoning effort) and is therefore not reproducible |
+| E7 | **Observability**: LiteLLM spend logs (Postgres) + Langfuse (self-hosted, phase 3) | Cost, latency and quality measurable per task, as the basis for tier calibration |
 
+### 1.3 Result of phase 1 (reorganization) – already implemented
 
-### 1.3 Ergebnis Phase 1 (Reorganisation) – bereits umgesetzt
-
-- 43 Dateien in eine **PARA-Struktur mit Nummernpräfixen** (`00_Meta`, `01_Projekte`, `02_Bereiche`, `03_Ressourcen`, `99_Archiv`) migriert; Namenskonvention `YYYY-MM-DD_kategorie_thema.ext`.
-- **Backup** vor der Migration: `/home/daniel/Schreibtisch/Dokumenet_Material/00Wichtig_backup_20261214-173602.tar.gz`. **Manifest Alt → Neu**: `00_Meta/migration/manifest_20261214-173602.csv`.
-- **56 interne Verweise** in 10 Dateien automatisch angepasst; Nachprüfung: 0 verwaiste Alt-Verweise. Rollback in einer Kopie getestet (`diff -rq` ergab „identisch“).
-
+- 43 files migrated into a **PARA structure with numeric prefixes** (`00_Meta`, `01_Projekte`, `02_Bereiche`, `03_Ressourcen`, `99_Archiv`); naming convention `YYYY-MM-DD_kategorie_thema.ext`.
+- **Backup** before the migration: `/home/daniel/Schreibtisch/Dokumenet_Material/00Wichtig_backup_20261214-173602.tar.gz`. **Manifest old → new**: `00_Meta/migration/manifest_20261214-173602.csv`.
+- **56 internal references** in 10 files adjusted automatically; re-check: 0 orphaned old references. Rollback tested in a copy (`diff -rq` reported "identical").
 
 ---
-## 3. Detaillierte Anforderungs- & Lückenanalyse
 
-### 3.1 Funktionale Anforderungen (aus dem Plan abgeleitet und präzisiert)
+## 3. Detailed requirements & gap analysis
 
-| ID | Anforderung | Quelle im Plan | Akzeptanzkriterium |
+### 3.1 Functional requirements (derived from the plan and made more precise)
+
+| ID | Requirement | Source in the plan | Acceptance criterion |
 | :--- | :--- | :--- | :--- |
-| FR-01 | Einheitliche OpenAI-kompatible Schnittstelle für alle Clients (OpenCode, n8n, Python/Bash, CINEHAUS-KI-Modul) | §1, §4 „Tool-Verbund“ | Alle Clients nutzen **eine** `base_url` (`http://127.0.0.1:4000/v1`); ein Wechsel lokal ↔ Cloud erfordert nur einen anderen Alias-Namen |
-| FR-02 | Drei Kostenstufen + lokale Stufe als feste Aliase | §2, §5 Phase 1 | Aliase `local-fast`, `local-coder`, `cloud-cheap`, `cloud-mid`, `cloud-heavy` existieren und sind auf konkrete Slugs gepinnt |
-| FR-03 | Aufgabenbasierte Modellauswahl für die 7 Aufgabenfelder | §2 Tabelle | Routing-Matrix (Kap. 4.5) ist als Default-Alias je Aufgabe dokumentiert und in Prompt-Templates hinterlegt |
-| FR-04 | Eskalation von günstig nach teuer bei komplexen Fällen | §5 Phase 4 | Eskalation erfolgt **explizit** (Alias-Wechsel oder Tag), *nicht* durch Fehler-Fallback; Fehler-Fallback bleibt in derselben oder einer günstigeren Stufe |
-| FR-05 | Agenten mit Tool-Calls (OpenCode, n8n) | §2 Nr. 5, §5 Phase 5 | Tool-Calling-Modelle mit `require_parameters: true`; JSON-Schema-Validierung jeder Tool-Antwort |
-| FR-06 | Lokale Bildgenerierung (ComfyUI) als Pipeline-Schritt | §4 ComfyUI, §2 Nr. 7 | ComfyUI-API (`:8188`) per n8n ansprechbar; lokales LLM wird vor dem Render-Schritt entladen (VRAM/UMA-Konflikt) |
-| FR-07 | Medien-Provider (TTS/Bild/Video) gezielt einbinden | §1, §3 | Eigene Aliase (`media-*`), getrennt von Text-Aliasen, mit eigenem Budget |
-| FR-08 | Loop-Schutz für Agenten | §4 Punkt 4 | `max_iterations ≤ 5`, harte Timeouts, Abbruch bei Schema-Fehler × 2; im Gateway zusätzlich `max_tokens`- und Budget-Limit pro Key |
-| FR-09 | Ressourcenprofile lokal (schonend / ausgewogen / hungrig) | §4 Profile | Umschaltbar per Skript (`OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`, `num_ctx`) |
+| FR-01 | Uniform OpenAI-compatible interface for all clients (OpenCode, n8n, Python/Bash, CINEHAUS AI module) | §1, §4 "tool assembly" | All clients use **one** `base_url` (`http://127.0.0.1:4000/v1`); switching local ↔ cloud requires only a different alias name |
+| FR-02 | Three cost tiers + local tier as fixed aliases | §2, §5 phase 1 | Aliases `local-fast`, `local-coder`, `cloud-cheap`, `cloud-mid`, `cloud-heavy` exist and are pinned to concrete slugs |
+| FR-03 | Task-based model selection for the 7 task areas | §2 table | Routing matrix (Sec. 4.5) is documented as the default alias per task and stored in prompt templates |
+| FR-04 | Escalation from budget to expensive for complex cases | §5 phase 4 | Escalation is **explicit** (alias change or tag), *not* via error fallback; error fallbacks stay within the same or a cheaper tier |
+| FR-05 | Agents with tool calls (OpenCode, n8n) | §2 no. 5, §5 phase 5 | Tool-calling models with `require_parameters: true`; JSON schema validation of every tool response |
+| FR-06 | Local image generation (ComfyUI) as a pipeline step | §4 ComfyUI, §2 no. 7 | ComfyUI API (`:8188`) reachable via n8n; the local LLM is unloaded before the render step (VRAM/UMA conflict) |
+| FR-07 | Integrate media providers (TTS/image/video) in a targeted way | §1, §3 | Separate aliases (`media-*`), separate from text aliases, with their own budget |
+| FR-08 | Loop protection for agents | §4 point 4 | `max_iterations ≤ 5`, hard timeouts, abort on schema error × 2; additionally `max_tokens` and budget limit per key in the gateway |
+| FR-09 | Local resource profiles (lean / balanced / hungry) | §4 profiles | Switchable by script (`OLLAMA_KEEP_ALIVE`, `OLLAMA_MAX_LOADED_MODELS`, `num_ctx`) |
 
-### 3.2 Nicht-funktionale Anforderungen
+### 3.2 Non-functional requirements
 
-| ID | Kategorie | Anforderung | Messgröße / Zielwert |
+| ID | Category | Requirement | Metric / target |
 | :--- | :--- | :--- | :--- |
-| NFR-01 | Latenz | Interaktive Agent-Schritte zügig | TTFT ≤ 2 s (Cloud-cheap), ≤ 5 s (lokal, warm geladen); Kaltstart lokal ≤ 30 s |
-| NFR-02 | Durchsatz lokal | Brauchbare Geschwindigkeit | ≥ 15 tok/s Ausgabe für `local-fast`/`local-coder` (MoE ca. 3B aktiv), gemessen mit `bench_local.py` |
-| NFR-03 | Verfügbarkeit | Arbeit trotz Ausfall eines Backends | Fallback-Kette mit ≥ 2 Zielen je Alias; Ollama aus → Cloud (nur C0/C1), OpenRouter aus → lokal |
-| NFR-04 | Kosten | Planbare Ausgaben | Monatsbudget 10 $ (Gateway `max_budget`), OpenRouter-Key-Limit 15 $/Monat als zweite Linie, Warnung bei 80 % |
-| NFR-05 | Datenschutz | DSGVO-konforme Verarbeitung | C2-Daten verlassen den Rechner nie (technisch per Key-Whitelist); C1 nur ZDR-Endpunkte |
-| NFR-06 | Reproduzierbarkeit | Gleiche Eingabe → vergleichbares Verhalten | Konkrete Slugs gepinnt, `temperature` je Template fixiert, Versionierung der Prompt-Templates in Git |
-| NFR-07 | Beobachtbarkeit | Kosten/Latenz/Fehler pro Aufgabe sichtbar | Jeder Request trägt `metadata.tags` (Aufgabe, Projekt); Spend-Report pro Tag/Alias |
-| NFR-08 | Sicherheit | Secrets geschützt, Agenten eingehegt | Keine Keys in `~/.bashrc`/Repos; Gateway nur an `127.0.0.1`; OpenCode `bash: ask` |
-| NFR-09 | Wartbarkeit | Konfiguration als Code | `litellm-config.yaml`, `ollama.env`, Templates in Git; Änderungen per PR/Commit nachvollziehbar |
-| NFR-10 | Ressourcen | Rechner bleibt bedienbar | Lokale KI belegt ≤ 40 GB RAM; Profil „schonend“ ≤ 12 GB |
+| NFR-01 | Latency | Prompt interactive agent steps | TTFT ≤ 2 s (cloud-cheap), ≤ 5 s (local, warm); local cold start ≤ 30 s |
+| NFR-02 | Local throughput | Usable speed | ≥ 15 tok/s output for `local-fast`/`local-coder` (MoE approx. 3B active), measured with `bench_local.py` |
+| NFR-03 | Availability | Work continues despite the failure of one backend | Fallback chain with ≥ 2 targets per alias; Ollama down → cloud (C0/C1 only), OpenRouter down → local |
+| NFR-04 | Cost | Predictable spending | Monthly budget $10 (gateway `max_budget`), OpenRouter key limit $15/month as a second line, warning at 80 % |
+| NFR-05 | Privacy | GDPR-compliant processing | C2 data never leaves the machine (enforced technically via key whitelist); C1 only ZDR endpoints |
+| NFR-06 | Reproducibility | Same input → comparable behaviour | Concrete slugs pinned, `temperature` fixed per template, prompt templates versioned in Git |
+| NFR-07 | Observability | Cost/latency/errors visible per task | Every request carries `metadata.tags` (task, project); spend report per day/alias |
+| NFR-08 | Security | Secrets protected, agents contained | No keys in `~/.bashrc`/repos; gateway only on `127.0.0.1`; OpenCode `bash: ask` |
+| NFR-09 | Maintainability | Configuration as code | `litellm-config.yaml`, `ollama.env`, templates in Git; changes traceable via PR/commit |
+| NFR-10 | Resources | Machine remains usable | Local AI uses ≤ 40 GB RAM; "lean" profile ≤ 12 GB |
 
-### 3.3 Technische Abhängigkeiten
+### 3.3 Technical dependencies
 
-| Komponente | Version / Status (Audit 2026-12-14) | Abhängigkeit / Risiko |
+| Component | Version / status (audit 2026-12-14) | Dependency / risk |
 | :--- | :--- | :--- |
-| Docker Engine + Compose v2 | in `Setup-Computer.txt` geplant; **im VS-Code-Flatpak-Sandbox nicht sichtbar** (`which docker` ohne Treffer) – auf dem Host prüfen | Basis für LiteLLM, Postgres, Langfuse, n8n |
-| Ollama | **nicht installiert** (Host prüfen) | Vulkan-Backend für Radeon 680M; alternativ ROCm mit `HSA_OVERRIDE_GFX_VERSION=10.3.0` (inoffiziell) |
-| `/dev/kfd`, `/dev/dri/renderD128` | **vorhanden** | Voraussetzung für ROCm bzw. Vulkan-GPU-Zugriff; Benutzer muss in den Gruppen `render` und `video` sein |
-| LM Studio | in Setup-Liste | eigener Server `:1234`; konkurriert mit Ollama um UMA-Speicher, nie beide Modelle parallel laden |
-| ComfyUI | geplant (Pinokio) | `--lowvram`; PyTorch-ROCm auf gfx1035 nur mit Override |
-| OpenRouter-Account | vorhanden (Key in `~/.bashrc` laut Guide) | Credits + Key-Limit; Key auf Gateway umziehen |
-| Python 3.14 + PyYAML | vorhanden | Bench- und Hilfsskripte |
-| CINEHAUS KI-Modul | nutzt LM Studio `:1234` / Ollama `:11434` + `nomic-embed-text-v1.5` | auf Gateway-Alias `local-embed` umstellen |
+| Docker Engine + Compose v2 | planned in `Setup-Computer.txt`; **not visible inside the VS Code Flatpak sandbox** (`which docker` without a hit) – check on the host | basis for LiteLLM, Postgres, Langfuse, n8n |
+| Ollama | **not installed** (check on host) | Vulkan backend for Radeon 680M; alternatively ROCm with `HSA_OVERRIDE_GFX_VERSION=10.3.0` (unofficial) |
+| `/dev/kfd`, `/dev/dri/renderD128` | **present** | prerequisite for ROCm or Vulkan GPU access; the user must be in the `render` and `video` groups |
+| LM Studio | in the setup list | its own server `:1234`; competes with Ollama for UMA memory, never load both models in parallel |
+| ComfyUI | planned (Pinokio) | `--lowvram`; PyTorch-ROCm on gfx1035 only with override |
+| OpenRouter account | present (key in `~/.bashrc` according to the guide) | credits + key limit; move the key to the gateway |
+| Python 3.14 + PyYAML | present | bench and helper scripts |
+| CINEHAUS AI module | uses LM Studio `:1234` / Ollama `:11434` + `nomic-embed-text-v1.5` | switch to the gateway alias `local-embed` |
 
-### 3.4 Sicherheit & Datenschutz (DSGVO)
+### 3.4 Security & privacy (GDPR)
 
-**Datenklassifizierung (neu, verbindlich):**
+**Data classification (new, binding):**
 
-| Klasse | Beispiele | Erlaubtes Ziel | Technische Durchsetzung |
+| Class | Examples | Permitted target | Technical enforcement |
 | :--- | :--- | :--- | :--- |
-| **C0 öffentlich** | Open-Source-Code, Doku-Entwürfe, generische Skripte, Lernfragen | lokal + jeder Cloud-Alias | Gateway-Key `sk-c0-*` → alle Aliase |
-| **C1 intern** | Eigener Projekt-Code (CINEHAUS ohne Secrets), Architektur, Logs ohne Personenbezug | lokal + Cloud **nur** mit `provider.zdr: true` und `data_collection: "deny"` | Gateway-Key `sk-c1-*` → nur Aliase mit ZDR-Parametern |
-| **C2 vertraulich** | Personenbezogene Daten (Kunden, Buchungen, E-Mails), `config.php`, `.env`, `logindaten.txt`, DB-Dumps, Zugangsdaten | **nur lokal** | Gateway-Key `sk-c2-*` → `models: [local-*]` (jeder Cloud-Alias wird mit 401 abgelehnt); Fallbacks nur lokal |
+| **C0 public** | Open-source code, documentation drafts, generic scripts, learning questions | local + any cloud alias | gateway key `sk-c0-*` → all aliases |
+| **C1 internal** | Own project code (CINEHAUS without secrets), architecture, logs without personal data | local + cloud **only** with `provider.zdr: true` and `data_collection: "deny"` | gateway key `sk-c1-*` → only aliases with ZDR parameters |
+| **C2 confidential** | Personal data (customers, bookings, emails), `config.php`, `.env`, `logindaten.txt`, DB dumps, credentials | **local only** | gateway key `sk-c2-*` → `models: [local-*]` (every cloud alias is rejected with 401); fallbacks local only |
 
-**DSGVO-Bewertung:**
+**GDPR assessment:**
 
-- **Art. 28 (Auftragsverarbeitung) / Art. 44 ff. (Drittlandtransfer):** OpenRouter ist ein US-Anbieter. Die nachgelagerten Provider sitzen teils in den USA, teils in China (DeepSeek-, Z.ai-, Moonshot-, MiniMax-Erstanbieter). Wer personenbezogene Daten an die Cloud schickt, braucht AVV/DPA und Standardvertragsklauseln **für jeden Provider in der Kette**. Für eine private oder Einzelentwickler-Nutzung ist das unverhältnismäßig. Deshalb gilt: **C2 bleibt lokal.**
-- **ZDR richtig verstehen:** `zdr: true` beschränkt das Routing auf Endpunkte ohne Routine-Speicherung. Laut OpenRouter-Doku sind „Safety Retention“-Endpunkte für Self-Serve-Accounts **standardmäßig erlaubt**. Ab dem 27.10.2026 wird zudem jeder Request (auch ZDR) auf CSAM gescannt. → In den [Privacy-Settings](https://openrouter.ai/settings/privacy) „**ZDR only**“ wählen, damit Safety-Retention-Endpunkte ausgeschlossen sind.
-- **`data_collection: "deny"`** schließt Provider aus, die Prompts speichern oder für Training nutzen dürfen. Das betrifft insbesondere viele **`:free`-Varianten**. → `:free`-Modelle nur für C0.
-- **Regionale Datenhaltung** (EU-In-Region-Routing) gibt es bei OpenRouter laut Doku nur in den Business-/Enterprise-Tarifen. Der Auto-Router läuft ausschließlich in der globalen Region.
-- **Logging im eigenen Gateway** ist selbst eine Verarbeitung: LiteLLM-Spend-Logs ohne Prompt-Inhalt speichern (`general_settings.disable_spend_logs: false`, aber `litellm_settings.turn_off_message_logging: true`). Langfuse (Phase 3) bekommt eine Aufbewahrungsfrist von 30 Tagen.
+- **Art. 28 (processing on behalf) / Art. 44 ff. (third-country transfer):** OpenRouter is a US provider. The downstream providers are partly in the USA and partly in China (DeepSeek, Z.ai, Moonshot, MiniMax first-party providers). Anyone sending personal data to the cloud needs an AVV/DPA and standard contractual clauses **for every provider in the chain**. For private or single-developer use this is disproportionate. Therefore: **C2 stays local.**
+- **Understanding ZDR correctly:** `zdr: true` restricts routing to endpoints without routine storage. According to the OpenRouter docs, "safety retention" endpoints are **allowed by default** for self-serve accounts. From 27 Oct 2026, every request (including ZDR) is additionally scanned for CSAM. → Select "**ZDR only**" in the [privacy settings](https://openrouter.ai/settings/privacy) so that safety-retention endpoints are excluded.
+- **`data_collection: "deny"`** excludes providers that are allowed to store prompts or use them for training. This affects many **`:free` variants** in particular. → Use `:free` models only for C0.
+- **Regional data residency** (EU in-region routing) is, according to the OpenRouter docs, available only in the business/enterprise plans. The auto router runs exclusively in the global region.
+- **Logging in your own gateway** is itself processing: store LiteLLM spend logs without prompt content (`general_settings.disable_spend_logs: false`, but `litellm_settings.turn_off_message_logging: true`). Langfuse (phase 3) gets a retention period of 30 days.
 
-**Sicherheitsbefunde aus dem Audit (bestehende Dokumente):**
+**Security findings from the audit (existing documents):**
 
-| Befund | Datei | Maßnahme |
+| Finding | File | Action |
 | :--- | :--- | :--- |
-| OpenRouter-Key per `echo 'export OPENROUTER_API_KEY=…' >> ~/.bashrc` | `03_Ressourcen/32_KI-Tools/…opencode…guide.md` §1.1 | Key in `~/.config/ki-gateway/secrets.env` (chmod 600), nur LiteLLM bekommt ihn; Clients erhalten virtuelle Gateway-Keys mit Budget |
-| OpenCode `"permission": {"bash": "allow", "edit": "allow"}` | dito §1.2 | `bash: "ask"`, `edit: "ask"` bzw. allow-Listen. Ein Agent mit uneingeschränktem Shell-Zugriff und Cloud-Modell ist ein Prompt-Injection-Risiko (z. B. durch präparierte README-Dateien in Fremd-Repos) |
-| Postgres-MCP mit `dev:dev@localhost` | dito | nur gegen Testdatenbank; nie gegen CINEHAUS-Produktiv-DB (C2) |
-| Proxmox-Root/`admin` im Klartext | Archiv `_SENSIBEL` | Passwort rotieren, Datei löschen (Kap. 2.5) |
+| OpenRouter key via `echo 'export OPENROUTER_API_KEY=…' >> ~/.bashrc` | `03_Ressourcen/32_KI-Tools/…opencode…guide.md` §1.1 | key in `~/.config/ki-gateway/secrets.env` (chmod 600), only LiteLLM gets it; clients receive virtual gateway keys with a budget |
+| OpenCode `"permission": {"bash": "allow", "edit": "allow"}` | ibid. §1.2 | `bash: "ask"`, `edit: "ask"` or allow-lists. An agent with unrestricted shell access and a cloud model is a prompt-injection risk (e.g. through prepared README files in third-party repos) |
+| Postgres MCP with `dev:dev@localhost` | ibid. | only against a test database; never against the CINEHAUS production DB (C2) |
+| Proxmox root/`admin` in plain text | archive `_SENSIBEL` | rotate the password, delete the file (Sec. 2.5) |
 
-### 3.5 Kostenfaktoren
+### 3.5 Cost factors
 
-| Faktor | Detail (Stand 2026-12-14) | Auswirkung |
+| Factor | Detail (as of 2026-12-14) | Impact |
 | :--- | :--- | :--- |
-| Inferenzpreis | Durchgereicht ohne Aufschlag; Spanne im Katalog: 0,036 $/M Input (`glm-5.3-flash`) bis 8 $/40 $ pro M (`claude-fable-5.2`, `gpt-6.3-astra`) | Faktor > 100 zwischen den Tiers. Die Routing-Disziplin ist der größte Kostenhebel |
-| Credit-Kaufgebühr | 5,5 % (min. 0,80 $) per Karte, 5 % per Krypto | Credits in 20–25-$-Tranchen kaufen (Mindestgebühr fällt dann nicht ins Gewicht) |
-| Output- und Reasoning-Tokens | Output kostet das 4- bis 10-Fache von Input; Reasoning-Tokens werden als Output abgerechnet | `reasoning.effort: low` als Standard, `high` nur bei `cloud-heavy` |
-| Prompt-Caching | `input_cache_read` z. B. 0,003 $/M bei DeepSeek V4.1 Flash (50× günstiger als Input) | Stabile System-Prompts + Repo-Kontext **vorne** im Prompt halten, damit der Cache greift |
-| Tageszeit-Preise | DeepSeek `pricing.overrides`: werktags 01–04 und 06–10 UTC **doppelter Preis** | Batch-Jobs (n8n-Nachtläufe) außerhalb dieser Fenster planen |
-| `:batch`-Varianten | z. B. `deepseek-v4.1-flash:batch` 0,05/0,15 $ statt 0,05/0,48 $ | Für nicht-interaktive Massenjobs (Doku-Generierung, Klassifikation) |
-| Free-Modelle | 50 Requests/Tag, ≥ 10 $ gekaufte Credits → 1000 Requests/Tag | Nur C0, nicht als Produktiv-Fallback |
-| Lokale Kosten | Strom: Notebook unter KI-Last ca. 35–45 W; 2 h/Tag ≈ 2,5 kWh/Monat ≈ **0,80 €** | Vernachlässigbar, Engpässe sind Zeit (tok/s) und Qualität |
+| Inference price | Passed through without markup; range in the catalog: $0.036/M input (`glm-5.3-flash`) up to $8/$40 per M (`claude-fable-5.2`, `gpt-6.3-astra`) | Factor > 100 between the tiers. Routing discipline is the biggest cost lever |
+| Credit purchase fee | 5.5 % (min. $0.80) per card, 5 % per crypto | Buy credits in $20–25 tranches (the minimum fee then no longer matters) |
+| Output and reasoning tokens | Output costs 4 to 10 times as much as input; reasoning tokens are billed as output | `reasoning.effort: low` as the default, `high` only for `cloud-heavy` |
+| Prompt caching | `input_cache_read` e.g. $0.003/M for DeepSeek V4.1 Flash (50× cheaper than input) | Keep stable system prompts + repo context **at the front** of the prompt so the cache hits |
+| Time-of-day pricing | DeepSeek `pricing.overrides`: **double price** on weekdays 01–04 and 06–10 UTC | Schedule batch jobs (n8n night runs) outside these windows |
+| `:batch` variants | e.g. `deepseek-v4.1-flash:batch` at $0.05/0.15 instead of $0.05/0.48 | For non-interactive mass jobs (documentation generation, classification) |
+| Free models | 50 requests/day, ≥ $10 purchased credits → 1000 requests/day | C0 only, not as a production fallback |
+| Local costs | Electricity: notebook under AI load approx. 35–45 W; 2 h/day ≈ 2.5 kWh/month ≈ **€0.80** | Negligible; the bottlenecks are time (tok/s) and quality |
 
-### 3.6 Lückenanalyse & Lösungsvorschläge
+### 3.6 Gap analysis & proposed solutions
 
-| # | Lücke im Ursprungsplan | Risiko | Konkreter Lösungsvorschlag | Umsetzung (Kapitel / Datei) |
+| # | Gap in the original plan | Risk | Concrete proposed solution | Implementation (chapter / file) |
 | :--- | :--- | :--- | :--- | :--- |
-| L1 | **Kein Gateway**: jedes Tool spricht direkt mit OpenRouter, Ollama oder LM Studio | Kein Budget-, Fallback- oder Logging-Gesamtbild; Key in jedem Tool | LiteLLM Proxy als einzige `base_url` | 4.3, `config/litellm-config.yaml` |
-| L2 | **Keine Datenklassifizierung** | DSGVO-Verstoß, Secret-Leak in die Cloud | C0/C1/C2 + Gateway-Keys mit Modell-Whitelist; Pre-Call-Secret-Scanner | 3.4, 4.4 |
-| L3 | **Fehlerbehandlung** nur als „Retry-Limits“ erwähnt | Endlosschleifen, doppelte Kosten, Abbruch mitten im Stream | Fehlerklassen-Matrix (s. u.), `num_retries: 2`, exponentielles Backoff, `Retry-After` beachten, Cooldown für ausgefallene Deployments | 4.3, Tabelle unten |
-| L4 | **Rate-Limits** nicht behandelt | 429 bei `:free` (50/Tag), Provider-429 | `:free` nicht als Fallback; OpenRouter-Provider-Fallback aktiv lassen (`allow_fallbacks: true`); Gateway `rpm`/`tpm` pro Key | 4.3 |
-| L5 | **Kein Caching** | Gleiche Prompts (Lint, Klassifikation) werden mehrfach bezahlt | 2 Ebenen: Provider-Prompt-Cache (stabile Präfixe) + LiteLLM-Response-Cache (Redis, TTL 24 h, nur `temperature: 0`) | 4.3, 4.7 |
-| L6 | **Prompt-Management** nur „Templates erstellen“ | Wildwuchs, keine Versionierung | Templates als Dateien in Git (`prompts/<aufgabe>/<version>.md` mit YAML-Frontmatter: Alias, Temperatur, Schema); optional OpenRouter-Presets (`@preset/code-review`) für Cloud-only | 4.8 |
-| L7 | **Logging/Observability** nur „Logging definieren“ | Keine Grundlage für Tier-Kalibrierung | LiteLLM-Spend-Logs → Postgres; `metadata.tags` je Request; Phase 3: Langfuse (OTel) | 4.3, 5 |
-| L8 | **Keine Modell-Pinning-Strategie** | Stilles Verhalten-Drift durch `~latest` | Produktiv: konkrete Slugs; `exp-latest`-Alias für Tests; monatliches Review | 4.5 |
-| L9 | **Hardware-Strategie** setzt auf dichte 3B–14B-Modelle | Unterschätzt MoE-Vorteil auf UMA-iGPU | MoE mit ca. 3–4B aktiven Parametern als Standard (`gpt-oss:20b`, `qwen3-coder:30b-a3b`, `gemma4:26b-a4b`) | 4.2 |
-| L10 | **ROCm vs. Vulkan** offen („ROCm, ZLUDA, DirectML“) | Stunden an Treiberproblemen | Linux: **Vulkan** (Ollama ≥ 0.12 `OLLAMA_VULKAN=1` bzw. llama.cpp-Vulkan-Build); ROCm nur mit `HSA_OVERRIDE_GFX_VERSION=10.3.0`. ZLUDA/DirectML sind Windows-Pfade | 4.2, `config/ollama.env` |
-| L11 | **UMA-Speicher-Konflikt** LLM ↔ ComfyUI nur organisatorisch gelöst | OOM, Systemhänger | n8n-Workflow entlädt das LLM explizit (`keep_alive: 0`) vor dem ComfyUI-Call | 4.7 |
-| L12 | **Kein Qualitäts-Gate / Evaluation** | Unklar, ob „günstig“ reicht | Mini-Eval-Set (20 Aufgaben je Feld) + `bench_local.py`; Erfolgsquote ≥ 80 % → Tier bleibt, sonst Eskalation | 5 |
-| L13 | **Kein Kosten-Monitoring mit Alarm** | Böse Überraschung beim Credit-Stand | OpenRouter-Key-Limit (monatlicher Reset) + LiteLLM `max_budget`/`budget_duration` + wöchentlicher `GET /api/v1/key`-Check per n8n | 4.3, 4.9 |
-| L14 | **Agent-Sicherheit** (Shell-Rechte, Prompt-Injection) fehlt | Datenverlust, Exfiltration | `bash: ask`, Sandbox (Docker-Webtop aus dem Guide), C2-Repos nur mit lokalem Agent | 3.4 |
-| L15 | **Embedding-Modell / RAG** nur in Roadmap, nicht im Plan | CINEHAUS-KI hängt direkt an `:1234`/`:11434` | Alias `local-embed` (`nomic-embed-text`) im Gateway, CINEHAUS-Config auf Gateway umstellen | 4.3 |
-| L16 | **Streaming-Fehler** (429 mitten im Stream, `finish_reason: "error"`) nicht berücksichtigt | Abgeschnittene Antworten werden als Erfolg gewertet | Clients prüfen `finish_reason`; bei `error` oder `length` Retry bzw. Fortsetzung | Tabelle unten |
-| L17 | **Backup/Portabilität** der Konfiguration fehlt | Neuaufbau nach Rechnerwechsel | Projektordner = Git-Repo; `docker compose` + `.env.example` | 4.3 |
+| L1 | **No gateway**: every tool talks directly to OpenRouter, Ollama or LM Studio | No overall view of budget, fallbacks or logging; key in every tool | LiteLLM proxy as the only `base_url` | 4.3, `config/litellm-config.yaml` |
+| L2 | **No data classification** | GDPR violation, secret leak to the cloud | C0/C1/C2 + gateway keys with model whitelist; pre-call secret scanner | 3.4, 4.4 |
+| L3 | **Error handling** mentioned only as "retry limits" | Infinite loops, duplicate costs, abort in the middle of a stream | Error class matrix (see below), `num_retries: 2`, exponential backoff, respect `Retry-After`, cooldown for failed deployments | 4.3, table below |
+| L4 | **Rate limits** not addressed | 429 on `:free` (50/day), provider 429 | `:free` not as a fallback; leave OpenRouter provider fallback enabled (`allow_fallbacks: true`); gateway `rpm`/`tpm` per key | 4.3 |
+| L5 | **No caching** | Identical prompts (lint, classification) are paid for multiple times | 2 levels: provider prompt cache (stable prefixes) + LiteLLM response cache (Redis, TTL 24 h, `temperature: 0` only) | 4.3, 4.7 |
+| L6 | **Prompt management** only "create templates" | Sprawl, no versioning | Templates as files in Git (`prompts/<task>/<version>.md` with YAML frontmatter: alias, temperature, schema); optionally OpenRouter presets (`@preset/code-review`) for cloud-only | 4.8 |
+| L7 | **Logging/observability** only "define logging" | No basis for tier calibration | LiteLLM spend logs → Postgres; `metadata.tags` per request; phase 3: Langfuse (OTel) | 4.3, 5 |
+| L8 | **No model pinning strategy** | Silent behaviour drift through `~latest` | Production: concrete slugs; `exp-latest` alias for tests; monthly review | 4.5 |
+| L9 | **Hardware strategy** relies on dense 3B–14B models | Underestimates the MoE advantage on UMA iGPUs | MoE with approx. 3–4 B active parameters as the default (`gpt-oss:20b`, `qwen3-coder:30b-a3b`, `gemma4:26b-a4b`) | 4.2 |
+| L10 | **ROCm vs. Vulkan** left open ("ROCm, ZLUDA, DirectML") | Hours of driver troubleshooting | Linux: **Vulkan** (Ollama ≥ 0.12 `OLLAMA_VULKAN=1` or a llama.cpp Vulkan build); ROCm only with `HSA_OVERRIDE_GFX_VERSION=10.3.0`. ZLUDA/DirectML are Windows paths | 4.2, `config/ollama.env` |
+| L11 | **UMA memory conflict** LLM ↔ ComfyUI solved only organizationally | OOM, system hangs | n8n workflow explicitly unloads the LLM (`keep_alive: 0`) before the ComfyUI call | 4.7 |
+| L12 | **No quality gate / evaluation** | Unclear whether "budget" is sufficient | mini eval set (20 tasks per field) + `bench_local.py`; success rate ≥ 80 % → tier stays, otherwise escalate | 5 |
+| L13 | **No cost monitoring with alerts** | Nasty surprise on the credit balance | OpenRouter key limit (monthly reset) + LiteLLM `max_budget`/`budget_duration` + weekly `GET /api/v1/key` check via n8n | 4.3, 4.9 |
+| L14 | **Agent security** (shell permissions, prompt injection) missing | Data loss, exfiltration | `bash: ask`, sandbox (Docker Webtop from the guide), C2 repos only with a local agent | 3.4 |
+| L15 | **Embedding model / RAG** only in the roadmap, not in the plan | CINEHAUS AI hangs directly on `:1234`/`:11434` | alias `local-embed` (`nomic-embed-text`) in the gateway, switch the CINEHAUS config to the gateway | 4.3 |
+| L16 | **Streaming errors** (429 in the middle of a stream, `finish_reason: "error"`) not considered | Truncated answers are counted as success | clients check `finish_reason`; on `error` or `length` retry or continue | table below |
+| L17 | **Backup/portability** of the configuration missing | Rebuild after a machine change | project folder = Git repo; `docker compose` + `.env.example` | 4.3 |
 
-**Fehlerklassen-Matrix (für Gateway und Clients):**
+**Error class matrix (for gateway and clients):**
 
-| HTTP / Ereignis | Ursache (OpenRouter-Semantik) | Verhalten |
+| HTTP / event | Cause (OpenRouter semantics) | Behaviour |
 | :--- | :--- | :--- |
-| `400` | ungültiger Request (z. B. Parameter vom Modell nicht unterstützt) | **kein** Retry; Fehler loggen, Template korrigieren |
-| `401` / `403` | Key ungültig / Budget-Guardrail erreicht | kein Retry; Alarm |
-| `402` | Credits bzw. Key-Limit erschöpft | **kein** Cloud-Retry → Fallback nur lokal (C0/C1) bzw. Abbruch |
-| `408` / Timeout | Provider langsam | 1 Retry, dann Fallback-Alias |
-| `429` | Rate-Limit OpenRouter (free) oder Provider | Backoff nach `Retry-After`, sonst 2ⁿ s (max. 2 Retries), danach Fallback |
-| `5xx` / `502` / `503` | Provider down / kein Endpunkt verfügbar | OpenRouter versucht selbst andere Provider; Gateway: Cooldown 60 s, Fallback |
-| Stream: `finish_reason: "error"` | Fehler nach Stream-Start | Teilantwort verwerfen, Retry mit Fallback |
-| `finish_reason: "length"` | `max_tokens` erreicht | Fortsetzungs-Request oder höheres Limit (nur bei Agent-Budget-Reserve) |
-| Content-Policy | Moderation (z. B. bei moderierten Endpunkten) | `content_policy_fallbacks` → anderes Modell der **gleichen** Stufe |
-| Context-Window überschritten | Prompt zu lang | `context_window_fallbacks`: `local-*` (32k) → `cloud-cheap` (1M), nur C0/C1 |
+| `400` | invalid request (e.g. parameter not supported by the model) | **no** retry; log the error, fix the template |
+| `401` / `403` | key invalid / budget guardrail reached | no retry; alert |
+| `402` | credits or key limit exhausted | **no** cloud retry → fallback local only (C0/C1) or abort |
+| `408` / timeout | provider slow | 1 retry, then fallback alias |
+| `429` | rate limit OpenRouter (free) or provider | backoff according to `Retry-After`, otherwise 2ⁿ s (max. 2 retries), then fallback |
+| `5xx` / `502` / `503` | provider down / no endpoint available | OpenRouter itself tries other providers; gateway: cooldown 60 s, fallback |
+| stream: `finish_reason: "error"` | error after stream start | discard the partial answer, retry with fallback |
+| `finish_reason: "length"` | `max_tokens` reached | continuation request or higher limit (only with agent budget reserve) |
+| content policy | moderation (e.g. on moderated endpoints) | `content_policy_fallbacks` → different model of the **same** tier |
+| context window exceeded | prompt too long | `context_window_fallbacks`: `local-*` (32k) → `cloud-cheap` (1M), C0/C1 only |
 
 ---
-## 4. Technische Recherche: Hybride KI-Architektur (OpenRouter & Lokal)
 
-### 4.1 Vergleich der Routing-Strategien
+## 4. Technical research: hybrid AI architecture (OpenRouter & local)
 
-| Strategie | Beschreibung | Lokal | Datenschutz durchsetzbar | Kostenkontrolle | Fallback lokal ↔ Cloud | Aufwand | Bewertung |
+### 4.1 Comparison of routing strategies
+
+| Strategy | Description | Local | Privacy enforceable | Cost control | Fallback local ↔ cloud | Effort | Assessment |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **A. Client → OpenRouter direkt** | Status quo im OpenCode-Guide | ❌ | ⚠️ pro Request, in jedem Tool einzeln | ⚠️ nur Key-Limit | ❌ | gering | Nur Einzeltests |
-| **B. OpenRouter Auto Router** (`openrouter/auto`, `openrouter/auto-code`) | OpenRouter wählt Modell + Reasoning-Effort; `cost_tier`, `allowed_models`; keine Zusatzgebühr | ❌ | ✅ respektiert ZDR/Guardrails | ⚠️ `cost_tier` + `max_price` | ❌ | sehr gering | **Experimentier-Alias**; nicht reproduzierbar, nur globale Region |
-| **C. OpenRouter `models`-Array + `provider`-Objekt** | Modell-Fallbacks + Provider-Filter (`zdr`, `data_collection`, `sort`, `max_price`, `require_parameters`) | ❌ | ✅ | ✅ `max_price` | ❌ | gering | **Baustein** innerhalb von D |
-| **D. LiteLLM Proxy (selbst gehostet)** | Ein OpenAI-kompatibler Endpunkt; Aliase → Ollama / LM Studio / OpenRouter; Fallbacks, Retries, Cooldowns, Budgets, virtuelle Keys, Cache, Spend-Logs | ✅ | ✅ per Key-Whitelist (C2 nur lokal) | ✅ Budget pro Key/Zeitraum | ✅ | mittel (1 Docker-Stack) | **Empfohlen** |
-| **E. Eigene Routing-Logik im Client** | Router-Funktion in jedem Skript | ✅ | ⚠️ | ⚠️ | ✅ | hoch, verteilt | Nicht empfohlen |
-| **F. Nur lokal** | Ollama / LM Studio | ✅ | ✅ maximal | ✅ 0 $ | – | gering | Für C2 Pflicht |
+| **A. Client → OpenRouter directly** | Status quo in the OpenCode guide | ❌ | ⚠️ per request, individually in every tool | ⚠️ key limit only | ❌ | low | Single tests only |
+| **B. OpenRouter auto router** (`openrouter/auto`, `openrouter/auto-code`) | OpenRouter selects the model + reasoning effort; `cost_tier`, `allowed_models`; no extra fee | ❌ | ✅ respects ZDR/guardrails | ⚠️ `cost_tier` + `max_price` | ❌ | very low | **Experimental alias**; not reproducible, global region only |
+| **C. OpenRouter `models` array + `provider` object** | Model fallbacks + provider filter (`zdr`, `data_collection`, `sort`, `max_price`, `require_parameters`) | ❌ | ✅ | ✅ `max_price` | ❌ | low | **Building block** inside D |
+| **D. LiteLLM proxy (self-hosted)** | One OpenAI-compatible endpoint; aliases → Ollama / LM Studio / OpenRouter; fallbacks, retries, cooldowns, budgets, virtual keys, cache, spend logs | ✅ | ✅ per key whitelist (C2 local only) | ✅ budget per key/period | ✅ | medium (1 Docker stack) | **Recommended** |
+| **E. Custom routing logic in the client** | Router function in every script | ✅ | ⚠️ | ⚠️ | ✅ | high, distributed | Not recommended |
+| **F. Local only** | Ollama / LM Studio | ✅ | ✅ maximum | ✅ $0 | – | low | Mandatory for C2 |
 
-**Entscheidung:** **D + C kombiniert.** LiteLLM ist die Steuerungsebene (welcher Alias, welche Datenklasse, welches Budget). Die OpenRouter-Parameter (`provider.zdr`, `data_collection`, `sort`, `max_price`) werden **pro Alias fest in der Gateway-Konfiguration** hinterlegt, damit kein Client sie vergessen kann. **B** steht als Alias `exp-auto-code` für Vergleichstests zur Verfügung.
+**Decision:** **D + C combined.** LiteLLM is the control plane (which alias, which data class, which budget). The OpenRouter parameters (`provider.zdr`, `data_collection`, `sort`, `max_price`) are stored **per alias, fixed in the gateway configuration**, so that no client can forget them. **B** is available as the alias `exp-auto-code` for comparison tests.
 
-### 4.2 Lokale Inferenz: Engines, Hardware, Quantisierung
+### 4.2 Local inference: engines, hardware, quantization
 
-#### 4.2.1 Engines im Vergleich (Radeon 680M / Linux)
+#### 4.2.1 Engines compared (Radeon 680M / Linux)
 
-| Engine | GPU-Backend für 680M (gfx1035) | API | Stärken | Schwächen | Rolle |
+| Engine | GPU backend for 680M (gfx1035) | API | Strengths | Weaknesses | Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ollama** | Vulkan (neuere Versionen; je nach Version `OLLAMA_VULKAN=1`), ROCm nur mit `HSA_OVERRIDE_GFX_VERSION=10.3.0` (inoffiziell) | `:11434/v1` (OpenAI) + `/api/*` (mit Timing-Metriken) | Modellverwaltung, `keep_alive`, von LiteLLM/n8n/OpenCode nativ unterstützt | Weniger Stellschrauben | **Standard-Backend** |
-| **llama.cpp `llama-server`** | Vulkan (`-DGGML_VULKAN=ON`), ausgereift | `:8080/v1` | Volle Kontrolle (`-ngl`, `--ctx-size`, `--cache-type-k q8_0`, Speculative Decoding) | Ein Modell pro Prozess; Updates manuell | **Tuning / Benchmark-Referenz** |
-| **LM Studio** | Vulkan (llama.cpp-Runtime) | `:1234/v1` | GUI, Modellsuche | Schlecht automatisierbar; zweiter Speicherkonsument | **Testbett**, CINEHAUS-Altintegration |
-| **vLLM** | ROCm nur für offizielle dGPUs/Instinct, **keine iGPU** | OpenAI | Durchsatz, Batching, AWQ/GPTQ/FP8 | **Auf dieser Hardware nicht sinnvoll** | Nur auf gemieteter GPU (RunPod/Vast) |
+| **Ollama** | Vulkan (newer versions; depending on the version `OLLAMA_VULKAN=1`), ROCm only with `HSA_OVERRIDE_GFX_VERSION=10.3.0` (unofficial) | `:11434/v1` (OpenAI) + `/api/*` (with timing metrics) | Model management, `keep_alive`, natively supported by LiteLLM/n8n/OpenCode | Fewer tuning options | **Default backend** |
+| **llama.cpp `llama-server`** | Vulkan (`-DGGML_VULKAN=ON`), mature | `:8080/v1` | Full control (`-ngl`, `--ctx-size`, `--cache-type-k q8_0`, speculative decoding) | One model per process; manual updates | **Tuning / benchmark reference** |
+| **LM Studio** | Vulkan (llama.cpp runtime) | `:1234/v1` | GUI, model search | Hard to automate; second memory consumer | **Test bench**, legacy CINEHAUS integration |
+| **vLLM** | ROCm only for official dGPUs/Instinct, **no iGPU** | OpenAI | Throughput, batching, AWQ/GPTQ/FP8 | **Not sensible on this hardware** | Only on a rented GPU (RunPod/Vast) |
 
-**Hardware-Eigenschaft:** Die 680M hat keinen eigenen VRAM, sondern nutzt den System-RAM (UMA): BIOS-Carveout (typ. 512 MB–8 GB) plus dynamisch **GTT** (unter Linux standardmäßig ca. 50 % des RAM, also ca. 30 GB). Mehr ist per Kernelparameter möglich (je nach Kernel `amdgpu.gttsize` bzw. `ttm.pages_limit`). Erst messen, dann tunen.
+**Hardware characteristic:** The 680M has no dedicated VRAM and instead uses system RAM (UMA): BIOS carve-out (typically 512 MB–8 GB) plus dynamic **GTT** (under Linux by default approx. 50 % of RAM, i.e. approx. 30 GB). More is possible via kernel parameters (depending on the kernel `amdgpu.gttsize` or `ttm.pages_limit`). Measure first, then tune.
 
-#### 4.2.2 Leistungsabschätzung (Bandbreiten-Modell)
+#### 4.2.2 Performance estimate (bandwidth model)
 
-Die Generierung ist auf UMA **bandbreitenlimitiert**: `tok/s ≈ effektive Bandbreite ÷ (aktive Parameter × Bytes/Gewicht)`. Annahme: DDR5-4800 Dual-Channel, 76,8 GB/s theoretisch, **ca. 55–60 GB/s effektiv** (bei LPDDR5-6400 etwa +25 %). **Die Werte sind Schätzungen und müssen mit `scripts/bench_local.py` gemessen werden.**
+Generation on UMA is **bandwidth-limited**: `tok/s ≈ effective bandwidth ÷ (active parameters × bytes/weight)`. Assumption: DDR5-4800 dual channel, 76.8 GB/s theoretical, **approx. 55–60 GB/s effective** (with LPDDR5-6400 about +25 %). **The values are estimates and must be measured with `scripts/bench_local.py`.**
 
-| Modell (Ollama-Tag) | Typ | aktiv / gesamt | Quant | Datei ≈ | gen. tok/s | Prefill tok/s | Eignung |
+| Model (Ollama tag) | Type | active / total | Quant | File ≈ | gen. tok/s | prefill tok/s | Suitability |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `qwen3:4b` | dicht | 4 B | Q4_K_M | 2,6 GB | 18–22 | 250–400 | Klassifikation, Commit-Texte |
-| `qwen3:8b` | dicht | 8 B | Q4_K_M | 5 GB | 9–11 | 120–200 | vom MoE überholt |
-| `qwen3:14b` | dicht | 14 B | Q4_K_M | 9 GB | 5–6 | 70–110 | ❌ zu langsam für Loops |
-| **`gpt-oss:20b`** | **MoE** | **3,6 / 21 B** | MXFP4 | 13 GB | **15–25** | 150–300 | Reasoning, Tool-Calling |
-| **`qwen3-coder:30b`** (A3B) | **MoE** | **3,3 / 30,5 B** | Q4_K_M | 18,6 GB | **15–22** | 150–300 | **Code**, Diffs, Skripte |
-| `qwen3:32b` | dicht | 32 B | Q4_K_M | 20 GB | 2,5–3 | 30–50 | ❌ besser Cloud |
-| `nomic-embed-text` | Embedding | 0,14 B | F16 | 0,3 GB | – | > 1000 | RAG / CINEHAUS |
+| `qwen3:4b` | dense | 4 B | Q4_K_M | 2.6 GB | 18–22 | 250–400 | Classification, commit texts |
+| `qwen3:8b` | dense | 8 B | Q4_K_M | 5 GB | 9–11 | 120–200 | overtaken by MoE |
+| `qwen3:14b` | dense | 14 B | Q4_K_M | 9 GB | 5–6 | 70–110 | ❌ too slow for loops |
+| **`gpt-oss:20b`** | **MoE** | **3.6 / 21 B** | MXFP4 | 13 GB | **15–25** | 150–300 | Reasoning, tool calling |
+| **`qwen3-coder:30b`** (A3B) | **MoE** | **3.3 / 30.5 B** | Q4_K_M | 18.6 GB | **15–22** | 150–300 | **Code**, diffs, scripts |
+| `qwen3:32b` | dense | 32 B | Q4_K_M | 20 GB | 2.5–3 | 30–50 | ❌ better in the cloud |
+| `nomic-embed-text` | Embedding | 0.14 B | F16 | 0.3 GB | – | > 1000 | RAG / CINEHAUS |
 
-**Konsequenzen:**
+**Consequences:**
 
-1. **MoE statt dicht.** `qwen3-coder:30b` läuft ungefähr so schnell wie ein 4B-Modell, erreicht aber annähernd die Qualität eines 30B-Modells. 64 GB RAM fassen die *Gesamt*parameter, die Bandbreite muss nur für die *aktiven* reichen. Damit wird die Plan-Empfehlung „3B–14B dicht“ korrigiert.
-2. **Der Prefill ist der Engpass für Agenten.** Ein Agent-Schritt mit 20k Token Kontext braucht lokal **ca. 70–130 s bis zum ersten Token**. → Agenten mit großem Kontext laufen in der Cloud (C0/C1). Lokal bleiben kurze Prompts (≤ 8k), Ollama-Präfix-Cache und C2.
-3. **EXL2/EXL3, AWQ und GPTQ sind CUDA- bzw. vLLM-Formate** und auf der 680M nicht nutzbar. → Nur **GGUF** (Q4_K_M Standard, Q5_K_M/Q6_K für Code, IQ4_XS als Kompromiss) sowie MXFP4 für gpt-oss.
-4. **Kontext explizit setzen.** KV-Cache `qwen3-coder:30b` ≈ 96 KB/Token (f16): 32k ≈ 3 GB, mit `q8_0`-KV ≈ 1,6 GB. Ohne explizites `num_ctx` schneidet Ollama lange Prompts **stillschweigend** auf den Standardwert ab.
+1. **MoE instead of dense.** `qwen3-coder:30b` runs at roughly the speed of a 4B model but reaches nearly the quality of a 30B model. 64 GB RAM holds the *total* parameters; the bandwidth only has to cover the *active* ones. This corrects the plan's recommendation of "3B–14B dense".
+2. **Prefill is the bottleneck for agents.** An agent step with a 20k token context needs locally **approx. 70–130 s to the first token**. → Agents with large contexts run in the cloud (C0/C1). Locally, short prompts (≤ 8k), the Ollama prefix cache and C2 remain.
+3. **EXL2/EXL3, AWQ and GPTQ are CUDA or vLLM formats** and cannot be used on the 680M. → **GGUF only** (Q4_K_M standard, Q5_K_M/Q6_K for code, IQ4_XS as a compromise) plus MXFP4 for gpt-oss.
+4. **Set the context explicitly.** KV cache of `qwen3-coder:30b` ≈ 96 KB/token (f16): 32k ≈ 3 GB, with `q8_0` KV ≈ 1.6 GB. Without an explicit `num_ctx`, Ollama **silently** truncates long prompts to the default value.
 
-#### 4.2.3 Ressourcen-Profile (64 GB)
+#### 4.2.3 Resource profiles (64 GB)
 
-| Profil | Geladen | RAM für KI | Einstellungen |
+| Profile | Loaded | RAM for AI | Settings |
 | :--- | :--- | :--- | :--- |
-| **schonend** | `qwen3:4b` + `nomic-embed-text` | ca. 4 GB | `MAX_LOADED_MODELS=2`, `KEEP_ALIVE=5m`, `num_ctx=8192` |
-| **ausgewogen** | `qwen3-coder:30b` **oder** `gpt-oss:20b` (+ Embed) | ca. 22 GB | `MAX_LOADED_MODELS=2`, `KEEP_ALIVE=30m`, `num_ctx=32768`, `NUM_PARALLEL=1` |
-| **hungrig** | ein großes Modell **oder** ComfyUI (SDXL/Flux-schnell ca. 8–14 GB) | ≤ 40 GB | vorher `ollama stop <modell>`; ComfyUI `--lowvram` |
+| **schonend** (lean) | `qwen3:4b` + `nomic-embed-text` | approx. 4 GB | `MAX_LOADED_MODELS=2`, `KEEP_ALIVE=5m`, `num_ctx=8192` |
+| **ausgewogen** (balanced) | `qwen3-coder:30b` **or** `gpt-oss:20b` (+ embed) | approx. 22 GB | `MAX_LOADED_MODELS=2`, `KEEP_ALIVE=30m`, `num_ctx=32768`, `NUM_PARALLEL=1` |
+| **hungrig** (resource-hungry) | one large model **or** ComfyUI (SDXL/Flux-schnell approx. 8–14 GB) | ≤ 40 GB | beforehand `ollama stop <model>`; ComfyUI `--lowvram` |
 
-### 4.3 Hybrides Gateway- & Fallback-Modell
+### 4.3 Hybrid gateway & fallback model
 
-#### 4.3.1 Architektur-Diagramm
+#### 4.3.1 Architecture diagram
 
 ```mermaid
 flowchart LR
-    subgraph Clients["Clients (nur 127.0.0.1:4000/v1)"]
+    subgraph Clients["Clients (127.0.0.1:4000/v1 only)"]
         OC["OpenCode / Hermes<br/>Key: sk-c0 / sk-c1"]
         N8N["n8n (Docker)<br/>Key: sk-c1"]
-        PY["Python / Bash-Skripte<br/>Key: sk-c0"]
-        CH["CINEHAUS KI-Modul<br/>Key: sk-c2 (nur lokal)"]
+        PY["Python / Bash scripts<br/>Key: sk-c0"]
+        CH["CINEHAUS AI module<br/>Key: sk-c2 (local only)"]
     end
 
     subgraph GW["LiteLLM Proxy :4000 (Docker)"]
-        AUTH["Virtuelle Keys<br/>Modell-Whitelist je Datenklasse<br/>Budget / RPM je Key"]
-        ROUTER["Router<br/>Aliase · Retries · Cooldown<br/>fallbacks · context_window_fallbacks"]
-        CACHE[("Redis<br/>Response-Cache")]
-        DB[("Postgres<br/>Keys · Spend-Logs")]
+        AUTH["Virtual keys<br/>model whitelist per data class<br/>budget / RPM per key"]
+        ROUTER["Router<br/>aliases · retries · cooldown<br/>fallbacks · context_window_fallbacks"]
+        CACHE[("Redis<br/>response cache")]
+        DB[("Postgres<br/>keys · spend logs")]
         AUTH --> ROUTER
         ROUTER <--> CACHE
         ROUTER --> DB
     end
 
-    subgraph LOCAL["Lokal · Ryzen 7 7735U · Radeon 680M (Vulkan) · 64 GB UMA"]
+    subgraph LOCAL["Local · Ryzen 7 7735U · Radeon 680M (Vulkan) · 64 GB UMA"]
         OLL["Ollama :11434<br/>qwen3:4b · qwen3-coder:30b<br/>gpt-oss:20b · nomic-embed-text"]
-        LMS["LM Studio :1234<br/>(optional / Tests)"]
-        COMFY["ComfyUI :8188<br/>(nicht via Gateway)"]
+        LMS["LM Studio :1234<br/>(optional / tests)"]
+        COMFY["ComfyUI :8188<br/>(not via gateway)"]
     end
 
     subgraph CLOUD["OpenRouter (US) · provider.zdr / data_collection=deny"]
@@ -262,44 +262,44 @@ flowchart LR
     OC & N8N & PY & CH --> AUTH
     ROUTER -->|"C0/C1/C2"| OLL
     ROUTER -.->|optional| LMS
-    ROUTER -->|"nur C0/C1"| CHEAP
-    ROUTER -->|"nur C0/C1"| MID
-    ROUTER -->|"nur C0/C1 · explizit"| HEAVY
-    ROUTER -.->|"nur C0"| AUTO
-    N8N -->|"HTTP · nach keep_alive=0"| COMFY
+    ROUTER -->|"C0/C1 only"| CHEAP
+    ROUTER -->|"C0/C1 only"| MID
+    ROUTER -->|"C0/C1 only · explicit"| HEAVY
+    ROUTER -.->|"C0 only"| AUTO
+    N8N -->|"HTTP · after keep_alive=0"| COMFY
 
-    OLL -. "Fehler / Kontext zu groß (C0/C1)" .-> CHEAP
+    OLL -. "error / context too large (C0/C1)" .-> CHEAP
     CHEAP -. "5xx / 429" .-> MID
     CHEAP -. "OpenRouter down / 402" .-> OLL
 ```
 
-#### 4.3.2 Routing-Regeln (Entscheidungslogik)
+#### 4.3.2 Routing rules (decision logic)
 
 ```mermaid
 flowchart TD
-    A[Request] --> B{Datenklasse<br/>über Gateway-Key}
-    B -->|C2 vertraulich| L[local-* only<br/>Fallback nur lokal]
-    B -->|C0 / C1| C{Prompt > 24k Token<br/>oder Agent mit Repo-Kontext?}
-    C -->|ja| D[cloud-cheap]
-    C -->|nein| E{Aufgabe in Routing-Matrix<br/>als 'lokal' markiert?}
-    E -->|ja| F[local-fast / local-coder]
-    E -->|nein| D
-    F -->|Fehler / Timeout / Kontext| D
-    D -->|Qualität nicht ausreichend<br/>explizite Eskalation| G[cloud-mid]
-    G -->|explizite Eskalation| H[cloud-heavy]
+    A[Request] --> B{Data class<br/>via gateway key}
+    B -->|C2 confidential| L[local-* only<br/>fallback local only]
+    B -->|C0 / C1| C{Prompt > 24k tokens<br/>or agent with repo context?}
+    C -->|yes| D[cloud-cheap]
+    C -->|no| E{Task marked 'local'<br/>in the routing matrix?}
+    E -->|yes| F[local-fast / local-coder]
+    E -->|no| D
+    F -->|error / timeout / context| D
+    D -->|quality insufficient<br/>explicit escalation| G[cloud-mid]
+    G -->|explicit escalation| H[cloud-heavy]
     D -->|5xx / 429| G2[cloud-cheap-alt → cloud-mid]
-    D -->|402 Credits leer| F
+    D -->|402 credits empty| F
 ```
 
-**Grundsätze:**
+**Principles:**
 
-1. **Fehler-Fallback ≠ Qualitäts-Eskalation.** Fallbacks bei Fehlern wechseln auf eine *gleichwertige* oder *günstigere* Stufe. Zu `cloud-heavy` geht es nur **explizit** per Alias, damit ein Ausfall nie zur Kostenfalle wird.
-2. **Zwei Fallback-Ebenen ergänzen sich:** OpenRouter wechselt innerhalb eines Modells automatisch den Provider (`allow_fallbacks: true`, Standard). LiteLLM wechselt zwischen Modellen bzw. Aliasen und zwischen lokal und Cloud. Den OpenRouter-Parameter `models` (Modell-Fallback serverseitig) **nicht zusätzlich** setzen, sonst entstehen doppelte, schwer nachvollziehbare Ketten.
-3. **Datenklasse vor Kosten:** Ein C2-Key kennt nur `local-*` (Whitelist). Fällt Ollama aus, bekommt der Client einen Fehler, aber **nie** eine Cloud-Antwort.
+1. **Error fallback ≠ quality escalation.** Fallbacks on errors switch to an *equivalent* or *cheaper* tier. Moving to `cloud-heavy` happens only **explicitly** via alias, so that an outage never becomes a cost trap.
+2. **Two fallback levels complement each other:** OpenRouter automatically switches the provider within a model (`allow_fallbacks: true`, default). LiteLLM switches between models or aliases and between local and cloud. Do **not** additionally set the OpenRouter `models` parameter (server-side model fallback), otherwise duplicated, hard-to-follow chains arise.
+3. **Data class before cost:** a C2 key only knows `local-*` (whitelist). If Ollama fails, the client gets an error but **never** a cloud answer.
 
-#### 4.3.3 Gateway-Konfiguration (Auszug `config/litellm-config.yaml`)
+#### 4.3.3 Gateway configuration (excerpt from `config/litellm-config.yaml`)
 
-Die vollständige Datei liegt unter `01_Projekte/ki-hybrid-gateway/config/litellm-config.yaml`. Sie wurde mit PyYAML validiert: 12 Aliase, ZDR auf allen `cloud-*`, alle Fallback-Ziele existieren, kein automatischer Pfad nach `cloud-heavy`. Kernstellen:
+The complete file is at `01_Projekte/ki-hybrid-gateway/config/litellm-config.yaml`. It was validated with PyYAML: 12 aliases, ZDR on all `cloud-*`, all fallback targets exist, no automatic path to `cloud-heavy`. Key sections:
 
 ```yaml
 model_list:
@@ -307,26 +307,26 @@ model_list:
     litellm_params:
       model: ollama_chat/qwen3-coder:30b
       api_base: os.environ/OLLAMA_API_BASE
-      num_ctx: 32768          # explizit! sonst stilles Abschneiden
+      num_ctx: 32768          # explicit! otherwise silent truncation
       keep_alive: 30m
-      timeout: 300            # lokaler Prefill großer Prompts dauert
+      timeout: 300            # local prefill of large prompts takes time
 
   - model_name: cloud-cheap
     litellm_params:
       model: openrouter/deepseek/deepseek-v4.1-flash-1214
       api_key: os.environ/OPENROUTER_API_KEY
-      extra_body: &or_private          # YAML-Anker -> alle cloud-* Aliase
+      extra_body: &or_private          # YAML anchor -> all cloud-* aliases
         provider:
           zdr: true
           data_collection: deny
-          allow_fallbacks: true        # OpenRouter-Provider-Fallback innerhalb des Modells
-          require_parameters: true     # nur Provider, die tools/response_format können
+          allow_fallbacks: true        # OpenRouter provider fallback within the model
+          require_parameters: true     # only providers that support tools/response_format
 
 router_settings:
   num_retries: 2
   allowed_fails: 3
   cooldown_time: 60
-  fallbacks:                           # nie automatisch nach cloud-heavy
+  fallbacks:                           # never automatically to cloud-heavy
     - local-coder:  [cloud-cheap]
     - cloud-cheap:  [cloud-cheap-alt, local-coder]
     - cloud-mid:    [cloud-mid-alt, cloud-cheap]
@@ -335,7 +335,7 @@ router_settings:
     - local-coder: [cloud-cheap]
 
 litellm_settings:
-  turn_off_message_logging: true       # DSGVO: keine Inhalte in Logs
+  turn_off_message_logging: true       # GDPR: no content in logs
   cache: true
   cache_params: { type: redis, host: os.environ/REDIS_HOST, port: 6379, ttl: 86400 }
 
@@ -345,14 +345,14 @@ general_settings:
   enforce_fallback_budget: true
 ```
 
-**Äquivalenter Roh-Request an OpenRouter** (Debugging ohne Gateway):
+**Equivalent raw request to OpenRouter** (debugging without the gateway):
 
 ```bash
 curl -s https://openrouter.ai/api/v1/chat/completions \
   -H "Authorization: Bearer $OPENROUTER_API_KEY" -H "Content-Type: application/json" \
   -d '{
     "model": "deepseek/deepseek-v4.1-flash-1214",
-    "messages": [{"role": "user", "content": "Erkläre set -euo pipefail in 3 Sätzen."}],
+    "messages": [{"role": "user", "content": "Explain set -euo pipefail in 3 sentences."}],
     "provider": { "zdr": true, "data_collection": "deny", "require_parameters": true,
                   "sort": "price", "max_price": { "prompt": 0.5, "completion": 2 } },
     "reasoning": { "effort": "low" },
@@ -360,78 +360,78 @@ curl -s https://openrouter.ai/api/v1/chat/completions \
   }' | jq '{model, provider, usage}'
 ```
 
-#### 4.3.4 Betrieb: Docker-Stack, Profile, Keys
+#### 4.3.4 Operations: Docker stack, profiles, keys
 
 ```bash
 cd /home/daniel/Schreibtisch/Dokumenet_Material/00Wichtig/01_Projekte/ki-hybrid-gateway
-# 1) Ollama (Host, nativ) + Modelle
+# 1) Ollama (host, native) + models
 curl -fsSL https://ollama.com/install.sh | sh
-sudo usermod -aG render,video "$USER"              # GPU-Zugriff, danach neu anmelden
-./scripts/ollama_profile.sh ausgewogen             # systemd-Override aus config/ollama.env
+sudo usermod -aG render,video "$USER"              # GPU access, then log in again
+./scripts/ollama_profile.sh ausgewogen             # systemd override from config/ollama.env
 ollama pull qwen3:4b && ollama pull qwen3-coder:30b && ollama pull gpt-oss:20b && ollama pull nomic-embed-text
-journalctl -u ollama -b | grep -iE 'vulkan|gpu|offload'   # GPU wirklich aktiv?
+journalctl -u ollama -b | grep -iE 'vulkan|gpu|offload'   # is the GPU really active?
 
 # 2) Gateway
 cd config && cp .env.example .env && chmod 600 .env && ${EDITOR:-nano} .env
 docker compose up -d && docker compose ps
-cd .. && ./scripts/create_keys.sh                  # Keys C0/C1/C2 -> KeePassXC
+cd .. && ./scripts/create_keys.sh                  # keys C0/C1/C2 -> KeePassXC
 
-# 3) Smoke-Test
+# 3) Smoke test
 curl -s http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $KEY_C1" \
   -H "Content-Type: application/json" \
   -d '{"model":"local-fast","messages":[{"role":"user","content":"ping"}]}' | jq .choices[0].message.content
 ```
 
-Zum Netzwerk im Compose-File: LiteLLM läuft mit `network_mode: host` und `--host 127.0.0.1`. Ollama lauscht nur auf `127.0.0.1`; ein Bridge-Container würde es über `host.docker.internal` **nicht** erreichen. Die Alternative `OLLAMA_HOST=0.0.0.0` würde Ollama ohne Authentifizierung ins LAN öffnen. Postgres und Redis sind ebenfalls nur auf `127.0.0.1` veröffentlicht.
+On networking in the Compose file: LiteLLM runs with `network_mode: host` and `--host 127.0.0.1`. Ollama listens only on `127.0.0.1`; a bridge container would **not** reach it via `host.docker.internal`. The alternative `OLLAMA_HOST=0.0.0.0` would expose Ollama to the LAN without authentication. Postgres and Redis are likewise published only on `127.0.0.1`.
 
-#### 4.3.5 Fallback-Test (Pflicht vor Produktivbetrieb)
+#### 4.3.5 Fallback test (mandatory before productive operation)
 
 ```bash
 sudo systemctl stop ollama
-# C1-Key: local-coder muss auf cloud-cheap ausweichen (Header prüfen)
+# C1 key: local-coder must fall back to cloud-cheap (check headers)
 curl -si http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $KEY_C1" \
   -H "Content-Type: application/json" -d '{"model":"local-coder","messages":[{"role":"user","content":"ping"}]}' \
   | grep -iE 'x-litellm-(model-group|attempted-fallbacks)|"model"'
-# C2-Key: MUSS mit Fehler enden (kein Cloud-Fallback!)
+# C2 key: MUST end with an error (no cloud fallback!)
 curl -si http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $KEY_C2" \
   -H "Content-Type: application/json" -d '{"model":"local-coder","messages":[{"role":"user","content":"ping"}]}' | head -1
 sudo systemctl start ollama
 ```
 
-> **Verifikationspflicht:** Wie streng LiteLLM die Modell-Whitelist eines Keys auch bei Fallbacks durchsetzt, hängt von der Version ab (Doku-Abschnitt „Enforce Key Model Access on Fallbacks“). Der C2-Test ist deshalb **Abnahmekriterium**. Schlägt er fehl, bekommt C2 eine **eigene LiteLLM-Instanz** (zweite Config ohne `cloud-*`, Port 4001). Das kostet etwa 5 Minuten und gibt eine harte Garantie.
+> **Verification obligation:** how strictly LiteLLM enforces a key's model whitelist on fallbacks depends on the version (docs section "Enforce Key Model Access on Fallbacks"). The C2 test is therefore an **acceptance criterion**. If it fails, C2 gets its **own LiteLLM instance** (second config without `cloud-*`, port 4001). That costs about 5 minutes and gives a hard guarantee.
 
-### 4.4 Datenschutz-Durchsetzung im Detail (Defense in Depth)
+### 4.4 Privacy enforcement in detail (defense in depth)
 
-| Ebene | Mechanismus | Schützt gegen |
+| Level | Mechanism | Protects against |
 | :--- | :--- | :--- |
-| 1. Key → Datenklasse | Virtuelle Keys `c0/c1/c2` mit `models`-Whitelist (`scripts/create_keys.sh`) | Versehentliche Cloud-Nutzung für C2 |
-| 2. Alias → Provider-Policy | `provider.zdr: true`, `data_collection: deny` fest pro `cloud-*` | Speichernde oder trainierende Provider |
-| 3. Account | OpenRouter Privacy-Settings „ZDR only“, Training-Opt-out, Key-Limit mit Monats-Reset | Fehlkonfiguration im Gateway |
-| 4. Inhaltsprüfung (Phase 2) | Pre-Call-Hook im Gateway: Regex auf `sk-or-v1-`, `-----BEGIN`, `password\s*=`, IBAN, E-Mail → blockieren | Secrets/PII in C1-Prompts |
-| 5. Client | OpenCode-Ausschlüsse für `config.php`, `.env`, `logindaten.txt`, `*.sql`; `bash: ask` | Agent liest Secrets in den Kontext |
+| 1. Key → data class | Virtual keys `c0/c1/c2` with `models` whitelist (`scripts/create_keys.sh`) | Accidental cloud use for C2 |
+| 2. Alias → provider policy | `provider.zdr: true`, `data_collection: deny` fixed per `cloud-*` | Providers that store or train |
+| 3. Account | OpenRouter privacy settings "ZDR only", training opt-out, key limit with monthly reset | Misconfiguration in the gateway |
+| 4. Content checks (phase 2) | Pre-call hook in the gateway: regex for `sk-or-v1-`, `-----BEGIN`, `password\s*=`, IBAN, email → block | Secrets/PII in C1 prompts |
+| 5. Client | OpenCode exclusions for `config.php`, `.env`, `logindaten.txt`, `*.sql`; `bash: ask` | Agent reads secrets into the context |
 
-### 4.5 Modell-Katalog & Routing-Matrix
+### 4.5 Model catalog & routing matrix
 
-#### 4.5.1 Konkrete Alias-Belegung (Preise: Live-Katalog 2026-12-14, USD pro 1 M Token)
+#### 4.5.1 Concrete alias assignment (prices: live catalog 2026-12-14, USD per 1M tokens)
 
-| Alias | Modell (Slug, gepinnt) | Input | Output | Kontext | Tools | ZDR-Endpunkte (Auszug) | Einsatz |
+| Alias | Model (slug, pinned) | Input | Output | Context | Tools | ZDR endpoints (excerpt) | Use |
 | :--- | :--- | ---: | ---: | ---: | :---: | :--- | :--- |
-| `local-fast` | Ollama `qwen3:4b` | 0 | 0 | 8k (gesetzt) | ✅ | lokal | Klassifikation, Commit-Texte, Routing-Vorstufe |
-| `local-coder` | Ollama `qwen3-coder:30b` (A3B) | 0 | 0 | 32k | ✅ | lokal | C2-Code, kurze Skripte, Diffs |
-| `local-reason` | Ollama `gpt-oss:20b` | 0 | 0 | 32k | ✅ | lokal | C2-Planung, JSON/Tool-Calling |
-| `cloud-cheap` | `deepseek/deepseek-v4.1-flash-1214` | 0,15¹ | 0,60¹ | 1 M | ✅ | Relace, Cloudflare, Inferact | **Standard** für Reviews, Agenten, Code |
-| `cloud-cheap-alt` | `z-ai/glm-5.3-flash` | 0,074 | 0,24 | 1 M | ✅ | Fireworks, Together, Nebius … | Fallback / Massenjobs |
-| `cloud-mid` | `deepseek/deepseek-v4-pro-0813` | 0,55 | 2,00 | 1 M | ✅ | DeepInfra, Parasail, Nebius … | Specs, modulübergreifende Pläne |
-| `cloud-mid-alt` | `anthropic/claude-haiku-5.5` | 0,10 | 0,50 | 1 M | ✅ | Google Vertex, Bedrock | Strukturierte Änderungen, Tool-Loops |
-| `cloud-heavy` | `anthropic/claude-sonnet-5.5` | 2,00 | 10,00 | 1 M | ✅ | Google Vertex, Bedrock | Tiefen-Audits, systemweite Refactorings |
-| `cloud-heavy-alt` | `openai/gpt-6.2-sol` | 2,00 | 10,00 | 1,05 M | ✅ | OpenAI, Azure | Zweitmeinung bei Architekturentscheidungen |
-| `exp-auto-code` | `openrouter/auto-code` | variabel | variabel | – | ✅ | respektiert ZDR | A/B-Vergleich gegen die Matrix (nur C0) |
-| `exp-free` | `z-ai/glm-5.3:free` | 0 | 0 | 1 M | ✅ | ⚠️ Provider darf ggf. loggen | Nur C0-Experimente (50 bzw. 1000 Req/Tag) |
+| `local-fast` | Ollama `qwen3:4b` | 0 | 0 | 8k (set) | ✅ | local | Classification, commit texts, routing pre-stage |
+| `local-coder` | Ollama `qwen3-coder:30b` (A3B) | 0 | 0 | 32k | ✅ | local | C2 code, short scripts, diffs |
+| `local-reason` | Ollama `gpt-oss:20b` | 0 | 0 | 32k | ✅ | local | C2 planning, JSON/tool calling |
+| `cloud-cheap` | `deepseek/deepseek-v4.1-flash-1214` | 0.15¹ | 0.60¹ | 1 M | ✅ | Relace, Cloudflare, Inferact | **Default** for reviews, agents, code |
+| `cloud-cheap-alt` | `z-ai/glm-5.3-flash` | 0.074 | 0.24 | 1 M | ✅ | Fireworks, Together, Nebius … | Fallback / mass jobs |
+| `cloud-mid` | `deepseek/deepseek-v4-pro-0813` | 0.55 | 2.00 | 1 M | ✅ | DeepInfra, Parasail, Nebius … | Specs, cross-module plans |
+| `cloud-mid-alt` | `anthropic/claude-haiku-5.5` | 0.10 | 0.50 | 1 M | ✅ | Google Vertex, Bedrock | Structured changes, tool loops |
+| `cloud-heavy` | `anthropic/claude-sonnet-5.5` | 2.00 | 10.00 | 1 M | ✅ | Google Vertex, Bedrock | In-depth audits, system-wide refactorings |
+| `cloud-heavy-alt` | `openai/gpt-6.2-sol` | 2.00 | 10.00 | 1.05 M | ✅ | OpenAI, Azure | Second opinion on architecture decisions |
+| `exp-auto-code` | `openrouter/auto-code` | variable | variable | – | ✅ | respects ZDR | A/B comparison against the matrix (C0 only) |
+| `exp-free` | `z-ai/glm-5.3:free` | 0 | 0 | 1 M | ✅ | ⚠️ provider may log | C0 experiments only (50 or 1000 req/day) |
 
-¹ DeepSeek-V4.1-Flash-1214 hat **tageszeitabhängige Preise**: werktags 01–04 und 06–10 UTC kostet es 0,30/1,20 $. Cache-Read 0,003 $/M.
-**Bewusst nicht als Standard gewählt:** `claude-opus-5.5` (4/20 $) und `claude-fable-5.2` / `gpt-6.3-astra` (8/40 $). Sie sind gegenüber `cloud-heavy` doppelt bis vierfach so teuer und nur für Ausnahmefälle per Direkt-Slug gedacht. `~…-latest`-Aliase sind nicht reproduzierbar (Kap. 1.2 E6).
+¹ DeepSeek V4.1 Flash 1214 has **time-of-day-dependent prices**: on weekdays 01–04 and 06–10 UTC it costs $0.30/1.20. Cache read $0.003/M.
+**Deliberately not chosen as the default:** `claude-opus-5.5` ($4/20) and `claude-fable-5.2` / `gpt-6.3-astra` ($8/40). They are twice to four times as expensive as `cloud-heavy` and are intended only for exceptional cases via direct slug. `~…-latest` aliases are not reproducible (Sec. 1.2 E6).
 
-**Pflege:** einmal im Monat `scripts/bench_local.py --gateway …` gegen die Aliase laufen lassen und den Katalog prüfen:
+**Maintenance:** once a month, run `scripts/bench_local.py --gateway …` against the aliases and check the catalog:
 
 ```bash
 curl -s https://openrouter.ai/api/v1/models | jq -r '.data[] | select(.id|test("deepseek-v4|glm-5.3-flash|claude-(haiku|sonnet)-5")) |
@@ -439,79 +439,79 @@ curl -s https://openrouter.ai/api/v1/models | jq -r '.data[] | select(.id|test("
 curl -s https://openrouter.ai/api/v1/endpoints/zdr | jq -r '.data[].model_id' | sort -u | grep -E 'deepseek-v4|glm-5.3|claude'
 ```
 
-#### 4.5.2 Routing-Matrix: Aufgabenfelder 1–7 × Stufe (ersetzt Plan §2 operativ)
+#### 4.5.2 Routing matrix: task areas 1–7 × tier (operationally replaces plan §2)
 
-| Nr. | Aufgabe | Default-Alias | Eskalation (explizit) | Lokal-Pflicht bei C2 | `temperature` | Besonderheiten |
+| No. | Task | Default alias | Escalation (explicit) | Local mandatory for C2 | `temperature` | Special notes |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| 1 | Code-Review & Audit-Planung | `cloud-cheap` (Lint/Diff: `local-fast`) | `cloud-mid` → `cloud-heavy` (Security/Race-Conditions) | `local-coder` | 0,1 | Diff + betroffene Dateien in stabiler Reihenfolge (Cache) |
-| 2 | Design-Review & Änderungsplanung | `cloud-cheap` | `cloud-mid` (modulübergreifend), `cloud-heavy` (Breaking Changes) | `local-reason` | 0,2 | Ausgabe als JSON-Impact-Liste (Schema) |
-| 3 | Feature-Planung | `cloud-mid` | `cloud-heavy` (E2E-Architektur, Trade-off-Matrix) | `local-reason` | 0,4 | User Stories ggf. auf `local-fast` |
-| 4 | Code nach Plan + Doku | `cloud-cheap` (Boilerplate/README: `local-coder`) | `cloud-mid` | `local-coder` | 0,2 | Tests mitgenerieren, Ausführung im Agent-Loop |
-| 5 | Agenten (OpenCode/n8n) | `cloud-cheap` | `cloud-mid-alt` (Tool-Loop-Stabilität) | `local-coder` (kurze Kontexte) | 0,0–0,2 | `max_iterations ≤ 5`, `require_parameters: true` |
-| 6 | Config/Skripte (Bash, PS, Python) | `local-coder` | `cloud-cheap` → `cloud-mid` (Security-Hardening) | `local-coder` | 0,1 | `shellcheck`/`ruff` als Erfolgsbedingung |
-| 7 | Tool-Orchestrierung (Ollama/LM Studio/ComfyUI) | `local-reason` (Prompt-Planung) | `cloud-cheap` | `local-reason` | 0,3 | LLM entladen vor ComfyUI (4.7) |
+| 1 | Code review & audit planning | `cloud-cheap` (lint/diff: `local-fast`) | `cloud-mid` → `cloud-heavy` (security/race conditions) | `local-coder` | 0.1 | diff + affected files in stable order (cache) |
+| 2 | Design review & change planning | `cloud-cheap` | `cloud-mid` (cross-module), `cloud-heavy` (breaking changes) | `local-reason` | 0.2 | output as a JSON impact list (schema) |
+| 3 | Feature planning | `cloud-mid` | `cloud-heavy` (E2E architecture, trade-off matrix) | `local-reason` | 0.4 | user stories where applicable on `local-fast` |
+| 4 | Code from plan + docs | `cloud-cheap` (boilerplate/README: `local-coder`) | `cloud-mid` | `local-coder` | 0.2 | generate tests as well, run them in the agent loop |
+| 5 | Agents (OpenCode/n8n) | `cloud-cheap` | `cloud-mid-alt` (tool-loop stability) | `local-coder` (short contexts) | 0.0–0.2 | `max_iterations ≤ 5`, `require_parameters: true` |
+| 6 | Config/scripts (Bash, PS, Python) | `local-coder` | `cloud-cheap` → `cloud-mid` (security hardening) | `local-coder` | 0.1 | `shellcheck`/`ruff` as success condition |
+| 7 | Tool orchestration (Ollama/LM Studio/ComfyUI) | `local-reason` (prompt planning) | `cloud-cheap` | `local-reason` | 0.3 | unload LLM before ComfyUI (4.7) |
 
-### 4.6 Kostenmodell: Lokal vs. OpenRouter (Monatsrechnung)
+### 4.6 Cost model: local vs. OpenRouter (monthly calculation)
 
-Annahmen für einen aktiven Einzelentwickler: ca. 2.500 Requests/Monat, Preise siehe 4.5.1 (DeepSeek zum Standardpreis), 60 % Cache-Treffer auf Input bei Agenten und Reviews (stabiler Präfix). Berechnet mit einem reproduzierbaren Python-Skript, Ergebnisse gerundet.
+Assumptions for an active single developer: approx. 2,500 requests/month, prices see 4.5.1 (DeepSeek at the standard price), 60 % cache hits on input for agents and reviews (stable prefix). Calculated with a reproducible Python script, results rounded.
 
-| Aufgabe | Requests | Ø In / Out Token | Anteil lokal | Stufe | **Hybrid** | ohne Cache | alles `cloud-heavy` |
+| Task | Requests | Ø in / out tokens | Local share | Tier | **Hybrid** | without cache | all `cloud-heavy` |
 | :--- | ---: | :--- | ---: | :--- | ---: | ---: | ---: |
-| Lint/Diff/Commit (1, 6 einfach) | 600 | 3k / 0,4k | 80 % | cheap | 0,08 $ | 0,08 $ | 6,00 $ |
-| Code-Review/PR (1, 2) | 120 | 25k / 2k | 0 % | cheap | 0,33 $ | 0,59 $ | 8,40 $ |
-| Feature-Plan/Spec (3) | 40 | 15k / 3k | 0 % | mid | 0,57 $ | 0,57 $ | 2,40 $ |
-| Code + Doku (4) | 200 | 20k / 3k | 20 % | cheap | 0,77 $ | 0,77 $ | 14,00 $ |
-| Agent-Schritte (5, 7) | 1.500 | 30k / 0,8k | 0 % | cheap | 3,50 $ | 7,47 $ | 102,00 $ |
-| Tiefen-Audit (1, 3 teuer) | 8 | 60k / 6k | 0 % | heavy | 1,44 $ | 1,44 $ | 1,44 $ |
-| **Summe** | **2.468** | | | | **6,69 $** (+5,5 % Gebühr = **7,06 $**) | 10,92 $ | **134,24 $** |
+| Lint/diff/commit (1, 6 simple) | 600 | 3k / 0.4k | 80 % | cheap | $0.08 | $0.08 | $6.00 |
+| Code review/PR (1, 2) | 120 | 25k / 2k | 0 % | cheap | $0.33 | $0.59 | $8.40 |
+| Feature plan/spec (3) | 40 | 15k / 3k | 0 % | mid | $0.57 | $0.57 | $2.40 |
+| Code + docs (4) | 200 | 20k / 3k | 20 % | cheap | $0.77 | $0.77 | $14.00 |
+| Agent steps (5, 7) | 1,500 | 30k / 0.8k | 0 % | cheap | $3.50 | $7.47 | $102.00 |
+| In-depth audit (1, 3 expensive) | 8 | 60k / 6k | 0 % | heavy | $1.44 | $1.44 | $1.44 |
+| **Total** | **2,468** | | | | **$6.69** (+5.5 % fee = **$7.06**) | $10.92 | **$134.24** |
 
-**Erkenntnisse:**
+**Insights:**
 
-- **Agent-Schritte machen ca. 52 % der Kosten aus.** Prompt-Caching (stabiler System-Prompt plus Repo-Kontext vorn, variable Anteile hinten) halbiert diesen Posten. Das ist der größte einzelne Hebel nach der Tier-Wahl.
-- **Lokal spart in Euro wenig** (ca. 0,30 $/Monat beim Lint-Anteil), weil `cloud-cheap` extrem günstig ist. **Lokal lohnt sich wegen Datenschutz (C2), Offline-Fähigkeit und Free-Tier-Unabhängigkeit, nicht wegen der Kosten.** Diese Erkenntnis korrigiert die implizite Annahme des Plans, lokal sei primär ein Sparwerkzeug.
-- **Hardware-Upgrade vs. API:** Eine dedizierte GPU-Lösung (z. B. eGPU mit 24 GB oder ein Mini-PC mit großem UMA-Speicher) für ca. 1.000–2.000 € amortisiert sich bei ca. 7 $/Monat API-Kosten **nicht** (über 10 Jahre). Sie lohnt sich nur, wenn große Mengen C2-Daten verarbeitet werden müssen.
-- **Budget-Empfehlung:** Gateway-Gesamtbudget 12 $/30 Tage (C1 8 $, C0 4 $), OpenRouter-Key-Limit 15 $/Monat als zweite Linie, Warnung bei 80 %.
+- **Agent steps account for about 52 % of the cost.** Prompt caching (stable system prompt plus repo context at the front, variable parts at the end) halves this item. That is the biggest single lever after the tier choice.
+- **Local saves little in euro terms** (approx. $0.30/month for the lint share), because `cloud-cheap` is extremely cheap. **Local is worthwhile because of privacy (C2), offline capability and free-tier independence, not because of cost.** This insight corrects the plan's implicit assumption that local is primarily a cost-saving tool.
+- **Hardware upgrade vs. API:** a dedicated GPU solution (e.g. an eGPU with 24 GB or a mini PC with large UMA memory) for approx. €1,000–2,000 does **not** amortize at approx. $7/month API cost (over 10 years). It is only worthwhile if large amounts of C2 data must be processed.
+- **Budget recommendation:** total gateway budget $12/30 days (C1 $8, C0 $4), OpenRouter key limit $15/month as a second line, warning at 80 %.
 
-### 4.7 Caching, Medien-Pipeline & Loop-Schutz
+### 4.7 Caching, media pipeline & loop protection
 
-**Caching-Strategie (zwei Ebenen):**
+**Caching strategy (two levels):**
 
-| Ebene | Wo | Wann wirksam | Regel |
+| Level | Where | Effective when | Rule |
 | :--- | :--- | :--- | :--- |
-| Provider-Prompt-Cache | OpenRouter/Provider (automatisch bei DeepSeek/Gemini/OpenAI; Anthropic automatisch über OpenRouter) | Gleicher Präfix in kurzer Folge | Prompt-Aufbau: `[System-Prompt][Projektregeln][Repo-Kontext sortiert][Aufgabe]`, d. h. Variables ans Ende |
-| Gateway-Response-Cache | LiteLLM + Redis (TTL 24 h) | Identische Anfrage (Lint, Klassifikation, Embeddings) | Nur bei `temperature: 0`; Agenten-Requests mit `cache: {"no-cache": true}` (Request-Parameter) ausnehmen |
-| Ollama-Präfix-Cache | lokal (KV-Cache bleibt bei `keep_alive`) | Folge-Requests mit gleichem Präfix | `OLLAMA_NUM_PARALLEL=1`, damit der Cache nicht geteilt wird |
+| Provider prompt cache | OpenRouter/provider (automatic for DeepSeek/Gemini/OpenAI; Anthropic automatically via OpenRouter) | Same prefix in quick succession | Prompt structure: `[system prompt][project rules][repo context sorted][task]`, i.e. put variable parts at the end |
+| Gateway response cache | LiteLLM + Redis (TTL 24 h) | Identical request (lint, classification, embeddings) | Only with `temperature: 0`; exempt agent requests with `cache: {"no-cache": true}` (request parameter) |
+| Ollama prefix cache | local (KV cache persists with `keep_alive`) | Follow-up requests with the same prefix | `OLLAMA_NUM_PARALLEL=1` so the cache is not shared |
 
-**ComfyUI-Pipeline mit UMA-Schutz (n8n- oder Bash-Logik):**
+**ComfyUI pipeline with UMA protection (n8n or Bash logic):**
 
 ```bash
-# 1) Prompt planen (lokal), 2) LLM sofort entladen, 3) rendern, 4) prüfen
+# 1) plan the prompt (local), 2) unload the LLM immediately, 3) render, 4) review
 PLAN=$(curl -s http://127.0.0.1:4000/v1/chat/completions -H "Authorization: Bearer $KEY_C1" -H 'Content-Type: application/json' \
   -d '{"model":"local-reason","temperature":0.3,"response_format":{"type":"json_object"},
-       "messages":[{"role":"user","content":"Erzeuge JSON {positive, negative, steps<=25, width<=1024, height<=1024} für: Kinoplakat, Retro-Stil"}]}' \
+       "messages":[{"role":"user","content":"Generate JSON {positive, negative, steps<=25, width<=1024, height<=1024} for: movie poster, retro style"}]}'
   | jq -r .choices[0].message.content)
-curl -s http://127.0.0.1:11434/api/generate -d '{"model":"gpt-oss:20b","keep_alive":0}' >/dev/null   # UMA freigeben
-# ComfyUI: Workflow-JSON (API-Format) mit $PLAN befüllen und an /prompt senden
+curl -s http://127.0.0.1:11434/api/generate -d '{"model":"gpt-oss:20b","keep_alive":0}' >/dev/null   # free UMA
+# ComfyUI: fill the workflow JSON (API format) with $PLAN and send it to /prompt
 jq --argjson p "$PLAN" '.["6"].inputs.text=$p.positive | .["7"].inputs.text=$p.negative' workflow_api.json \
   | jq '{prompt: .}' | curl -s -X POST http://127.0.0.1:8188/prompt -H 'Content-Type: application/json' -d @-
 ```
 
-**Loop-Schutz (verbindlich für Punkte 5 und 7):**
+**Loop protection (binding for items 5 and 7):**
 
 ```yaml
-# agent-policy.yaml – gilt für n8n-/Python-Agenten (OpenCode: entsprechende Settings)
-max_iterations: 5            # Tool-Loop-Runden
+# agent-policy.yaml – applies to n8n/Python agents (OpenCode: equivalent settings)
+max_iterations: 5            # tool loop rounds
 max_wall_time_s: 600
-max_tokens_per_run: 60000    # Summe In+Out über alle Schritte
+max_tokens_per_run: 60000    # sum of in+out across all steps
 on_schema_error: { retry: 1, then: abort }
 success_when: ["tests_passed", "json_schema_valid"]
 abort_when: ["same_tool_same_args_twice", "finish_reason in [error, content_filter]"]
-escalate_to: cloud-mid       # nur nach Abbruch und mit menschlicher Bestätigung
+escalate_to: cloud-mid       # only after an abort and with human confirmation
 ```
 
-### 4.8 Prompt-Management & Client-Anbindung
+### 4.8 Prompt management & client integration
 
-**Template-Struktur (in Git versioniert):**
+**Template structure (versioned in Git):**
 
 ```text
 01_Projekte/ki-hybrid-gateway/prompts/
@@ -527,21 +527,21 @@ escalate_to: cloud-mid       # nur nach Abbruch und mit menschlicher Bestätigun
 ---
 id: 01_code-review
 version: 1
-alias: cloud-cheap            # Default; Eskalation: cloud-mid -> cloud-heavy
-datenklasse_min: C1           # C2-Inhalte -> alias local-coder
+alias: cloud-cheap            # default; escalation: cloud-mid -> cloud-heavy
+datenklasse_min: C1           # C2 content -> alias local-coder
 temperature: 0.1
 max_tokens: 2500
 response_schema: schemas/review.json
 ---
-Du bist Senior-Reviewer. Prüfe den Diff auf: Logikfehler, Sicherheitslücken (OWASP),
-fehlende Tests, Performance. Antworte als JSON nach Schema. Keine Prosa außerhalb des JSON.
-## Projektregeln
-{{projektregeln}}            # stabil -> Prompt-Cache
+You are a senior reviewer. Check the diff for: logic errors, security vulnerabilities (OWASP),
+missing tests, performance. Respond as JSON per schema. No prose outside the JSON.
+## Project rules
+{{projektregeln}}            # stable -> prompt cache
 ## Diff
-{{diff}}                      # variabel -> ans Ende
+{{diff}}                      # variable -> at the end
 ```
 
-**OpenCode an das Gateway anbinden** (ersetzt die direkte OpenRouter-Konfiguration aus dem Guide; Schema laut aktueller OpenCode-Doku `providers` + `package` + `settings.baseURL`. Feldnamen vor dem Einsatz mit `opencode --version` bzw. der Doku abgleichen, da sich das Schema zwischen V1 und V2 geändert hat):
+**Connecting OpenCode to the gateway** (replaces the direct OpenRouter configuration from the guide; schema according to the current OpenCode docs `providers` + `package` + `settings.baseURL`. Compare field names with `opencode --version` or the docs before use, since the schema changed between V1 and V2):
 
 ```jsonc
 // ~/.config/opencode/opencode.jsonc
@@ -550,23 +550,23 @@ fehlende Tests, Performance. Antworte als JSON nach Schema. Keine Prosa außerha
   "model": "gateway/cloud-cheap",
   "providers": {
     "gateway": {
-      "name": "KI-Hybrid-Gateway",
-      "env": ["KI_GATEWAY_KEY"],                     // C1-Key aus create_keys.sh
+      "name": "AI Hybrid Gateway",
+      "env": ["KI_GATEWAY_KEY"],                     // C1 key from create_keys.sh
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": { "baseURL": "http://127.0.0.1:4000/v1" },
       "models": {
-        "local-coder": { "name": "Lokal · Qwen3-Coder 30B" },
+        "local-coder": { "name": "Local · Qwen3-Coder 30B" },
         "cloud-cheap": { "name": "Cloud · DeepSeek V4.1 Flash" },
         "cloud-mid":   { "name": "Cloud · DeepSeek V4 Pro" },
-        "cloud-heavy": { "name": "Cloud · Claude Sonnet 5.5 (teuer!)" }
+        "cloud-heavy": { "name": "Cloud · Claude Sonnet 5.5 (expensive!)" }
       }
     }
   },
-  "permission": { "bash": "ask", "edit": "ask" }   // statt "allow" (Kap. 3.4)
+  "permission": { "bash": "ask", "edit": "ask" }   // instead of "allow" (Sec. 3.4)
 }
 ```
 
-**n8n / Python / CINEHAUS:** OpenAI-Credential bzw. -Client mit `base_url=http://127.0.0.1:4000/v1` und dem passenden Key. Für CINEHAUS gilt: Embeddings über `local-embed` und den **C2-Key**. Das ist die einzige nötige Änderung in der Verwaltung → KI (`ki_embedding_modell = local-embed`, URL auf `:4000`).
+**n8n / Python / CINEHAUS:** OpenAI credential or client with `base_url=http://127.0.0.1:4000/v1` and the matching key. For CINEHAUS: embeddings via `local-embed` and the **C2 key**. That is the only change required in Administration → AI (`ki_embedding_modell = local-embed`, URL to `:4000`).
 
 ```python
 from openai import OpenAI
@@ -574,127 +574,129 @@ client = OpenAI(base_url="http://127.0.0.1:4000/v1", api_key=os.environ["KI_GATE
 r = client.chat.completions.create(
     model="cloud-cheap", temperature=0.1,
     messages=[{"role": "user", "content": "…"}],
-    extra_body={"metadata": {"tags": ["aufgabe:01_code-review", "projekt:cinehaus"]}},  # -> Spend-Report
+    extra_body={"metadata": {"tags": ["aufgabe:01_code-review", "projekt:cinehaus"]}},  # -> spend report
 )
 if r.choices[0].finish_reason in ("length", "error"):
-    ...  # Fehlerklassen-Matrix Kap. 3.6
+    ...  # error class matrix Sec. 3.6
 ```
 
-### 4.9 Observability & Kosten-Monitoring
+### 4.9 Observability & cost monitoring
 
-| Signal | Quelle | Auswertung |
+| Signal | Source | Evaluation |
 | :--- | :--- | :--- |
-| Kosten je Alias/Tag/Key | LiteLLM Spend-Logs (Postgres) – UI unter `http://127.0.0.1:4000/ui` | Wöchentlich; Ziel: `cloud-heavy` < 25 % der Kosten |
-| Fallback-Häufigkeit | Response-Header `x-litellm-attempted-fallbacks`, Spend-Logs | > 5 % → Primärmodell bzw. Provider prüfen |
-| Latenz (TTFT, Gesamt) | LiteLLM-Metriken / Langfuse (Phase 3) | NFR-01 |
-| Credit-Stand | `GET https://openrouter.ai/api/v1/key` (`limit_remaining`) | n8n-Cron täglich → Mail/Telegram bei < 20 % |
-| Lokale Leistung | `scripts/bench_local.py` (CSV) | nach Ollama-/Treiber-Updates neu messen |
-| Qualität | Eval-Set (20 Aufgaben je Feld), Erfolgsquote je Alias | monatlich; < 80 % → Default-Alias der Aufgabe anheben |
+| Cost per alias/day/key | LiteLLM spend logs (Postgres) – UI at `http://127.0.0.1:4000/ui` | weekly; target: `cloud-heavy` < 25 % of the cost |
+| Fallback frequency | response header `x-litellm-attempted-fallbacks`, spend logs | > 5 % → check the primary model or provider |
+| Latency (TTFT, total) | LiteLLM metrics / Langfuse (phase 3) | NFR-01 |
+| Credit balance | `GET https://openrouter.ai/api/v1/key` (`limit_remaining`) | n8n cron daily → email/Telegram if < 20 % |
+| Local performance | `scripts/bench_local.py` (CSV) | re-measure after Ollama/driver updates |
+| Quality | eval set (20 tasks per field), success rate per alias | monthly; < 80 % → raise the task's default alias |
 
 ```bash
-# Credit-Check (für n8n "Execute Command" oder Cron)
+# Credit check (for n8n "Execute Command" or cron)
 curl -s https://openrouter.ai/api/v1/key -H "Authorization: Bearer $OPENROUTER_API_KEY" \
   | jq '{label: .data.label, limit: .data.limit, rest: .data.limit_remaining, reset: .data.limit_reset}'
 ```
 
 ---
-## 5. Konkreter Umsetzungs- & Roadmap-Plan
 
-Die Roadmap fasst die fünf Plan-Phasen zu **drei priorisierten Phasen** zusammen (Ursprungsphasen jeweils in Klammern).
+## 5. Concrete implementation & roadmap plan
+
+The roadmap consolidates the five plan phases into **three prioritized phases** (original phases in parentheses in each case).
 
 ```mermaid
 gantt
-    title KI-Hybrid-Gateway – Roadmap (ab 2026-12-15)
+    title AI Hybrid Gateway – roadmap (from 2026-12-15)
     dateFormat  YYYY-MM-DD
     axisFormat  %d.%m.
-    section Phase 1 · Fundament & Sicherheit
-    Sofortmaßnahmen Sicherheit            :crit, p1a, 2026-12-15, 1d
-    OpenRouter-Account härten             :p1b, after p1a, 1d
-    Ollama + Vulkan + Benchmarks          :p1c, after p1a, 3d
-    LiteLLM-Stack + Keys + Fallback-Test  :crit, p1d, after p1c, 3d
-    section Phase 2 · Standardisierung
-    Clients umstellen (OpenCode, CINEHAUS):p2a, after p1d, 3d
-    Prompt-Templates 1-4, 6 + Schemas     :p2b, after p1d, 5d
-    Secret-Guardrail + Eval-Set           :p2c, after p2b, 4d
-    section Phase 3 · Agenten & Observability
-    n8n-Agenten + Loop-Policy             :p3a, after p2c, 5d
-    ComfyUI-Pipeline                      :p3b, after p3a, 3d
-    Langfuse + Monats-Review              :p3c, after p3a, 4d
+    section Phase 1 · Foundation & security
+    Immediate security measures             :crit, p1a, 2026-12-15, 1d
+    Harden OpenRouter account               :p1b, after p1a, 1d
+    Ollama + Vulkan + benchmarks            :p1c, after p1a, 3d
+    LiteLLM stack + keys + fallback test    :crit, p1d, after p1c, 3d
+    section Phase 2 · Standardization
+    Switch clients (OpenCode, CINEHAUS)     :p2a, after p1d, 3d
+    Prompt templates 1-4, 6 + schemas       :p2b, after p1d, 5d
+    Secret guardrail + eval set             :p2c, after p2b, 4d
+    section Phase 3 · Agents & observability
+    n8n agents + loop policy                :p3a, after p2c, 5d
+    ComfyUI pipeline                        :p3b, after p3a, 3d
+    Langfuse + monthly review               :p3c, after p3a, 4d
 ```
 
-### Phase 1 – Fundament & Sicherheit (Woche 1) · **MUSS** · (Plan-Phasen 1 + 2)
+### Phase 1 – Foundation & security (week 1) · **MUST** · (plan phases 1 + 2)
 
-| # | Aufgabe | Ergebnis / Abnahme | Aufwand |
+| # | Task | Result / acceptance | Effort |
 | :--- | :--- | :--- | :--- |
-| 1.1 | 🔴 Proxmox-Root-Passwort rotieren, in KeePassXC speichern; `shred -u 99_Archiv/_SENSIBEL/*` | Klartext-Datei weg, Login mit neuem Passwort ok | 15 min |
-| 1.2 | OpenRouter-Key aus `~/.bashrc` entfernen und **rotieren**; neuen Key nur in `config/.env` | `grep -r sk-or-v1 ~` findet nur `config/.env` | 15 min |
-| 1.3 | OpenRouter: Privacy „ZDR only“ + Training-Opt-out; Key-Limit 15 $/Monat; 20 $ Credits (≥ 10 $ → 1000 Free-Requests/Tag) | `GET /api/v1/key` zeigt Limit + Reset | 15 min |
-| 1.4 | Ollama nativ, Gruppen `render`/`video`, `scripts/ollama_profile.sh ausgewogen`, Modelle pullen | `journalctl -u ollama` zeigt Vulkan-GPU; `ollama ps` zeigt einen hohen GPU-Anteil | 1–2 h |
-| 1.5 | `scripts/bench_local.py --models qwen3:4b qwen3-coder:30b gpt-oss:20b` (8k und 32k) | CSV; NFR-02 (≥ 15 tok/s MoE) erfüllt, sonst Tabelle 4.2.2 korrigieren und Vulkan vs. ROCm vergleichen | 1 h |
-| 1.6 | LiteLLM-Stack: `.env`, `docker compose up -d`, `scripts/create_keys.sh` | `/health/liveliness` ok, 3 Keys vorhanden | 1 h |
-| 1.7 | **Fallback-Test** (4.3.5) | C1 fällt auf Cloud zurück, **C2 liefert einen Fehler** (Abnahmekriterium) | 30 min |
+| 1.1 | 🔴 Rotate the Proxmox root password, store it in KeePassXC; `shred -u 99_Archiv/_SENSIBEL/*` | plain-text file gone, login with the new password ok | 15 min |
+| 1.2 | Remove the OpenRouter key from `~/.bashrc` and **rotate** it; place the new key only in `config/.env` | `grep -r sk-or-v1 ~` finds only `config/.env` | 15 min |
+| 1.3 | OpenRouter: privacy "ZDR only" + training opt-out; key limit $15/month; $20 credits (≥ $10 → 1000 free requests/day) | `GET /api/v1/key` shows the limit + reset | 15 min |
+| 1.4 | Ollama natively, groups `render`/`video`, `scripts/ollama_profile.sh ausgewogen`, pull models | `journalctl -u ollama` shows the Vulkan GPU; `ollama ps` shows a high GPU share | 1–2 h |
+| 1.5 | `scripts/bench_local.py --models qwen3:4b qwen3-coder:30b gpt-oss:20b` (8k and 32k) | CSV; NFR-02 (≥ 15 tok/s MoE) met, otherwise correct table 4.2.2 and compare Vulkan vs. ROCm | 1 h |
+| 1.6 | LiteLLM stack: `.env`, `docker compose up -d`, `scripts/create_keys.sh` | `/health/liveliness` ok, 3 keys present | 1 h |
+| 1.7 | **Fallback test** (4.3.5) | C1 falls back to the cloud, **C2 returns an error** (acceptance criterion) | 30 min |
 
-### Phase 2 – Standardisierung (Woche 2–3) · **SOLL** · (Plan-Phase 4, Teile von 3)
+### Phase 2 – Standardization (week 2–3) · **SHOULD** · (plan phase 4, parts of 3)
 
-| # | Aufgabe | Ergebnis / Abnahme | Aufwand |
+| # | Task | Result / acceptance | Effort |
 | :--- | :--- | :--- | :--- |
-| 2.1 | OpenCode auf das Gateway umstellen (4.8), `permission: ask`, Secret-Dateien ausschließen | Session über `gateway/cloud-cheap`; Spend im LiteLLM-UI | 1 h |
-| 2.2 | CINEHAUS-KI auf `local-embed` + C2-Key | Embedding-Neuaufbau ok; kein Cloud-Request im Spend-Log | 1 h |
-| 2.3 | Prompt-Templates Felder 1, 2, 3, 4, 6 + JSON-Schemas | `prompts/*/v1.md` in Git | 1 Tag |
-| 2.4 | Secret-/PII-Guardrail als Pre-Call-Hook (Regex aus 4.4) | Prompt mit `sk-or-v1-…` wird blockiert | 0,5 Tag |
-| 2.5 | Eval-Set (10–20 echte Aufgaben je Feld) gegen `local-*`, `cloud-cheap`, `cloud-mid`, `exp-auto-code` | Erfolgsquote × Kosten × Latenz → Matrix 4.5.2 bestätigt bzw. angepasst | 1 Tag |
-| 2.6 | Projektordner als Git-Repo, LiteLLM-Image-Tag pinnen | reproduzierbarer Start | 30 min |
+| 2.1 | Switch OpenCode to the gateway (4.8), `permission: ask`, exclude secret files | session via `gateway/cloud-cheap`; spend visible in the LiteLLM UI | 1 h |
+| 2.2 | CINEHAUS AI to `local-embed` + C2 key | embedding rebuild ok; no cloud request in the spend log | 1 h |
+| 2.3 | Prompt templates fields 1, 2, 3, 4, 6 + JSON schemas | `prompts/*/v1.md` in Git | 1 day |
+| 2.4 | Secret/PII guardrail as a pre-call hook (regex from 4.4) | a prompt with `sk-or-v1-…` is blocked | 0.5 day |
+| 2.5 | Eval set (10–20 real tasks per field) against `local-*`, `cloud-cheap`, `cloud-mid`, `exp-auto-code` | success rate × cost × latency → matrix 4.5.2 confirmed or adjusted | 1 day |
+| 2.6 | Project folder as a Git repo, pin the LiteLLM image tag | reproducible start | 30 min |
 
-### Phase 3 – Agenten, Medien & Observability (Woche 4–6) · **KANN** · (Plan-Phasen 3 + 5)
+### Phase 3 – Agents, media & observability (week 4–6) · **MAY** · (plan phases 3 + 5)
 
-| # | Aufgabe | Ergebnis / Abnahme | Aufwand |
+| # | Task | Result / acceptance | Effort |
 | :--- | :--- | :--- | :--- |
-| 3.1 | n8n (Docker, `127.0.0.1:5678`), OpenAI-Credential → Gateway (C1); Agent-Policy (4.7) als Sub-Workflow | Beispiel-Agent stoppt nach ≤ 5 Iterationen | 1–2 Tage |
-| 3.2 | ComfyUI (`--lowvram`) + Pipeline „planen → entladen → rendern → prüfen“ | SDXL 1024² ohne OOM; Zeiten dokumentiert | 1 Tag |
-| 3.3 | Langfuse self-hosted + `callbacks: ["langfuse"]`, Retention 30 Tage | Traces mit Latenz/Kosten, ohne Inhalte | 0,5 Tag |
-| 3.4 | n8n-Cron: Credit-Check täglich, Spend-Report wöchentlich | Benachrichtigung bei < 20 % Restbudget | 2 h |
-| 3.5 | Monats-Review: Katalog-/ZDR-Check, Benchmarks, Eval, Pinning | Changelog-Eintrag im Projektordner | 1 h/Monat |
+| 3.1 | n8n (Docker, `127.0.0.1:5678`), OpenAI credential → gateway (C1); agent policy (4.7) as a sub-workflow | example agent stops after ≤ 5 iterations | 1–2 days |
+| 3.2 | ComfyUI (`--lowvram`) + "plan → unload → render → review" pipeline | SDXL 1024² without OOM; times documented | 1 day |
+| 3.3 | Langfuse self-hosted + `callbacks: ["langfuse"]`, retention 30 days | traces with latency/cost, without content | 0.5 day |
+| 3.4 | n8n cron: credit check daily, spend report weekly | notification when remaining budget < 20 % | 2 h |
+| 3.5 | Monthly review: catalog/ZDR check, benchmarks, eval, pinning | changelog entry in the project folder | 1 h/month |
 
-### Risiken & Gegenmaßnahmen
+### Risks & countermeasures
 
-| Risiko | Wahrsch. | Auswirkung | Gegenmaßnahme |
+| Risk | Likelihood | Impact | Countermeasure |
 | :--- | :---: | :---: | :--- |
-| Vulkan/ROCm auf 680M instabil oder langsam | mittel | mittel | llama.cpp-Vulkan als Referenz; CPU-Fallback für MoE auf 8C/16T noch brauchbar; sonst mehr `cloud-cheap` |
-| Fallback umgeht die Key-Whitelist | niedrig–mittel | **hoch** (C2-Leak) | Abnahmetest 1.7; notfalls separate C2-Instanz |
-| Slug verschwindet / Preis ändert sich | hoch | niedrig | Alt-Alias je Stufe; Monats-Review |
-| Provider verliert ZDR-Status | mittel | mittel | `zdr: true` filtert automatisch; Fehler → Fallback-Alias |
-| Kostenexplosion durch Agent-Loop | mittel | mittel | `max_iterations`, Token-Budget pro Lauf, Key-Budget, OpenRouter-Key-Limit |
-| Docker/Ollama im Flatpak-VS-Code nicht sichtbar | hoch | niedrig | Host-Terminal oder `flatpak-spawn --host` nutzen |
+| Vulkan/ROCm unstable or slow on the 680M | medium | medium | llama.cpp Vulkan as reference; CPU fallback for MoE still usable on 8C/16T; otherwise more `cloud-cheap` |
+| Fallback bypasses the key whitelist | low–medium | **high** (C2 leak) | acceptance test 1.7; if necessary a separate C2 instance |
+| Slug disappears / price changes | high | low | legacy alias per tier; monthly review |
+| Provider loses ZDR status | medium | medium | `zdr: true` filters automatically; error → fallback alias |
+| Cost explosion through an agent loop | medium | medium | `max_iterations`, token budget per run, key budget, OpenRouter key limit |
+| Docker/Ollama not visible in Flatpak VS Code | high | low | use a host terminal or `flatpak-spawn --host` |
 
 ---
-## Anhang A – Erzeugte & geänderte Dateien
 
-| Pfad (relativ zu `00Wichtig/`) | Zweck | Prüfung |
+## Appendix A – Generated & changed files
+
+| Path (relative to `00Wichtig/`) | Purpose | Verification |
 | :--- | :--- | :--- |
-| `00_Meta/reorganize_00wichtig.py` | Migrations-Skript (Dry-Run/Apply/Restore) | ✅ ausgeführt; in Kopie Apply + Restore + `diff -rq` |
-| `00_Meta/migration/manifest_20261214-173602.csv` | Alt → Neu (43 Zeilen) | ✅ |
-| `../00Wichtig_backup_20261214-173602.tar.gz` | Vollbackup vor der Migration | ✅ |
-| `01_Projekte/ki-hybrid-gateway/2026-12-14_architektur_openrouter-lokale-ki-recherche-ergebnis.md` | dieses Dokument | ✅ |
-| `01_Projekte/ki-hybrid-gateway/config/litellm-config.yaml` | Gateway (12 Aliase) | ✅ YAML + Konsistenzprüfung |
-| `01_Projekte/ki-hybrid-gateway/config/docker-compose.yml` | LiteLLM + Postgres + Redis (nur 127.0.0.1) | ✅ YAML |
-| `01_Projekte/ki-hybrid-gateway/config/.env.example`, `.gitignore` | Secrets-Vorlage, Git-Ausschluss | ✅ |
-| `01_Projekte/ki-hybrid-gateway/config/ollama.env` | Ollama-Profile | ✅ Override-Erzeugung getestet |
-| `01_Projekte/ki-hybrid-gateway/scripts/ollama_profile.sh` | Profilumschaltung | ✅ `bash -n` |
-| `01_Projekte/ki-hybrid-gateway/scripts/create_keys.sh` | Virtuelle Keys C0/C1/C2 | ✅ `bash -n`, JSON-Bau getestet |
-| `01_Projekte/ki-hybrid-gateway/scripts/bench_local.py` | Benchmark lokal/Gateway → CSV | ✅ `py_compile`, `--help` |
+| `00_Meta/reorganize_00wichtig.py` | migration script (dry run/apply/restore) | ✅ executed; apply + restore + `diff -rq` in a copy |
+| `00_Meta/migration/manifest_20261214-173602.csv` | old → new (43 lines) | ✅ |
+| `../00Wichtig_backup_20261214-173602.tar.gz` | full backup before the migration | ✅ |
+| `01_Projekte/ki-hybrid-gateway/2026-12-14_architektur_openrouter-lokale-ki-recherche-ergebnis.md` | this document | ✅ |
+| `01_Projekte/ki-hybrid-gateway/config/litellm-config.yaml` | gateway (12 aliases) | ✅ YAML + consistency check |
+| `01_Projekte/ki-hybrid-gateway/config/docker-compose.yml` | LiteLLM + Postgres + Redis (127.0.0.1 only) | ✅ YAML |
+| `01_Projekte/ki-hybrid-gateway/config/.env.example`, `.gitignore` | secret template, git exclusion | ✅ |
+| `01_Projekte/ki-hybrid-gateway/config/ollama.env` | Ollama profiles | ✅ override generation tested |
+| `01_Projekte/ki-hybrid-gateway/scripts/ollama_profile.sh` | profile switching | ✅ `bash -n` |
+| `01_Projekte/ki-hybrid-gateway/scripts/create_keys.sh` | virtual keys C0/C1/C2 | ✅ `bash -n`, JSON build tested |
+| `01_Projekte/ki-hybrid-gateway/scripts/bench_local.py` | local/gateway benchmark → CSV | ✅ `py_compile`, `--help` |
 
-**Nicht live getestet** (in der VS-Code-Flatpak-Sandbox sind weder Ollama noch Docker verfügbar): Start des LiteLLM-Stacks, echte Benchmarks, der Fallback-Test und `create_keys.sh` gegen eine laufende Instanz. Diese Schritte sind in Roadmap Phase 1 (1.4–1.7) als Abnahmepunkte festgelegt.
+**Not tested live** (neither Ollama nor Docker is available in the VS Code Flatpak sandbox): starting the LiteLLM stack, real benchmarks, the fallback test and `create_keys.sh` against a running instance. These steps are defined as acceptance points in roadmap phase 1 (1.4–1.7).
 
-## Anhang B – Quellen (abgerufen 2026-12-14)
+## Appendix B – Sources (retrieved 2026-12-14)
 
-- OpenRouter: Provider Routing – <https://openrouter.ai/docs/features/provider-routing>
-- OpenRouter: Model Fallbacks – <https://openrouter.ai/docs/guides/routing/model-fallbacks>
-- OpenRouter: Auto Router – <https://openrouter.ai/docs/features/model-routing>
-- OpenRouter: Limits (402/403/429, `GET /api/v1/key`, Mid-Stream-Fehler) – <https://openrouter.ai/docs/api-reference/limits>
-- OpenRouter: Zero Data Retention (Safety Retention, CSAM-Screening ab 27.10.2026) – <https://openrouter.ai/docs/guides/privacy/zdr>
-- OpenRouter: Presets, Latest Model Resolution – <https://openrouter.ai/docs/guides/features/presets>, <https://openrouter.ai/docs/guides/features/latest-resolution>
-- OpenRouter: FAQ (Gebühren 5,5 % / min. 0,80 $; Free-Limits 50 bzw. 1000 pro Tag) – <https://openrouter.ai/docs/faq>
-- OpenRouter Live-API: `GET /api/v1/models` (469 Modelle), `GET /api/v1/endpoints/zdr` (1067 Endpunkte)
-- LiteLLM: Fallbacks/Reliability – <https://docs.litellm.ai/docs/proxy/reliability>; Provider OpenRouter/Ollama – <https://docs.litellm.ai/docs/providers/openrouter>, <https://docs.litellm.ai/docs/providers/ollama>
-- OpenCode: Providers – <https://opencode.ai/docs/providers/>
-- Lokales System-Audit: `lspci` (Rembrandt Radeon 660M/680M), `free -h` (61 GiB), `/dev/kfd` + `/dev/dri/renderD128` vorhanden
+- OpenRouter: provider routing – <https://openrouter.ai/docs/features/provider-routing>
+- OpenRouter: model fallbacks – <https://openrouter.ai/docs/guides/routing/model-fallbacks>
+- OpenRouter: auto router – <https://openrouter.ai/docs/features/model-routing>
+- OpenRouter: limits (402/403/429, `GET /api/v1/key`, mid-stream errors) – <https://openrouter.ai/docs/api-reference/limits>
+- OpenRouter: zero data retention (safety retention, CSAM screening from 27 Oct 2026) – <https://openrouter.ai/docs/guides/privacy/zdr>
+- OpenRouter: presets, latest model resolution – <https://openrouter.ai/docs/guides/features/presets>, <https://openrouter.ai/docs/guides/features/latest-resolution>
+- OpenRouter: FAQ (fees 5.5 % / min. $0.80; free limits 50 or 1000 per day) – <https://openrouter.ai/docs/faq>
+- OpenRouter live API: `GET /api/v1/models` (469 models), `GET /api/v1/endpoints/zdr` (1067 endpoints)
+- LiteLLM: fallbacks/reliability – <https://docs.litellm.ai/docs/proxy/reliability>; OpenRouter/Ollama providers – <https://docs.litellm.ai/docs/providers/openrouter>, <https://docs.litellm.ai/docs/providers/ollama>
+- OpenCode: providers – <https://opencode.ai/docs/providers/>
+- Local system audit: `lspci` (Rembrandt Radeon 660M/680M), `free -h` (61 GiB), `/dev/kfd` + `/dev/dri/renderD128` present

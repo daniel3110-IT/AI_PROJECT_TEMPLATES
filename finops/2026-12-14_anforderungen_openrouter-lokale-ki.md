@@ -1,79 +1,79 @@
-# OpenRouter API & Lokale KI-Workflows – Analyse- und Anforderungsplan
+# OpenRouter API & Local AI Workflows – Analysis and Requirements Plan
 
-## 1. Kostenmodell & Preisstufen bei OpenRouter
-Die **OpenRouter API** dient als zentrales Gateway zu zahlreichen LLM-Providern über eine einzige, OpenAI-kompatible Schnittstelle. Die Abrechnung erfolgt über Prepaid-Credits zum jeweiligen Anbieterpreis (zuzüglich einer Aufschlagsgebühr beim Credit-Kauf) oder per Bring-Your-Own-Key (BYOK). Zudem stehen Routing-Varianten wie `:floor` (günstigster Preis), `:nitro` (hoher Durchsatz), `:exacto` (zuverlässiges Tool-Calling) sowie Auto-Routing zur Verfügung.
+## 1. Cost model & price tiers at OpenRouter
+The **OpenRouter API** acts as the central gateway to numerous LLM providers through a single, OpenAI-compatible interface. Billing is handled via prepaid credits at the respective provider price (plus a surcharge on credit purchases) or by bring-your-own-key (BYOK). Routing variants such as `:floor` (lowest price), `:nitro` (high throughput), `:exacto` (reliable tool calling) and auto-routing are also available.
 
-* **Abrechnung nach Tokens:** Bezahlt wird pro Million Input- und Output-Tokens (sowie ggf. Cache-Reads/-Writes, Bild-, Audio- oder Video-Einheiten). Output- und Reasoning-Tokens sind in der Regel teurer als Input-Tokens.
-* **Günstige Modelle (Low-Cost / Flash / Small / MoE):** Ideal für hohe Stückzahlen, schnelle Skripte, Routing, Klassifikation und Vorfilterung.
-* **Mittlere Modelle (Mid-Tier / Balanced):** Ausgewogenes Verhältnis aus Code-Qualität, Tool-Calling, Kontextverständnis und Kosten für reguläre Feature-Arbeit, Refactorings und Agenten-Schritte.
-* **Teure Modelle (Frontier / Heavy Reasoning):** Geeignet für tiefe Architektur-Audits, komplexe Sicherheits- und Fehleranalysen sowie schwierige Design-Entscheidungen.
-* **Spezielle Medien-/Speech-Anbieter:** Anbieter wie ElevenLabs, Speechify, Runway, Krea oder Black Forest Labs werden je nach Anbindung über spezialisierte Medien-Endpoints oder eigene Plattformen genutzt und nach Bild-, Sekunden- oder Zeichen-Einheiten statt reiner Text-Tokens abgerechnet.
+* **Token-based billing:** You pay per million input and output tokens (plus, where applicable, cache reads/writes and image, audio or video units). Output and reasoning tokens are generally more expensive than input tokens.
+* **Low-cost models (Flash / Small / MoE):** ideal for high volumes, fast scripts, routing, classification and pre-filtering.
+* **Mid-tier models (balanced):** a balanced trade-off between code quality, tool calling, context understanding and cost for regular feature work, refactorings and agent steps.
+* **Expensive models (frontier / heavy reasoning):** suitable for deep architecture audits, complex security and fault analyses, and difficult design decisions.
+* **Specialized media/speech providers:** providers such as ElevenLabs, Speechify, Runway, Krea or Black Forest Labs are used via specialized media endpoints or their own platforms, depending on the integration, and are billed by image, second or character units instead of pure text tokens.
 
 ---
 
-## 2. Themen- & Aufgabenanalyse (Punkte 1–7)
+## 2. Topic & task analysis (items 1–7)
 
-| Nr. | Thema / Tätigkeit | Günstig (Low-Cost) | Mittel (Mid-Tier) | Teuer (Frontier / Reasoning) |
+| No. | Topic / activity | Budget (low-cost) | Mid-tier | Expensive (frontier / reasoning) |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Code-Review & Audit-Planung** | Syntax-, Stil-, Lint-Checks, einfache Diff-Zusammenfassungen | Logik-Review, PR-Checks, Testlücken, Priorisierung von Audit-Punkten | Tiefe Sicherheits-/Race-Condition-Audits, Architektur-Risiken, komplexe Abhängigkeiten |
-| **2** | **Design-, Code-Review & Änderungsplanung** | Kleine UI-/Text-/Config-Anpassungen, Impact-Liste für Einzeldateien | Modulübergreifende Änderungspläne, Schnittstellen-Abgleich, Migrationsschritte | Systemweite Refactorings, Breaking Changes, komplexe Zustandsmaschinen |
-| **3** | **Feature-Planung** | User Stories, Akzeptanzkriterien, grobe Aufgabenliste | Technische Spezifikation, Datenmodell-Entwurf, Edge-Cases & Testplan | End-to-End-Architektur, Skalierungs-/Sicherheitskonzepte, Trade-off-Matrix |
-| **4** | **Code nach Plan generieren & Doku anpassen** | Boilerplate, einfache Funktionen, README-/Docstring-/Changelog-Entwürfe | Saubere Feature-Implementierung, Unit-Tests, API-/Architektur-Doku | Komplexe Algorithmen, hochgradig vernetzte Module, präzise Spec-Umsetzung |
-| **5** | **Agenten (OpenCode / Terminal / n8n etc.)** | Routine-Schritte, Dateisuche, Log-Auswertung, einfache Webhook-Flows | Multi-Step-Agenten mit Tool-Calls, n8n-Automationen, Test-Schleifen | Langläufige autonome Agenten mit schwierigem Debugging & vielen Tool-Loops |
-| **6** | **Config- & Skript-Generierung (Bash, PowerShell, Python)** | Standard-Skripte, Cron/Task-Vorlagen, JSON/YAML/TOML-Snippets | Robuste Skripte mit Error-Handling, Logging, CLI-Flags, Python-Tools | Komplexe System-/Deployment-Automationen, Security-Hardening, knifflige Parser |
-| **7** | **Tool-Verbindung & Orchestrierung (Ollama, LM Studio, ComfyUI)** | Einfache API-Aufrufe, Health-Checks, Routing-Regeln | Bidirektionale Pipelines (z. B. LLM plant Prompt/Workflow -> ComfyUI rendert -> LLM prüft) | Fehlerrobuste Multi-Tool-Chains mit Retry-, Fallback- und State-Management |
+| **1** | **Code review & audit planning** | Syntax, style and lint checks, simple diff summaries | Logic review, PR checks, test gaps, prioritization of audit items | Deep security/race-condition audits, architecture risks, complex dependencies |
+| **2** | **Design, code review & change planning** | Small UI/text/config adjustments, impact list for single files | Cross-module change plans, interface alignment, migration steps | System-wide refactorings, breaking changes, complex state machines |
+| **3** | **Feature planning** | User stories, acceptance criteria, rough task list | Technical specification, data model draft, edge cases & test plan | End-to-end architecture, scaling/security concepts, trade-off matrix |
+| **4** | **Generate code from a plan & update docs** | Boilerplate, simple functions, README/docstring/changelog drafts | Clean feature implementation, unit tests, API/architecture docs | Complex algorithms, highly interconnected modules, precise spec implementation |
+| **5** | **Agents (OpenCode / terminal / n8n etc.)** | Routine steps, file search, log evaluation, simple webhook flows | Multi-step agents with tool calls, n8n automations, test loops | Long-running autonomous agents with difficult debugging & many tool loops |
+| **6** | **Config & script generation (Bash, PowerShell, Python)** | Standard scripts, cron/task templates, JSON/YAML/TOML snippets | Robust scripts with error handling, logging, CLI flags, Python tools | Complex system/deployment automations, security hardening, tricky parsers |
+| **7** | **Tool integration & orchestration (Ollama, LM Studio, ComfyUI)** | Simple API calls, health checks, routing rules | Bidirectional pipelines (e.g. LLM plans a prompt/workflow -> ComfyUI renders -> LLM reviews) | Fault-tolerant multi-tool chains with retry, fallback and state management |
 
 ---
 
-## 3. Provider- & Modell-Einordnung (Beispiele & Einsatz)
+## 3. Provider & model classification (examples & use cases)
 
-* **DeepSeek:** Starkes Preis-Leistungs-Verhältnis für Code, Reasoning und schnelle Flash-/MoE-Varianten (günstig bis mittel).
-* **Anthropic (Claude):** Sehr stark bei Code, strukturierten Änderungen und agentischen Workflows über längere Strecken (mittel bis teuer).
-* **Google (Gemini):** Stark bei großem Kontextfenster und schnellen Flash-Modellen (günstig bis mittel/hoch je nach Flash- oder Pro-Variante).
-* **Mistral:** Schlanke, schnelle Modelle und kompakte Varianten (z. B. Ministral-/Mistral-Linie) für günstige bis mittlere Aufgaben.
-* **Groq:** Fokus auf extrem hohe Inferenz-Geschwindigkeit (Tokens/Sek.) – ideal für interaktive Loops, schnelle Agenten-Antworten und Echtzeit-Schritte.
-* **MiniMax / Z.ai / Seed:** Je nach Modellreihe für Chat, Coding, Reasoning oder multimodale Aufgaben einsetzbar; vor dem Produktiveinsatz immer direkt im OpenRouter-Katalog auf Preis, Kontextfenster und Tool-Calling-Support prüfen.
-* **Black Forest Labs / Krea (Bild), Runway (Video), ElevenLabs / Speechify (Audio/TTS):** Spezialanbieter für visuelle bzw. Sprach-/Audio-Generierung – nicht für Code-Reviews einsetzen, sondern gezielt als Medien-Nodes in Workflows einbinden.
-
----
-
-## 4. Punkt 8: Lokale Workflows auf deiner Hardware
-
-### Hardware-Einordnung
-* **System:** AMD Ryzen 7 7735U mit integrierter Radeon 680M Grafik und 64 GB RAM.
-* **Bewertung:** 64 GB System-RAM erlauben größere Modelle und Kontexte als klassische 16-GB-Systeme. Durch die integrierte GPU (Shared Memory) und die Speicherbandbreite sind jedoch Ausgabegeschwindigkeit und VRAM-Budget begrenzt. Hohe Token/s-Raten erreichst du vor allem mit kompakten bis mittelgroßen Modellen (ca. 3B–14B, teils kleine MoEs) und passender Quantisierung (z. B. Q4).
-
-### Lokale Modell-Auswahl (Ollama & LM Studio)
-* **Schnell & ressourcenschonend (ca. 3B–8B, Q4/Q5):** Für Bash-/PowerShell-/Python-Snippets, Commit-/Diff-Kurzfassungen, Klassifikation und schnelle Agenten-Schritte.
-* **Ausgewogen (ca. 9B–14B, Q4 oder kleine MoE):** Für Code-Review-Entwürfe, Feature-/Änderungspläne, Doku-Anpassungen und Tool-Calling mit sauberem JSON.
-* **Ressourcenhungrig (ca. 20B–32B+ oder großer Kontext):** Nur gezielt für anspruchsvolle Einzelanalysen starten – auf einer iGPU sinkt die Ausgabegeschwindigkeit deutlich und Speicher- sowie Wärmelast steigen.
-
-### ComfyUI auf Radeon 680M & 64 GB RAM
-* ComfyUI läuft auf Radeon-680M-Systemen (je nach Betriebssystem über ROCm, ZLUDA, DirectML oder CPU-Fallback), ist aber bei hohen Auflösungen und schweren Checkpoints spürbar langsamer als dedizierte GPUs.
-* **Empfehlung:** Schlanke Checkpoints/Diffusion-Modelle, moderate Auflösungen sowie `--lowvram` bzw. angepasste Offload-Einstellungen verwenden. Bei schweren Video- oder Batch-Workflows bei Bedarf auf Cloud-APIs ausweichen.
-
-### Ressourcen-Profile & Tool-Verbund (Ollama, LM Studio, ComfyUI, Loops)
-1. **Profil „Ressourcenschonend“ (Alltag / Hintergrund / Loops):**
-   * Nur **ein** kleines Textmodell (ca. 4B–8B) geladen halten, Kontextfenster begrenzen (z. B. 4k–8k) und `keep_alive` kurz halten, damit RAM/VRAM schnell wieder freigegeben wird.
-2. **Profil „Ausgewogen“ (Aktives Coden / Agenten / n8n):**
-   * Ein 7B–14B-Modell für Planung, Code und Tool-Calls nutzen; externe Tools über lokale APIs/Webhooks anbinden statt mehrere schwere Modelle gleichzeitig im Speicher zu halten.
-3. **Profil „Ressourcenhungrig“ (Einzel-Audit oder Bild-Batch):**
-   * Andere KI-Prozesse und speicherintensive Anwendungen schließen; bei ComfyUI erst den Text-/Planungsschritt abschließen und danach den Bild-Workflow starten.
-4. **Tool-Verbund & Looping absichern:**
-   * **Ollama** und **LM Studio** stellen lokale, OpenAI-kompatible HTTP-APIs bereit, die direkt aus Python, Bash, PowerShell, OpenCode oder **n8n** angesprochen werden können.
-   * **Loop-Schutz:** Immer **Max-Iterations** (z. B. max. 3–5 Schleifen), **Abbruch-/Erfolgsbedingungen** (z. B. Tests bestanden oder JSON-Schema validiert) sowie **Timeouts und Logging** definieren.
+* **DeepSeek:** strong price/performance for code, reasoning and fast Flash/MoE variants (budget to mid-tier).
+* **Anthropic (Claude):** very strong in code, structured changes and agentic workflows over longer stretches (mid-tier to expensive).
+* **Google (Gemini):** strong with large context windows and fast Flash models (budget to mid/high depending on the Flash or Pro variant).
+* **Mistral:** lean, fast models and compact variants (e.g. the Ministral/Mistral line) for budget to mid-tier tasks.
+* **Groq:** focused on extremely high inference speed (tokens/sec) – ideal for interactive loops, fast agent responses and real-time steps.
+* **MiniMax / Z.ai / Seed:** usable for chat, coding, reasoning or multimodal tasks depending on the model line; before productive use, always check price, context window and tool-calling support directly in the OpenRouter catalog.
+* **Black Forest Labs / Krea (image), Runway (video), ElevenLabs / Speechify (audio/TTS):** specialist providers for visual or speech/audio generation – do not use them for code reviews, but integrate them deliberately as media nodes in workflows.
 
 ---
 
-## 5. Anforderungs- und Umsetzungsplan
+## 4. Item 8: local workflows on your hardware
 
-1. **Phase 1 – Basis & Kostenleitplanken setzen:**
-   * OpenRouter-Account einrichten, Spend-Limits und Key-Limits festlegen sowie feste Modell-Aliases für *Günstig*, *Mittel* und *Teuer* definieren.
-2. **Phase 2 – Lokale Basis (Ollama & LM Studio) kalibrieren:**
-   * Je ein schnelles (3B–8B) und ein mittleres Modell (9B–14B) lokal testen; Tokens/Sek., RAM-Verbrauch und Tool-Calling-Zuverlässigkeit messen.
-3. **Phase 3 – ComfyUI & Medien-Workflows abstimmen:**
-   * Einen schlanken Bild-Workflow mit moderater Auflösung testen und Lade- sowie Generierungszeiten auf der Radeon 680M dokumentieren.
-4. **Phase 4 – Standard-Aufgaben (Punkte 1–4 & 6) standardisieren:**
-   * Wiederverwendbare Prompt-Templates für Code-Review, Änderungs-/Feature-Planung, Code/Doku und Bash-/PowerShell-/Python-Skripte erstellen; standardmäßig günstig/lokal starten und bei komplexen Fällen auf *Mittel* oder *Teuer* eskalieren.
-5. **Phase 5 – Agenten & Tool-Verbund (Punkte 5 & 7) aufbauen:**
-   * n8n-/CLI-Agenten mit klaren Tool-Schemas, Retry-Limits und Logging verbinden; lokal oder hybrid testen und anhand von Kosten, Latenz und Ergebnisqualität nachjustieren.
+### Hardware assessment
+* **System:** AMD Ryzen 7 7735U with integrated Radeon 680M graphics and 64 GB RAM.
+* **Assessment:** 64 GB of system RAM allows larger models and contexts than classic 16 GB systems. However, the integrated GPU (shared memory) and the memory bandwidth limit output speed and the VRAM budget. High token/s rates are mainly achieved with compact to mid-sized models (approx. 3B–14B, some small MoEs) and suitable quantization (e.g. Q4).
+
+### Local model selection (Ollama & LM Studio)
+* **Fast & resource-efficient (approx. 3B–8B, Q4/Q5):** for Bash/PowerShell/Python snippets, short commit/diff summaries, classification and fast agent steps.
+* **Balanced (approx. 9B–14B, Q4 or small MoE):** for code review drafts, feature/change plans, documentation adjustments and tool calling with clean JSON.
+* **Resource-hungry (approx. 20B–32B+ or large context):** start only for demanding one-off analyses – on an iGPU, output speed drops noticeably while memory and thermal load rise.
+
+### ComfyUI on Radeon 680M & 64 GB RAM
+* ComfyUI runs on Radeon 680M systems (via ROCm, ZLUDA, DirectML or CPU fallback, depending on the operating system), but is noticeably slower than dedicated GPUs at high resolutions and with heavy checkpoints.
+* **Recommendation:** use lean checkpoints/diffusion models, moderate resolutions and `--lowvram` or adjusted offload settings. For heavy video or batch workflows, fall back to cloud APIs if needed.
+
+### Resource profiles & tool assembly (Ollama, LM Studio, ComfyUI, loops)
+1. **"Lean" profile (everyday / background / loops):**
+   * Keep only **one** small text model (approx. 4B–8B) loaded, limit the context window (e.g. 4k–8k) and keep `keep_alive` short so that RAM/VRAM is released again quickly.
+2. **"Balanced" profile (active coding / agents / n8n):**
+   * Use one 7B–14B model for planning, code and tool calls; connect external tools via local APIs/webhooks instead of holding several heavy models in memory at the same time.
+3. **"Resource-hungry" profile (single audit or image batch):**
+   * Close other AI processes and memory-intensive applications; with ComfyUI, finish the text/planning step first and start the image workflow afterwards.
+4. **Safeguard the tool assembly & looping:**
+   * **Ollama** and **LM Studio** provide local, OpenAI-compatible HTTP APIs that can be addressed directly from Python, Bash, PowerShell, OpenCode or **n8n**.
+   * **Loop protection:** always define **max iterations** (e.g. max. 3–5 loops), **abort/success conditions** (e.g. tests passed or JSON schema validated) as well as **timeouts and logging**.
+
+---
+
+## 5. Requirements and implementation plan
+
+1. **Phase 1 – Establish the foundation & cost guardrails:**
+   * Set up an OpenRouter account, define spend limits and key limits, and define fixed model aliases for *budget*, *mid-tier* and *frontier*.
+2. **Phase 2 – Calibrate the local baseline (Ollama & LM Studio):**
+   * Test one fast (3B–8B) and one mid-sized model (9B–14B) locally; measure tokens/sec, RAM consumption and tool-calling reliability.
+3. **Phase 3 – Tune ComfyUI & media workflows:**
+   * Test a lean image workflow at moderate resolution and document load and generation times on the Radeon 680M.
+4. **Phase 4 – Standardize standard tasks (items 1–4 & 6):**
+   * Create reusable prompt templates for code review, change/feature planning, code/docs and Bash/PowerShell/Python scripts; start with budget/local by default and escalate to *mid-tier* or *frontier* for complex cases.
+5. **Phase 5 – Build agents & the tool assembly (items 5 & 7):**
+   * Connect n8n/CLI agents with clear tool schemas, retry limits and logging; test locally or hybrid and readjust based on cost, latency and result quality.

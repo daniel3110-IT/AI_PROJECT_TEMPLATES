@@ -1,126 +1,126 @@
-# Umfassende OpenRouter API Kosten- und Leistungsanalyse (Stand: Dezember 2026)
+# Comprehensive OpenRouter API Cost and Performance Analysis (As of December 2026)
 
-Dieser Bericht bietet eine detaillierte, datengestützte Auswertung der aktuellen OpenRouter API-Modelle und deren Token-Preise (Input / Output pro 1 Million Tokens in USD) für die neun angeforderten Anbieter: **DeepSeek, NVIDIA, Baidu, Google, OpenAI, Meta, Alibaba (Qwen), Zhipu (Z.ai / GLM) und Anthropic**.
+This report provides a detailed, data-driven evaluation of current OpenRouter API models and their token prices (Input / Output per 1 million tokens in USD) for the nine requested providers: **DeepSeek, NVIDIA, Baidu, Google, OpenAI, Meta, Alibaba (Qwen), Zhipu (Z.ai / GLM), and Anthropic**.
 
-Die Modelle wurden anhand aktueller OpenRouter-Marktdaten (Dezember 2026) in drei Preisklassen (**Günstig / Budget**, **Mittel / Balanced**, **Teuer / Frontier**) eingeordnet und gezielt auf die drei technischen Domänen **Design**, **Code** sowie **Infrastruktur & Automatisierung** hin bewertet.
-
----
-
-## Allgemeine Hinweise zur OpenRouter-Preisstruktur (Dezember 2026)
-* **Listenpreis vs. Routing:** OpenRouter gibt die Listenpreise der Anbieter ohne Token-Aufschlag weiter (es fällt lediglich eine Plattformgebühr beim Aufladen von Guthaben an: 5,5 % Standard / 8 % Business).
-* **Open-Weight-Vorteil:** Bei Open-Weight-Modellen (z. B. DeepSeek, Qwen, GLM, Nemotron, Llama) routet OpenRouter automatisch über den günstigsten verfügbaren Inferenz-Anbieter (z. B. DeepInfra, Wafer, Fireworks, Baseten), was die effektiven Kosten gegenüber den offiziellen Hersteller-Endpunkten oft um 40 % bis 80 % senkt.
-* **Prompt Caching:** Bei iterativen Audits, großen Codebasen und IaC-Repositories (Infrastructure-as-Code) reduzieren Cache-Reads die Input-Kosten bei fast allen Modellen um **80 % bis 95 %** (oft auf $0.001 – $0.20 / 1M Tokens).
+Based on current OpenRouter market data (December 2026), the models have been categorized into three price tiers (**Cheap / Budget**, **Medium / Balanced**, **Expensive / Frontier**) and specifically evaluated across three technical domains: **Design**, **Code**, and **Infrastructure & Automation**.
 
 ---
 
-## 1. Domäne: Design (UI/UX, Systemdesign, visuelle & strukturelle Architektur-Planung)
-
-Für Design-Audits, Wireframe-Analysen, Design-System-Verbesserungen und Frontend-Architekturen sind **Multimodalität (Vision-Capabilities)**, großes Kontextfenster für Design-Tokens/Styleguides sowie räumliches und strukturelles Verständnis entscheidend.
-
-| Anbieter      | Modell                              | Einordnung | Modell-Art                 | Kontext | Preis (Input / Output pro 1M Tokens) | Stärke im Audit & Planning (Design)                                                                                                      |
-| :------------ | :---------------------------------- | :--------- | :------------------------- | :------ | :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| **DeepSeek**  | `deepseek/deepseek-v4.1-flash-1214` | Günstig    | MoE / Fast                 | 1.0M    | $0.018 / $0.45                       | Extrem kosteneffizient für strukturierte Design-Token-Audits (JSON/CSS-Variablen) und Barrierefreiheits-Checks (WCAG) im Code.           |
-| **DeepSeek**  | `deepseek/deepseek-v4-pro`          | Mittel     | Reasoning / MoE            | 1.0M    | $0.90 / $1.50                        | Sehr stark bei der logischen Konsistenzprüfung komplexer Component-Hierarchien und State-Transitions in UI-Architekturen.                |
-| **NVIDIA**    | `nvidia/nemotron-3-nano-omni`       | Günstig    | Multimodal MoE (30B-A3B)   | 256K    | Free ($0.00 / $0.00)                 | Akzeptiert Text, Bild, Video und Audio; ideal als kostenloser Sub-Agent für schnelle visuelle UI-Regression-Checks.                      |
-| **NVIDIA**    | `nvidia/nemotron-3.5-super-vl`      | Günstig    | Vision-Language (VL)       | 1.0M    | $0.06 / $0.35                        | Hervorragendes Preis-Leistungs-Verhältnis für Screenshot-zu-Code-Audits, Layout-Analysen und Design-System-Dokumentationen.              |
-| **NVIDIA**    | `nvidia/nemotron-3-ultra`           | Mittel     | Frontier Reasoning (550B)  | 262K    | $0.25 / $2.00                        | Starke analytische Planung für komplexe, datenintensive Dashboards und UX-Workflow-Optimierungen.                                        |
-| **Baidu**     | `baidu/ernie-5.5-flash-preview`     | Günstig    | Multimodal MoE (280B-A14B) | 1.0M    | $0.28 / $1.13 *(Free-Tier verf.)*    | Hohe Generierungsgeschwindigkeit (>200 tok/s) für schnelles Prototyping von Design-Spezifikationen und Informationsarchitektur.          |
-| **Baidu**     | `baidu/ernie-light-dt-1.0`          | Mittel     | Sparse Attention           | 1.0M    | $1.13 / $3.94                        | Durch Baidu Sparse Attention (BSA) ideal für riesige Design-System-Dokumentationen ohne hohen KV-Cache-Overhead.                         |
-| **Google**    | `google/gemini-3.8-flash`           | Mittel     | Multimodal / Fast          | 1.05M   | $0.82 / $4.13                        | Eines der besten Modelle für multimodale UI/UX-Audits (Screenshots, Figma-Exporte, Video-Walkthroughs) bei hoher Geschwindigkeit.        |
-| **Google**    | `google/gemini-4-hydrogen`          | Mittel     | Multimodal / Balanced      | 1.05M   | $1.50 / $7.50                        | Exzellentes räumliches Verständnis; ideal für Layout-Kritik, responsive Grid-Planung und interaktive Prototypen-Generierung.             |
-| **Google**    | `google/gemini-4-carbon`            | Teuer      | Multimodal Frontier        | 1.05M   | $4.00 / $20.00                       | Spitzenklasse bei ganzheitlichen Produkt-Design-Audits (kombiniert Nutzerfluss-Videos, Design-Specs und Frontend-Code in einem Kontext). |
-| **OpenAI**    | `openai/gpt-6-luna-pro`             | Günstig    | Lightweight Multimodal     | 1.05M   | $0.11 / $0.53                        | Sehr günstiges Einstiegsmodell für UX-Copywriting, Microcopy-Audits und einfache Komponenten-Spezifikationen.                            |
-| **OpenAI**    | `openai/gpt-6.1-terra`              | Mittel     | Balanced Multimodal        | 1.05M   | $1.00 / $5.00                        | Zuverlässige Architektur-Planung für Design-Systeme und konsistente Übersetzung von Design-Richtlinien in React/Tailwind-Strukturen.     |
-| **OpenAI**    | `openai/gpt-6.3-astra`              | Teuer      | Frontier Reasoning         | 1.05M   | $8.00 / $40.00                       | Maximale Präzision bei hochkomplexen UX-Architekturen, Design-System-Migrationen und tiefgreifenden Usability-Analysen.                  |
-| **Meta**      | `meta-llama/llama-4-maverick`       | Günstig    | Multimodal Open-Weight     | 524K    | $0.35 / $1.00                        | Solide Basis-Evaluierung von Web-Layouts, UI-Komponenten und Datenvisualisierungen bei extrem niedrigem Preis.                           |
-| **Meta**      | `meta/muse-spark-1.2`               | Mittel     | Multimodal Reasoning       | 1.05M   | $1.25 / $4.25                        | Starkes visuelles Reasoning (MMMU-Pro >80 %) für detaillierte Design-Reviews und UI-Inkonsistenz-Erkennung.                              |
-| **Meta**      | `meta/muse-wonder`                  | Teuer      | Agentic Frontier           | 1.05M   | $4.00 / $20.00                       | Trainiert auf „Active Focus“; ideal für mehrstufige Design-to-Implementation-Pipelines über viele UI-Komponenten hinweg.                 |
-| **Alibaba**   | `qwen/qwen4-35b-a3b`                | Günstig    | Multimodal MoE (35B-A3B)   | 1.05M   | $0.029 / $0.175                      | Extrem günstiges multimodales Modell mit konfigurierbarem Reasoning für schnelle UI-Checks und CSS/SVG-Generierung.                      |
-| **Alibaba**   | `qwen/qwen3.6-plus`                 | Mittel     | Multimodal / Hybrid        | 1.0M    | $0.325 / $1.95                       | Sehr ausgewogen für Frontend-Architektur-Planung, Design-Token-Mapping und barrierefreie Komponenten-Entwicklung.                        |
-| **Alibaba**   | `qwen/qwen4-max`                    | Mittel     | Flagship Multimodal        | 1.0M    | $1.425 / $4.275                      | Stark im „Vibe Code Bench“ (74 %); hervorragend geeignet, um visuelle Design-Ideen direkt in hochwertige UI-Architekturen zu übersetzen. |
-| **Zhipu**     | `z-ai/glm-5.3`                      | Günstig    | Reasoning / Hybrid         | 1.0M    | $0.07 / $1.40                        | Sehr preiswert für strukturierte Design-System-Audits und automatisierte Styleguide-Validierung.                                         |
-| **Zhipu**     | `z-ai/glm-5.4`                      | Mittel     | Flagship Reasoning         | 1.05M   | $1.20 / $4.00                        | Hohe Geschwindigkeit (196 tok/s) und starke Strukturierungsfähigkeit für komplexe Informationsarchitekturen.                             |
-| **Anthropic** | `anthropic/claude-haiku-5.5`        | Günstig    | Fast / Vision              | 1.0M    | $0.10 / $0.50                        | Blitzschnell für UI-Komponenten-Reviews, Tailwind-Klassen-Optimierung und Design-System-Dokumentation.                                   |
-| **Anthropic** | `anthropic/claude-sonnet-5.5`       | Mittel     | Balanced Frontier          | 1.0M    | $2.00 / $10.00                       | Der Goldstandard für Design-to-Code-Implementierung; trifft ästhetische Proportionen, Typografie und UX-Details extrem präzise.          |
-| **Anthropic** | `anthropic/claude-fable-5.2`        | Teuer      | Top-Tier Frontier          | 1.0M    | $8.00 / $40.00                       | Unübertroffen bei ganzheitlichen UX/UI-Audits, komplexen Design-System-Architekturen und fehlerfreier Frontend-Implementierung.          |
+## General Notes on the OpenRouter Pricing Structure (December 2026)
+* **List Price vs. Routing:** OpenRouter passes through the providers' list prices without any token markup (only a platform fee applies when topping up credits: 5.5% Standard / 8% Business).
+* **Open-Weight Advantage:** For open-weight models (e.g., DeepSeek, Qwen, GLM, Nemotron, Llama), OpenRouter automatically routes requests through the cheapest available inference provider (e.g., DeepInfra, Wafer, Fireworks, Baseten), often reducing effective costs by 40% to 80% compared to official vendor endpoints.
+* **Prompt Caching:** For iterative audits, large codebases, and IaC (Infrastructure-as-Code) repositories, cache reads reduce input costs by **80% to 95%** across almost all models (often down to $0.001 – $0.20 / 1M tokens).
 
 ---
 
-## 2. Domäne: Code (Audit, Analyse, Refactoring, Architektur-Planung & Implementierung)
+## 1. Domain: Design (UI/UX, System Design, Visual & Structural Architecture Planning)
 
-Für Software-Audits (Security, Performance, Clean Code), Multi-File-Refactoring und komplexe Implementierungen sind **Code-Benchmarks (Terminal-Bench, FrontierCode, SWE-bench)**, **niedrige Halluzinationsraten** und **Agentic Tool-Calling** entscheidend.
+For design audits, wireframe analyses, design system improvements, and frontend architectures, **multimodality (vision capabilities)**, a large context window for design tokens/style guides, and spatial/structural understanding are decisive.
 
-| Anbieter      | Modell                                    | Einordnung | Modell-Art                | Kontext | Preis (Input / Output pro 1M Tokens) | Stärke im Audit & Planning (Code)                                                                                                  |
-| :------------ | :---------------------------------------- | :--------- | :------------------------ | :------ | :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| **DeepSeek**  | `deepseek/deepseek-v4.1-flash-1214`       | Günstig    | MoE / Coding-Optimized    | 1.0M    | $0.018 / $0.45                       | Meistgenutztes Coding-Modell auf OpenRouter; ideal für hochfrequente CI/CD-Code-Reviews, Unit-Tests und Bugfixes.                  |
-| **DeepSeek**  | `deepseek/deepseek-v4-pro`                | Mittel     | Deep Reasoning MoE        | 1.0M    | $0.90 / $1.50                        | Exzellentes Preis-Leistungs-Verhältnis für tiefgehende Security-Audits, Datenbank-Schema-Analysen und Refactoring-Pläne.           |
-| **NVIDIA**    | `nvidia/nemotron-3.5-lightning`           | Günstig    | Fast Reasoning            | 262K    | $0.074 / $0.21                       | Extrem niedriger Preis und hohe Geschwindigkeit für statische Code-Analysen, Linting-Regeln und Boilerplate-Generierung.           |
-| **NVIDIA**    | `nvidia/nemotron-3-ultra`                 | Mittel     | Frontier Reasoning (550B) | 262K    | $0.25 / $2.00                        | Stark bei algorithmischer Optimierung, Enterprise-Backend-Logik und komplexen Code-Migrationsplänen.                               |
-| **Baidu**     | `baidu/ernie-5.5-flash-preview`           | Günstig    | MoE (280B-A14B)           | 1.0M    | $0.28 / $1.13                        | Gute Agentic-Coding-Fähigkeiten bei sehr hohem Durchsatz (>200 tok/s) für schnelle Repository-Scans.                               |
-| **Baidu**     | `baidu/ernie-light-dt-1.0`                | Mittel     | Sparse Attention          | 1.0M    | $1.13 / $3.94                        | Optimiert für extrem lange Code-Kontexte (Monorepos) mit stabiler Tool-Call-Fehlerrate (<0.8 %).                                   |
-| **Google**    | `google/gemini-3.8-flash`                 | Mittel     | Fast / Reasoning          | 1.05M   | $0.82 / $4.13                        | Ideal, um ganze Repositories (bis 1M Tokens) auf einmal einzulesen und Architektur-Abhängigkeiten zu kartieren.                    |
-| **Google**    | `google/gemini-4-neon`                    | Teuer      | High-Reasoning            | 1.05M   | $3.00 / $15.00                       | Sehr stark bei tiefgreifenden System-Audits, Race-Condition-Analysen und komplexer Backend-Architekturplanung.                     |
-| **Google**    | `google/gemini-4-carbon`                  | Teuer      | Frontier Allrounder       | 1.05M   | $4.00 / $20.00                       | Hoher Engineering-Index (65.0); meistert langfristige, mehrstufige Software-Engineering-Aufgaben und komplexe Refactorings.        |
-| **OpenAI**    | `openai/gpt-6-luna-pro`                   | Günstig    | Fast / Efficient          | 1.05M   | $0.11 / $0.53                        | Sehr günstig für automatisierte PR-Summaries, Docstring-Generierung und einfache Bugfix-Vorschläge.                                |
-| **OpenAI**    | `openai/gpt-5.2-codex`                    | Mittel     | Coding-Spezialist         | 400K    | $1.75 / $14.00                       | Spezialisiert auf präzise Code-Diffs, Legacy-Code-Modernisierung und strikte Einhaltung von API-Spezifikationen.                   |
-| **OpenAI**    | `openai/gpt-6.2-sol`                      | Mittel     | Balanced Reasoning        | 1.05M   | $2.00 / $10.00                       | Hervorragender Allrounder für Software-Architektur-Entscheidungen (ADRs), API-Design und Full-Stack-Implementierung.               |
-| **OpenAI**    | `openai/gpt-6.3-astra`                    | Teuer      | Frontier Coding/Agent     | 1.05M   | $8.00 / $40.00                       | Bestwerte auf Terminal-Bench 4.1 und Vals Code Migration; ideal für kritische Core-System-Audits und komplexe Migrationen.         |
-| **Meta**      | `meta-llama/llama-4-maverick`             | Günstig    | Open-Weight MoE           | 524K    | $0.35 / $1.00                        | Solide Basis-Performance für Code-Erklärungen, Regex/SQL-Generierung und Standard-CRUD-Implementierungen.                          |
-| **Meta**      | `meta/muse-spark-1.2`                     | Mittel     | Reasoning                 | 1.05M   | $1.25 / $4.25                        | Starkes wissenschaftliches und logisches Reasoning (GPQA 90.4 %) für komplexe Business-Logik und Test-Suite-Generierung.           |
-| **Meta**      | `meta/muse-wonder`                        | Teuer      | Agentic Engineering       | 1.05M   | $4.00 / $20.00                       | Exzellent bei Multi-File-Refactorings (Terminal-Bench 4.1: 53.5 %); verliert bei langen Agentic-Sessions nicht den Fokus.          |
-| **Alibaba**   | `qwen/qwen-3-coder`                       | Günstig    | Coding-Spezialist         | 131K    | $0.32 / $1.28                        | Dediziertes Coding-Modell; extrem stark bei Syntax-Genauigkeit, Code-Vervollständigung und gezielten Bugfixes.                     |
-| **Alibaba**   | `qwen/qwen3.8-27b`                        | Günstig    | Dense / Efficient (27B)   | 1.02M   | $0.06 / $1.96                        | Überraschend hohe Coding-Intelligenz (Score 73) bei winzigem Input-Preis für große Code-Kontexte.                                  |
-| **Alibaba**   | `qwen/qwen4-max`                          | Mittel     | Flagship Reasoning        | 1.0M    | $1.425 / $4.275                      | Top-Werte bei Terminal-Bench (49.5 %) und Engineering (50.0); hervorragend für Architektur-Audits und Full-Stack-Planung.          |
-| **Zhipu**     | `z-ai/glm-5.3`                            | Günstig    | Reasoning MoE             | 1.0M    | $0.07 / $1.40                        | Sehr kosteneffizienter Coding-Agent; ideal für iterative Test-Driven-Development (TDD) Loops.                                      |
-| **Zhipu**     | `z-ai/glm-5.4`                            | Mittel     | Flagship Reasoning        | 1.05M   | $1.20 / $4.00                        | Schnelle Ausgabe (196 tok/s) und starke FrontierCode-Werte (28.2 %); ideal für interaktive IDE-Integrationen.                      |
-| **Anthropic** | `anthropic/claude-haiku-5.5`              | Günstig    | Fast / Agentic            | 1.0M    | $0.10 / $0.50                        | Schlägt deutlich teurere Modelle bei schnellen Coding-Tasks; optimal für Sub-Agenten, Linting und schnelle Code-Checks.            |
-| **Anthropic** | `anthropic/claude-sonnet-5.5`             | Mittel     | Coding-Workhorse          | 1.0M    | $2.00 / $10.00                       | Branchenfavorit für tägliche Software-Architektur, tiefgehende Code-Reviews und saubere Implementierung über viele Dateien hinweg. |
-| **Anthropic** | `anthropic/claude-opus-5.5` / `fable-5.2` | Teuer      | Frontier Reasoning        | 1.0M    | $4.00 / $20.00 *(Fable: $8 / $40)*   | Maximale Tiefe bei Security-Audits, Zero-Day-Schwachstellenanalyse und hochkomplexen System-Architekturen.                         |
+| Provider      | Model                               | Tier      | Model Type                 | Context | Price (Input / Output per 1M Tokens) | Strength in Audit & Planning (Design)                                                                                                    |
+| :------------ | :---------------------------------- | :-------- | :------------------------- | :------ | :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| **DeepSeek**  | `deepseek/deepseek-v4.1-flash-1214` | Cheap     | MoE / Fast                 | 1.0M    | $0.018 / $0.45                       | Extremely cost-efficient for structured design token audits (JSON/CSS variables) and accessibility checks (WCAG) in code.                |
+| **DeepSeek**  | `deepseek/deepseek-v4-pro`          | Medium    | Reasoning / MoE            | 1.0M    | $0.90 / $1.50                        | Very strong at logical consistency checks of complex component hierarchies and state transitions in UI architectures.                    |
+| **NVIDIA**    | `nvidia/nemotron-3-nano-omni`       | Cheap     | Multimodal MoE (30B-A3B)   | 256K    | Free ($0.00 / $0.00)                 | Accepts text, image, video, and audio; ideal as a free sub-agent for rapid visual UI regression checks.                                  |
+| **NVIDIA**    | `nvidia/nemotron-3.5-super-vl`      | Cheap     | Vision-Language (VL)       | 1.0M    | $0.06 / $0.35                        | Outstanding price-performance ratio for screenshot-to-code audits, layout analyses, and design system documentation.                     |
+| **NVIDIA**    | `nvidia/nemotron-3-ultra`           | Medium    | Frontier Reasoning (550B)  | 262K    | $0.25 / $2.00                        | Strong analytical planning for complex, data-intensive dashboards and UX workflow optimizations.                                         |
+| **Baidu**     | `baidu/ernie-5.5-flash-preview`     | Cheap     | Multimodal MoE (280B-A14B) | 1.0M    | $0.28 / $1.13 *(Free tier avail.)*   | High generation speed (>200 tok/s) for rapid prototyping of design specifications and information architecture.                          |
+| **Baidu**     | `baidu/ernie-light-dt-1.0`          | Medium    | Sparse Attention           | 1.0M    | $1.13 / $3.94                        | Thanks to Baidu Sparse Attention (BSA), ideal for massive design system documentation without high KV-cache overhead.                    |
+| **Google**    | `google/gemini-3.8-flash`           | Medium    | Multimodal / Fast          | 1.05M   | $0.82 / $4.13                        | One of the best models for multimodal UI/UX audits (screenshots, Figma exports, video walkthroughs) at high speed.                       |
+| **Google**    | `google/gemini-4-hydrogen`          | Medium    | Multimodal / Balanced      | 1.05M   | $1.50 / $7.50                        | Excellent spatial understanding; ideal for layout critique, responsive grid planning, and interactive prototype generation.              |
+| **Google**    | `google/gemini-4-carbon`            | Expensive | Multimodal Frontier        | 1.05M   | $4.00 / $20.00                       | Top-tier for holistic product design audits (combines user flow videos, design specs, and frontend code in a single context).            |
+| **OpenAI**    | `openai/gpt-6-luna-pro`             | Cheap     | Lightweight Multimodal     | 1.05M   | $0.11 / $0.53                        | Very affordable entry-level model for UX copywriting, microcopy audits, and simple component specifications.                             |
+| **OpenAI**    | `openai/gpt-6.1-terra`              | Medium    | Balanced Multimodal        | 1.05M   | $1.00 / $5.00                        | Reliable architecture planning for design systems and consistent translation of design guidelines into React/Tailwind structures.        |
+| **OpenAI**    | `openai/gpt-6.3-astra`              | Expensive | Frontier Reasoning         | 1.05M   | $8.00 / $40.00                       | Maximum precision for highly complex UX architectures, design system migrations, and deep usability analyses.                            |
+| **Meta**      | `meta-llama/llama-4-maverick`       | Cheap     | Multimodal Open-Weight     | 524K    | $0.35 / $1.00                        | Solid baseline evaluation of web layouts, UI components, and data visualizations at an extremely low price.                            |
+| **Meta**      | `meta/muse-spark-1.2`               | Medium    | Multimodal Reasoning       | 1.05M   | $1.25 / $4.25                        | Strong visual reasoning (MMMU-Pro >80%) for detailed design reviews and UI inconsistency detection.                                      |
+| **Meta**      | `meta/muse-wonder`                  | Expensive | Agentic Frontier           | 1.05M   | $4.00 / $20.00                       | Trained on "Active Focus"; ideal for multi-step design-to-implementation pipelines across many UI components.                            |
+| **Alibaba**   | `qwen/qwen4-35b-a3b`                | Cheap     | Multimodal MoE (35B-A3B)   | 1.05M   | $0.029 / $0.175                      | Extremely cheap multimodal model with configurable reasoning for quick UI checks and CSS/SVG generation.                                 |
+| **Alibaba**   | `qwen/qwen3.6-plus`                 | Medium    | Multimodal / Hybrid        | 1.0M    | $0.325 / $1.95                       | Very well-balanced for frontend architecture planning, design token mapping, and accessible component development.                       |
+| **Alibaba**   | `qwen/qwen4-max`                    | Medium    | Flagship Multimodal        | 1.0M    | $1.425 / $4.275                      | Strong on "Vibe Code Bench" (74%); outstandingly suited for translating visual design ideas directly into high-quality UI architectures.  |
+| **Zhipu**     | `z-ai/glm-5.3`                      | Cheap     | Reasoning / Hybrid         | 1.0M    | $0.07 / $1.40                        | Very cost-effective for structured design system audits and automated style guide validation.                                            |
+| **Zhipu**     | `z-ai/glm-5.4`                      | Medium    | Flagship Reasoning         | 1.05M   | $1.20 / $4.00                        | High speed (196 tok/s) and strong structuring capability for complex information architectures.                                          |
+| **Anthropic** | `anthropic/claude-haiku-5.5`        | Cheap     | Fast / Vision              | 1.0M    | $0.10 / $0.50                        | Lightning-fast for UI component reviews, Tailwind class optimization, and design system documentation.                                  |
+| **Anthropic** | `anthropic/claude-sonnet-5.5`       | Medium    | Balanced Frontier          | 1.0M    | $2.00 / $10.00                       | The gold standard for design-to-code implementation; nails aesthetic proportions, typography, and UX details with extreme precision.     |
+| **Anthropic** | `anthropic/claude-fable-5.2`        | Expensive | Top-Tier Frontier          | 1.0M    | $8.00 / $40.00                       | Unmatched for holistic UX/UI audits, complex design system architectures, and flawless frontend implementation.                          |
 
 ---
 
-## 3. Domäne: Infrastruktur & Architektur-Automatisierung
+## 2. Domain: Code (Audit, Analysis, Refactoring, Architecture Planning & Implementation)
+
+For software audits (security, performance, clean code), multi-file refactoring, and complex implementations, **coding benchmarks (Terminal-Bench, FrontierCode, SWE-bench)**, **low hallucination rates**, and **agentic tool-calling** are decisive.
+
+| Provider | Model | Tier | Model Type | Context | Price (Input / Output per 1M Tokens) | Strength in Audit & Planning (Code) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **DeepSeek** | `deepseek/deepseek-v4.1-flash-1214` | Cheap | MoE / Coding-Optimized | 1.0M | $0.018 / $0.45 | Most-used coding model on OpenRouter; ideal for high-frequency CI/CD code reviews, unit tests, and bug fixes. |
+| **DeepSeek** | `deepseek/deepseek-v4-pro` | Medium | Deep Reasoning MoE | 1.0M | $0.90 / $1.50 | Excellent price-performance ratio for deep security audits, database schema analyses, and refactoring plans. |
+| **NVIDIA** | `nvidia/nemotron-3.5-lightning` | Cheap | Fast Reasoning | 262K | $0.074 / $0.21 | Extremely low price and high speed for static code analyses, linting rules, and boilerplate generation. |
+| **NVIDIA** | `nvidia/nemotron-3-ultra` | Medium | Frontier Reasoning (550B) | 262K | $0.25 / $2.00 | Strong at algorithmic optimization, enterprise backend logic, and complex code migration plans. |
+| **Baidu** | `baidu/ernie-5.5-flash-preview` | Cheap | MoE (280B-A14B) | 1.0M | $0.28 / $1.13 | Good agentic coding capabilities at very high throughput (>200 tok/s) for rapid repository scans. |
+| **Baidu** | `baidu/ernie-light-dt-1.0` | Medium | Sparse Attention | 1.0M | $1.13 / $3.94 | Optimized for extremely long code contexts (monorepos) with a stable tool-call error rate (<0.8%). |
+| **Google** | `google/gemini-3.8-flash` | Medium | Fast / Reasoning | 1.05M | $0.82 / $4.13 | Ideal for ingesting entire repositories (up to 1M tokens) at once and mapping architectural dependencies. |
+| **Google** | `google/gemini-4-neon` | Expensive | High-Reasoning | 1.05M | $3.00 / $15.00 | Very strong at deep system audits, race condition analyses, and complex backend architecture planning. |
+| **Google** | `google/gemini-4-carbon` | Expensive | Frontier Allrounder | 1.05M | $4.00 / $20.00 | High Engineering Index (65.0); masters long-horizon, multi-step software engineering tasks and complex refactorings. |
+| **OpenAI** | `openai/gpt-6-luna-pro` | Cheap | Fast / Efficient | 1.05M | $0.11 / $0.53 | Very affordable for automated PR summaries, docstring generation, and simple bugfix suggestions. |
+| **OpenAI** | `openai/gpt-5.2-codex` | Medium | Coding Specialist | 400K | $1.75 / $14.00 | Specialized in precise code diffs, legacy code modernization, and strict adherence to API specifications. |
+| **OpenAI** | `openai/gpt-6.2-sol` | Medium | Balanced Reasoning | 1.05M | $2.00 / $10.00 | Outstanding all-rounder for software architecture decisions (ADRs), API design, and full-stack implementation. |
+| **OpenAI** | `openai/gpt-6.3-astra` | Expensive | Frontier Coding/Agent | 1.05M | $8.00 / $40.00 | Top scores on Terminal-Bench 4.1 and Vals Code Migration; ideal for critical core system audits and complex migrations. |
+| **Meta** | `meta-llama/llama-4-maverick` | Cheap | Open-Weight MoE | 524K | $0.35 / $1.00 | Solid baseline performance for code explanations, regex/SQL generation, and standard CRUD implementations. |
+| **Meta** | `meta/muse-spark-1.2` | Medium | Reasoning | 1.05M | $1.25 / $4.25 | Strong scientific and logical reasoning (GPQA 90.4%) for complex business logic and test suite generation. |
+| **Meta** | `meta/muse-wonder` | Expensive | Agentic Engineering | 1.05M | $4.00 / $20.00 | Excellent for multi-file refactorings (Terminal-Bench 4.1: 53.5%); does not lose focus during long agentic sessions. |
+| **Alibaba** | `qwen/qwen-3-coder` | Cheap | Coding Specialist | 131K | $0.32 / $1.28 | Dedicated coding model; extremely strong at syntax accuracy, code completion, and targeted bug fixes. |
+| **Alibaba** | `qwen/qwen3.8-27b` | Cheap | Dense / Efficient (27B) | 1.02M | $0.06 / $1.96 | Surprisingly high coding intelligence (score 73) at a tiny input price for large code contexts. |
+| **Alibaba** | `qwen/qwen4-max` | Medium | Flagship Reasoning | 1.0M | $1.425 / $4.275 | Top scores on Terminal-Bench (49.5%) and Engineering (50.0); outstanding for architecture audits and full-stack planning. |
+| **Zhipu** | `z-ai/glm-5.3` | Cheap | Reasoning MoE | 1.0M | $0.07 / $1.40 | Very cost-efficient coding agent; ideal for iterative test-driven development (TDD) loops. |
+| **Zhipu** | `z-ai/glm-5.4` | Medium | Flagship Reasoning | 1.05M | $1.20 / $4.00 | Fast output (196 tok/s) and strong FrontierCode scores (28.2%); ideal for interactive IDE integrations. |
+| **Anthropic** | `anthropic/claude-haiku-5.5` | Cheap | Fast / Agentic | 1.0M | $0.10 / $0.50 | Beats significantly more expensive models on fast coding tasks; optimal for sub-agents, linting, and quick code checks. |
+| **Anthropic** | `anthropic/claude-sonnet-5.5` | Medium | Coding Workhorse | 1.0M | $2.00 / $10.00 | Industry favorite for daily software architecture, deep code reviews, and clean implementation across many files. |
+| **Anthropic** | `anthropic/claude-opus-5.5` / `fable-5.2` | Expensive | Frontier Reasoning | 1.0M | $4.00 / $20.00 *(Fable: $8 / $40)* | Maximum depth for security audits, zero-day vulnerability analysis, and highly complex system architectures. |
+
+---
+
+## 3. Domain: Infrastructure & Architecture Automation
 *(Python, Bash, PowerShell, DevOps, Linux, Docker, LXC, Kubernetes, Ansible, Terraform, Proxmox, CI/CD)*
 
-Für Infrastructure-as-Code (IaC), Systemadministration und DevOps-Automatisierung sind **Terminal-Bench-Scores (CLI-Beherrschung)**, **präzise YAML/HCL/JSON-Syntax**, **Sicherheit gegen destruktive Befehle** sowie **tiefes Linux-/Netzwerk- und Virtualisierungswissen** entscheidend.
+For Infrastructure-as-Code (IaC), system administration, and DevOps automation, **Terminal-Bench scores (CLI mastery)**, **precise YAML/HCL/JSON syntax**, **safety against destructive commands**, and **deep Linux/networking and virtualization knowledge** are decisive.
 
-| Anbieter | Modell | Einordnung | Modell-Art | Kontext | Preis (Input / Output pro 1M Tokens) | Stärke im Audit & Planning (Infra, DevOps & IaC) |
+| Provider | Model | Tier | Model Type | Context | Price (Input / Output per 1M Tokens) | Strength in Audit & Planning (Infra, DevOps & IaC) |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **DeepSeek** | `deepseek/deepseek-v4.1-flash-1214` | Günstig | MoE / Fast | 1.0M | $0.018 / $0.45 | Ideal für Log-Analysen (Syslog, K8s-Events), Dockerfile-Optimierung und schnelle Bash/Python-Automatisierungsskripte. |
-| **DeepSeek** | `deepseek/deepseek-v4-pro` | Mittel | Reasoning MoE | 1.0M | $0.90 / $1.50 | Stark bei der Prüfung von Terraform-State-Änderungen, Ansible-Playbook-Idempotenz und Netzwerk-Segmentierungsplänen (Proxmox/VLANs). |
-| **NVIDIA** | `nvidia/nemotron-3.5-lightning` | Günstig | Fast / Infra-Optimized | 262K | $0.074 / $0.21 | Extrem schnell für Echtzeit-Log-Triage, Prometheus-Alert-Auswertung und einfache Systemd/Bash-Skripte. |
-| **NVIDIA** | `nvidia/nemotron-3-ultra` | Mittel | Frontier Reasoning (550B) | 262K | $0.25 / $2.00 | Exzellentes Verständnis für GPU-Cluster-Orchestrierung, Kubernetes-Scheduling, Linux-Kernel-Tuning und High-Availability-Architekturen. |
-| **Baidu** | `baidu/ernie-5.5-flash-preview` | Günstig | MoE (280B-A14B) | 1.0M | $0.28 / $1.13 | Schnelle Generierung von CI/CD-Pipelines (GitLab CI, GitHub Actions) und Container-Konfigurationen (Docker/LXC). |
-| **Baidu** | `baidu/ernie-light-dt-1.0` | Mittel | Sparse Attention | 1.0M | $1.13 / $3.94 | Sehr zuverlässig bei strukturierten Outputs (0.00 % Fehlerquote); ideal für komplexe Helm-Charts und Terraform-Module. |
-| **Google** | `google/gemini-3.8-flash` | Mittel | Fast / Large Context | 1.05M | $0.82 / $4.13 | Kann komplette Infrastruktur-Repositories (Terraform + Ansible + K8s-Manifeste) gleichzeitig auf Drift und Fehlkonfigurationen prüfen. |
-| **Google** | `google/gemini-4-neon` | Teuer | High-Reasoning | 1.05M | $3.00 / $15.00 | Stark bei Disaster-Recovery-Planung, Multi-Cloud-Architektur-Audits und komplexem Kubernetes-Netzwerk-Debugging (Cilium/Istio). |
-| **Google** | `google/gemini-4-carbon` | Teuer | Frontier Agent | 1.05M | $4.00 / $20.00 | AutomationBench-AA: 77.8 %; herausragend für autonome DevOps-Workflows, Infrastruktur-Migrationen und Security-Hardening. |
-| **OpenAI** | `openai/gpt-6-luna-pro` | Günstig | Lightweight | 1.05M | $0.11 / $0.53 | Sehr günstig für PowerShell/Bash-Einzeiler, Cronjobs, Proxmox-CLI-Befehle (`qm`, `pct`) und einfache YAML-Validierungen. |
-| **OpenAI** | `openai/gpt-5.6-sol` | Teuer | CLI & Agent Frontier | 1.1M | $5.00 / $30.00 | Speziell auf Command-Line- und Multi-Step-Tasks trainiert; exzellent für autonomes Troubleshooting auf Linux- und K8s-Systemen. |
-| **OpenAI** | `openai/gpt-6.3-astra` | Teuer | Frontier Reasoning | 1.05M | $8.00 / $40.00 | Höchste Punktzahl auf Terminal-Bench 4.1; unübertroffen bei kritischen Infrastruktur-Audits, Zero-Trust-Planung und komplexem IaC-Refactoring. |
-| **Meta** | `meta-llama/llama-4-maverick` | Günstig | Open-Weight MoE | 524K | $0.35 / $1.00 | Kostengünstig für Standard-Ansible-Rollen, Docker-Compose-Setups und grundlegende Linux-Administrationsaufgaben. |
-| **Meta** | `meta/muse-spark-1.2` | Mittel | Reasoning | 1.05M | $1.25 / $4.25 | Starkes analytisches Denken für Kapazitätsplanung, Proxmox-Cluster-Design (Ceph/ZFS) und Backup-Strategien. |
-| **Meta** | `meta/muse-wonder` | Teuer | Agentic Infrastructure | 1.05M | $4.00 / $20.00 | Terminal-Bench 4.1 (53.5 %); extrem stark bei mehrstufigen Infrastruktur-Rollouts über Terraform, Ansible und Kubernetes hinweg. |
-| **Alibaba** | `qwen/qwen-3-coder` | Günstig | Code & Scripting | 131K | $0.32 / $1.28 | Sehr präzise bei Python-Automatisierung (Boto3, Kubernetes-Client, Proxmoxer), Bash- und PowerShell-Skripten. |
-| **Alibaba** | `qwen/qwen4-max` | Mittel | Flagship Reasoning | 1.0M | $1.425 / $4.275 | Starker Terminal-Bench-Score (49.5 %) & AutomationBench (72.6 %); exzellent für Enterprise-DevOps-Audits und Hybrid-Cloud-Planung. |
-| **Zhipu** | `z-ai/glm-5.3` | Günstig | Reasoning MoE | 1.0M | $0.07 / $1.40 | Sehr gutes Preis-Leistungs-Verhältnis für automatisierte Compliance-Checks (CIS-Benchmarks) in IaC-Templates. |
-| **Zhipu** | `z-ai/glm-5.4` | Mittel | Flagship Reasoning | 1.05M | $1.20 / $4.00 | Hoher Durchsatz (196 tok/s) für interaktive CLI-Assistenten und schnelle Generierung von Terraform/Ansible-Playbooks. |
-| **Anthropic** | `anthropic/claude-haiku-5.5` | Günstig | Fast / Reliable | 1.0M | $0.10 / $0.50 | Extrem zuverlässig bei YAML/HCL-Formatierung, schnellen Log-Analysen und Skript-Debugging ohne Syntaxfehler. |
-| **Anthropic** | `anthropic/claude-sonnet-5.5` | Mittel | DevOps-Favorit | 1.0M | $2.00 / $10.00 | Exzellentes Verständnis für Linux-Interna, Proxmox/LXC-Networking, Kubernetes-Security (RBAC/NetworkPolicies) und sauberes Terraform. |
-| **Anthropic** | `anthropic/claude-opus-5.5` / `fable-5.2` | Teuer | Security & Infra-Audit | 1.0M | $4.00 / $20.00 *(Fable: $8 / $40)* | Höchste Sicherheit bei destruktiven Operationen; ideal für tiefgehende Infrastruktur-Security-Audits, Disaster-Recovery und Architektur-Reviews. |
+| **DeepSeek** | `deepseek/deepseek-v4.1-flash-1214` | Cheap | MoE / Fast | 1.0M | $0.018 / $0.45 | Ideal for log analyses (syslog, K8s events), Dockerfile optimization, and quick Bash/Python automation scripts. |
+| **DeepSeek** | `deepseek/deepseek-v4-pro` | Medium | Reasoning MoE | 1.0M | $0.90 / $1.50 | Strong at auditing Terraform state changes, Ansible playbook idempotency, and network segmentation plans (Proxmox/VLANs). |
+| **NVIDIA** | `nvidia/nemotron-3.5-lightning` | Cheap | Fast / Infra-Optimized | 262K | $0.074 / $0.21 | Extremely fast for real-time log triage, Prometheus alert evaluation, and simple systemd/Bash scripts. |
+| **NVIDIA** | `nvidia/nemotron-3-ultra` | Medium | Frontier Reasoning (550B) | 262K | $0.25 / $2.00 | Excellent understanding of GPU cluster orchestration, Kubernetes scheduling, Linux kernel tuning, and high-availability architectures. |
+| **Baidu** | `baidu/ernie-5.5-flash-preview` | Cheap | MoE (280B-A14B) | 1.0M | $0.28 / $1.13 | Rapid generation of CI/CD pipelines (GitLab CI, GitHub Actions) and container configurations (Docker/LXC). |
+| **Baidu** | `baidu/ernie-light-dt-1.0` | Medium | Sparse Attention | 1.0M | $1.13 / $3.94 | Very reliable with structured outputs (0.00% error rate); ideal for complex Helm charts and Terraform modules. |
+| **Google** | `google/gemini-3.8-flash` | Medium | Fast / Large Context | 1.05M | $0.82 / $4.13 | Can inspect entire infrastructure repositories (Terraform + Ansible + K8s manifests) simultaneously for drift and misconfigurations. |
+| **Google** | `google/gemini-4-neon` | Expensive | High-Reasoning | 1.05M | $3.00 / $15.00 | Strong at disaster recovery planning, multi-cloud architecture audits, and complex Kubernetes network debugging (Cilium/Istio). |
+| **Google** | `google/gemini-4-carbon` | Expensive | Frontier Agent | 1.05M | $4.00 / $20.00 | AutomationBench-AA: 77.8%; outstanding for autonomous DevOps workflows, infrastructure migrations, and security hardening. |
+| **OpenAI** | `openai/gpt-6-luna-pro` | Cheap | Lightweight | 1.05M | $0.11 / $0.53 | Very affordable for PowerShell/Bash one-liners, cron jobs, Proxmox CLI commands (`qm`, `pct`), and simple YAML validations. |
+| **OpenAI** | `openai/gpt-5.6-sol` | Expensive | CLI & Agent Frontier | 1.1M | $5.00 / $30.00 | Specifically trained on command-line and multi-step tasks; excellent for autonomous troubleshooting on Linux and K8s systems. |
+| **OpenAI** | `openai/gpt-6.3-astra` | Expensive | Frontier Reasoning | 1.05M | $8.00 / $40.00 | Highest score on Terminal-Bench 4.1; unmatched for critical infrastructure audits, Zero-Trust planning, and complex IaC refactoring. |
+| **Meta** | `meta-llama/llama-4-maverick` | Cheap | Open-Weight MoE | 524K | $0.35 / $1.00 | Cost-effective for standard Ansible roles, Docker Compose setups, and basic Linux administration tasks. |
+| **Meta** | `meta/muse-spark-1.2` | Medium | Reasoning | 1.05M | $1.25 / $4.25 | Strong analytical thinking for capacity planning, Proxmox cluster design (Ceph/ZFS), and backup strategies. |
+| **Meta** | `meta/muse-wonder` | Expensive | Agentic Infrastructure | 1.05M | $4.00 / $20.00 | Terminal-Bench 4.1 (53.5%); extremely strong for multi-step infrastructure rollouts across Terraform, Ansible, and Kubernetes. |
+| **Alibaba** | `qwen/qwen-3-coder` | Cheap | Code & Scripting | 131K | $0.32 / $1.28 | Very precise for Python automation (Boto3, Kubernetes client, Proxmoxer), Bash, and PowerShell scripts. |
+| **Alibaba** | `qwen/qwen4-max` | Medium | Flagship Reasoning | 1.0M | $1.425 / $4.275 | Strong Terminal-Bench score (49.5%) & AutomationBench (72.6%); excellent for enterprise DevOps audits and hybrid-cloud planning. |
+| **Zhipu** | `z-ai/glm-5.3` | Cheap | Reasoning MoE | 1.0M | $0.07 / $1.40 | Very good price-performance ratio for automated compliance checks (CIS benchmarks) in IaC templates. |
+| **Zhipu** | `z-ai/glm-5.4` | Medium | Flagship Reasoning | 1.05M | $1.20 / $4.00 | High throughput (196 tok/s) for interactive CLI assistants and rapid generation of Terraform/Ansible playbooks. |
+| **Anthropic** | `anthropic/claude-haiku-5.5` | Cheap | Fast / Reliable | 1.0M | $0.10 / $0.50 | Extremely reliable for YAML/HCL formatting, quick log analyses, and script debugging without syntax errors. |
+| **Anthropic** | `anthropic/claude-sonnet-5.5` | Medium | DevOps Favorite | 1.0M | $2.00 / $10.00 | Excellent understanding of Linux internals, Proxmox/LXC networking, Kubernetes security (RBAC/NetworkPolicies), and clean Terraform. |
+| **Anthropic** | `anthropic/claude-opus-5.5` / `fable-5.2` | Expensive | Security & Infra Audit | 1.0M | $4.00 / $20.00 *(Fable: $8 / $40)* | Highest safety against destructive operations; ideal for deep infrastructure security audits, disaster recovery, and architecture reviews. |
 
 ---
 
-## 4. Strategische Empfehlung: Multi-Model-Routing über OpenRouter
+## 4. Strategic Recommendation: Multi-Model Routing via OpenRouter
 
-Da OpenRouter den Wechsel zwischen Modellen über einen einzigen API-Key ermöglicht, empfiehlt sich für maximale Kosteneffizienz bei höchster Qualität ein **zweistufiger Workflow (Audit & Planning vs. Umsetzung & Implementierung)**:
+Since OpenRouter enables switching between models via a single API key, a **two-stage workflow (Audit & Planning vs. Execution & Implementation)** is recommended for maximum cost efficiency at the highest quality:
 
-1. **Phase 1: Audit, Analyse & Architektur-Planung (Teuer / Mittel – Frontier Reasoning)**
-   * **Design:** `anthropic/claude-sonnet-5.5` ($2/$10) oder `google/gemini-4-carbon` ($4/$20) für multimodale Analysen.
-   * **Code:** `anthropic/claude-opus-5.5` ($4/$20) oder `openai/gpt-6.3-astra` ($8/$40) für kritische Architektur- und Security-Audits; `qwen/qwen4-max` ($1.43/$4.28) als Preis-Leistungs-Sieger.
-   * **Infrastruktur & IaC:** `anthropic/claude-sonnet-5.5` ($2/$10) oder `meta/muse-wonder` ($4/$20) für Terraform/Kubernetes/Proxmox-Architekturentwürfe und Risikoanalysen.
+1. **Phase 1: Audit, Analysis & Architecture Planning (Expensive / Medium – Frontier Reasoning)**
+   * **Design:** `anthropic/claude-sonnet-5.5` ($2/$10) or `google/gemini-4-carbon` ($4/$20) for multimodal analyses.
+   * **Code:** `anthropic/claude-opus-5.5` ($4/$20) or `openai/gpt-6.3-astra` ($8/$40) for critical architecture and security audits; `qwen/qwen4-max` ($1.43/$4.28) as the price-performance winner.
+   * **Infrastructure & IaC:** `anthropic/claude-sonnet-5.5` ($2/$10) or `meta/muse-wonder` ($4/$20) for Terraform/Kubernetes/Proxmox architecture designs and risk analyses.
 
-2. **Phase 2: Umsetzung, Implementierung & Automatisierung (Günstig / Mittel – Execution)**
-   * Sobald der Architekturplan steht, übernehmen schnelle, günstige Modelle die Fleißarbeit (Boilerplate, Unit-Tests, Ansible-Tasks, Bash/Python-Skripte, CSS-Komponenten):
-   * **Top-Empfehlungen Execution:** `deepseek/deepseek-v4.1-flash-1214` ($0.018/$0.45), `anthropic/claude-haiku-5.5` ($0.10/$0.50) oder `z-ai/glm-5.3` ($0.07/$1.40).
-   * **Ersparnis:** Durch diese Aufteilung sinken die Gesamtkosten eines Projekts um **bis zu 85 %**, während die Architekturqualität auf Frontier-Niveau bleibt.
+2. **Phase 2: Execution, Implementation & Automation (Cheap / Medium – Execution)**
+   * Once the architecture plan is in place, fast, inexpensive models handle the heavy lifting (boilerplate, unit tests, Ansible tasks, Bash/Python scripts, CSS components):
+   * **Top Execution Recommendations:** `deepseek/deepseek-v4.1-flash-1214` ($0.018/$0.45), `anthropic/claude-haiku-5.5` ($0.10/$0.50), or `z-ai/glm-5.3` ($0.07/$1.40).
+   * **Savings:** This division lowers total project costs by **up to 85%** while keeping architecture quality at a frontier level.
