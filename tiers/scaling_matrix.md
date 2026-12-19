@@ -24,6 +24,7 @@ a fresh thread.
 | `blueprints/analysis/data-and-state-modeling.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/infrastructure/docker-compose-hardened.yml` | opt | ✅ | ✅ | ✅ |
 | `blueprints/infrastructure/server-baseline-hardening.md` | opt | ✅ | ✅ | ✅ |
+| `blueprints/infrastructure/prod-handover-protocol.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/architecture/decoupling-core-integrations.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/architecture/contract-first-design.md` | – | ✅ | ✅ | ✅ |
 | `blueprints/architecture/database-migrations.md` | opt | ✅ | ✅ | ✅ |
@@ -39,6 +40,10 @@ a fresh thread.
 | `blueprints/cicd/pipeline-and-gates.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/cicd/commit-conventions.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/language-stacks/*` | as needed | as needed | as needed | as needed |
+
+`opt` for `blueprints/infrastructure/prod-handover-protocol.md` at T1 means: only when a build
+is handed over to production. At T2–T4 the Dev/Test (AI) → Production (AI-free) boundary is
+mandatory for every release.
 
 ## 3. FinOps
 
@@ -99,3 +104,4 @@ Escalation is recorded in the project `AGENTS.md` + an ADR. Never downgrade sile
 | `adapters/*` | ✅ | ✅ | ✅ | ✅ |
 | `scripts/project_init/init_project.py` | ✅ | ✅ | ✅ | ✅ |
 | `examples/*/reference_run/*` | opt | opt | opt | opt |
+| `examples/prod_handover_template/` | opt | ✅ | ✅ | ✅ |

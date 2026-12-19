@@ -1,4 +1,4 @@
-# Enterprise AI Project Template — v1.5.0
+# Enterprise AI Project Template — v1.6.0
 
 > A **universal, cost-optimized, AI-driven software engineering blueprint** for new
 > projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
@@ -8,6 +8,14 @@
 This is a **GitHub template repository**, not a runnable app. It is the operating
 system a human + AI team boots **before** the first line of product code: rules,
 roles, tiers, workflows, cost controls and reusable architecture modules.
+
+> **Environment boundary (binding).** This template governs **Dev & Test environments**,
+> where AI agents assist. **Production remains strictly AI-free** — deployments, server
+> provisioning, infrastructure automation and manual installations are executed by human
+> DevOps engineers and system administrators using deterministic automation and reviewed
+> runbooks (`AGENTS.md` §2e · `blueprints/infrastructure/prod-handover-protocol.md`).
+> Dev/Test AI output leaves the session only as a checksummed **handover package**
+> (`examples/prod_handover_template/`).
 
 ## 1. What problem this solves
 
@@ -23,7 +31,8 @@ turns those failure modes into enforceable contracts.
 | 78 % of spend lands on 8 % of tokens (escalation sprawl) | `finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` + `finops/model-routing-table.md` |
 | Wrong experts activated (or all of them) | `roles/_routing_matrix.md` |
 | Over-engineering a simple app | `tiers/scaling_matrix.md` + `tiers/tier_selection_questionnaire.md` |
-| Core breaks when LDAP/mail/AI is down | `blueprints/architecture/decoupling-core-integrations.md` |
+| Core breaks when an optional external integration (e.g., SSO/LDAP, mail, AI, payments, storage, webhooks) is down | `blueprints/architecture/decoupling-core-integrations.md` |
+| An AI agent reaches production / ships an unverified build | `AGENTS.md` §2e + `blueprints/infrastructure/prod-handover-protocol.md` + `examples/prod_handover_template/` |
 | Secrets leaked into git | `blueprints/security/secrets-and-crypto.md` |
 | Agent loops endlessly on failing commands / rewrites whole files | `AGENTS.md` §2d (Anti-Drift & 3-Failure Circuit Breaker) |
 | Manual boilerplate copying for different AI IDEs | `adapters/` + `scripts/project_init/init_project.py` |
@@ -98,8 +107,8 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `AGENTS.md` | Universal AI-agent contract (anti-regression, vertical-slice, context hygiene, Plan-before-Act, FE/BE boundary) |
 | `EXPERT_ROLES.md` | Roster of **27** expert personas + dynamic routing |
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
-| `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt |
-| `SYSTEM_INVENTORY.md` | Canonical workstation hardware/OS/tools/AI stack/ports (single source of truth — reference or symlink, never duplicate) |
+| `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt · Dev/Test (AI) → Production (AI-free) handover workflow (§7) |
+| `SYSTEM_INVENTORY.md` | **Public Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths (single source of truth — replace with your own or symlink; never duplicate) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |
 | `adapters/` | 4 thin entry-point wrappers (<35 lines each) for AI coding tools: `CLAUDE.md` (Claude Code) · `.cursorrules` (Cursor) · `.clinerules` (Cline / Roo Code) · `copilot-instructions.md` (→ `.github/`) — read `AGENTS.md` first, route via `TEMPLATE_INDEX.md`, obey §2c + §2d |
@@ -107,10 +116,10 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
 | `workflows/` | 00 handoff-snapshot · 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
 | `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `2026-12-14_*.md` (research notes) · `reference/` |
-| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
+| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
 | `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure) + `_manifest.md`; OpenSkills-compatible `SKILL.md` frontmatter (`name`, `description`) — reference or symlink `skills/` directly, never copy |
 | `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
-| `examples/` | Domain examples: `01_software_engineering/` · `02_design_and_media/` (storyboards/, assets/, Blender template) · `03_infrastructure_and_sysadmin/` (kvm/, lxc/, docker/, virtualbox/) — each with `AGENT.md` + `PROJECT_CHARTER.md` + `reference_run/` one-shot examples (`ADR-001-example.md`, `00-handoff-snapshot-example.md`, `ledger-example.md`) |
+| `examples/` | Domain examples: `01_software_engineering/` · `02_design_and_media/` (storyboards/, assets/, Blender template) · `03_infrastructure_and_sysadmin/` (kvm/, lxc/, docker/, virtualbox/) — each with `AGENT.md` + `PROJECT_CHARTER.md` + `reference_run/` one-shot examples (`ADR-001-example.md`, `00-handoff-snapshot-example.md`, `ledger-example.md`) · **`prod_handover_template/`** — copy-ready Dev/Test → Production (AI-free) handover package (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
 | `scripts/` | Deterministic, stdlib-only helpers: `project_init/init_project.py` (**interactive + CLI bootstrapper**: recommends tier + est. monthly cost, human decides, copies only tier/domain artifacts, installs the IDE adapter, pre-fills the ledger) + `audit/` (verify_repo_integrity · secret_scanner · token_budget_estimator · decision_advisor) + `asset_generator/` (icon/audio/diagram/3D → SVG, PNG, WAV, OBJ) |
 | `.github/` | `workflows/template-lint.yml` — CI on push / PR / manual dispatch: repository integrity (`--strict`) + secret scan on Python 3.12 |
 | `LICENSE` | MIT |
@@ -197,9 +206,24 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 7. **Cost is a first-class NFR** — model routing + budget ledgers are part of design.
 8. **FE ↔ BE boundary** — contract-first API; frontend never holds business logic, backend never emits presentation.
 9. **Anti-drift & circuit breaker** — files stay under ~350 lines, edits are targeted diffs, and after 3 consecutive failures the agent stops, logs the root cause and asks the human (`AGENTS.md` §2d).
+10. **Dev/Test AI, Production AI-free** — AI agents operate only in Dev & Test; production is changed by humans with deterministic automation and checksummed handover packages (`AGENTS.md` §2e, `blueprints/infrastructure/prod-handover-protocol.md`).
 
 ## 9. Provenance, versions & license
 
+- **v1.6.0** (19.12.2026): **Dev/Test (AI) → Production (AI-free) boundary** —
+  `AGENTS.md` §2e (Dev/Test-only AI execution), new
+  `blueprints/infrastructure/prod-handover-protocol.md` (allowed/forbidden AI actions,
+  deterministic handover package, human execution model, copy-ready Production Release
+  Checklist) and `examples/prod_handover_template/` (copy-ready package skeleton:
+  `artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`);
+  `SYSTEM_INVENTORY.md` rebuilt as a **public Dev/Test example blueprint** (6 sections:
+  environment scope · OS & hardware · runtimes & dependencies · network & port map ·
+  security & access boundaries · project/test/handover paths) with a template example
+  notice and sanitized placeholders; `blueprints/architecture/decoupling-core-integrations.md`
+  generalized from LDAP/mail/AI to **any optional external integration** (identity/SSO,
+  email/notifications, AI/LLM, payments, storage/groupware, webhooks — LDAP/Mail/AI kept as
+  reference example); `USAGE_GUIDE.md` §7 handover workflow; indexes, manifest, scaling
+  matrix and examples README synchronized.
 - **v1.5.0** (19.12.2026): AI-tool **adapters** (`adapters/` — `CLAUDE.md`, `.cursorrules`,
   `.clinerules`, `copilot-instructions.md`; <35 lines each, read `AGENTS.md` first);
   **interactive cost-aware bootstrapper** `scripts/project_init/init_project.py`

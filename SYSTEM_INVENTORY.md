@@ -1,65 +1,118 @@
-# SYSTEM INVENTORY — Single Source of Truth
+# SYSTEM INVENTORY — Dev/Test Single Source of Truth (Template Example)
 
-> **This file is the canonical, single source of truth for the local workstation.**
-> Do NOT duplicate these definitions elsewhere — reference this file (or symlink it) instead.
-> Last updated: 2026-12-17
-
----
-
-## 1. Host Hardware
-
-| Component | Specification | Notes |
-|---|---|---|
-| CPU | AMD Ryzen™ 7 7735U (8C / 16T) | Zen 3+ · 28W TDP mobile |
-| iGPU | AMD Radeon™ 680M | RDNA2 · shared memory, thermal-limited |
-| RAM | 64.0 GiB | Shared / GTT capable · enables mid-to-large quantized LLMs |
-| Storage | 2 TB NVMe SSD | Fast scratch + model storage |
-| Hostname | `daniel` | User: `daniel` |
-
-**Compute notes**
-- The **Radeon 680M iGPU** is capable of light-to-moderate inference, **but is thermally constrained**. Prefer CPU/RAM-bound workloads (LLM text work) on the 64 GiB RAM pool; reserve iGPU acceleration for short iterative bursts; escalate heavy video/rendering to cloud (Tier 3).
-- **64 GiB RAM** is the primary asset: leverage GTT/shared memory for mid-to-large quantized models in LM Studio.
+> **Template example notice** — this file is the author's **sanitized Dev/Test workstation
+> example**, published as a reference for how to document *any* Dev/Test system. It is **not**
+> a requirement of this template: replace it with your own machine's facts, or symlink your
+> own global inventory (`DOMAIN_EXTENSIONS.md` → *Single source of truth*).
+> Values written as `<…>` (for example `<your-user>`, `dev-workstation`) stand in for
+> personal identifiers removed for public release — adapt every hardware, network and path
+> entry to your own environment.
+>
+> **Single source of truth rule:** do NOT duplicate these definitions elsewhere — reference
+> this file (or symlink it) instead. AI agents must never guess environment details: if a
+> fact is missing here, add it here instead of assuming it.
+> Last updated: 2026-12-19
 
 ---
 
-## 2. Operating System
+## 1. Environment Scope
 
-| Item | Value |
+| Scope | Value |
+|---|---|
+| Environment | **Dev & Test only** — the workstation described in this file |
+| In scope | local development, unit/integration tests, local AI inference for drafting, release packaging |
+| Out of scope | **Production** — no production host, credential, database or endpoint is listed here |
+| Production rule | Production is **AI-free**: human DevOps engineers / system administrators execute deterministic automation and reviewed runbooks (`blueprints/infrastructure/prod-handover-protocol.md`) |
+| Handover artefact | verified, checksummed package built from `examples/prod_handover_template/` |
+
+> If a production detail ever lands in this file, remove it — this document is a
+> Dev/Test blueprint, never a production runbook (`AGENTS.md` §2e).
+
+---
+
+## 2. OS & Hardware
+
+### 2.1 Operating System
+
+| Item | Value (example reference) |
 |---|---|
 | OS | Ubuntu 26.04.1 LTS |
 | Kernel | Linux (5.15+ recommended) |
 | Shell | bash |
 | Init | systemd |
+| Hostname | `dev-workstation` — placeholder for `<your-hostname>` |
+| Login user | `<your-user>` — single interactive desktop account |
+
+### 2.2 Hardware (example reference — adapt to your machine)
+
+| Component | Specification | Notes |
+|---|---|---|
+| CPU | AMD Ryzen™ 7 7735U (8C / 16T) | Zen 3+ · 28W TDP mobile |
+| iGPU | AMD Radeon™ 680M | RDNA2 · shared memory, thermal-limited |
+| GPU memory | shared via GTT — no dedicated VRAM | the iGPU draws from the 64 GiB system RAM pool |
+| RAM | 64.0 GiB | shared / GTT capable · enables mid-to-large quantized LLMs |
+| Storage | 2 TB NVMe SSD | OS + project workspaces + local model storage |
+
+**Compute notes**
+- The **Radeon 680M iGPU** is capable of light-to-moderate inference, **but is thermally constrained**. Prefer CPU/RAM-bound workloads (LLM text work) on the 64 GiB RAM pool; reserve iGPU acceleration for short iterative bursts; escalate heavy video/rendering to cloud (Tier 3).
+- **64 GiB RAM** is the primary asset: leverage GTT/shared memory for mid-to-large quantized models in LM Studio.
+
+### 2.3 Disk layout
+
+| Path | Purpose | Notes |
+|---|---|---|
+| `/` | OS + packages | verify before documenting: `lsblk -f; df -h` |
+| `~` | project workspaces, local models, handover staging | one 2 TB NVMe in this example |
 
 ---
 
-## 3. Virtualization & Containers
+## 3. Programming Runtimes & Dependencies
+
+### 3.1 Languages & exact versions
+
+| Runtime | Version | How it was verified |
+|---|---|---|
+| Python 3 | 3.14.10 | `python3 --version` at scan 2026-12-17 |
+| FFmpeg | present | `ffmpeg -version` at scan 2026-12-17 |
+| Other runtimes (Node.js, PHP, Go, Java, …) | `<pin exact version>` | record only what you installed and verified |
+
+> List exact versions only — an unverified or guessed version breaks reproducibility.
+> Leave `<pin exact version>` until you ran `<tool> --version` (§3.8).
+
+### 3.2 Package managers & build tools
 
 | Tool | Role | Notes |
 |---|---|---|
-| Docker | Container runtime | primary for services |
-| Docker Compose | Multi-container orchestration | cluster + dev stacks |
-| LXC / LXD | System containers | lightweight VM-like workloads |
-| KVM / QEMU | Full virtualization | via libvirt |
-| VirtualBox | Desktop VMs | GUI sandboxes, Windows/legacy |
+| `apt` | OS packages | standard on Ubuntu |
+| `pip` (`python3 -m pip`) | Python packages | user installs only: `pip install --user …` |
+| `npm` / `composer` / `cargo` | language dependencies | add the ones your project uses |
+| `git`, `make`, `curl`, `jq` | VCS, build, diagnostics | confirm with `command -v <tool>` |
 
----
+### 3.3 Container & virtualization runtimes
 
-## 4. Local AI Stack
+| Tool | Role | Notes |
+|---|---|---|
+| Docker | container runtime | primary for services |
+| Docker Compose | multi-container orchestration | dev + test stacks |
+| Podman | rootless container runtime (optional) | alternative to Docker — record `<version>` if installed |
+| LXC / LXD | system containers | lightweight VM-like workloads |
+| KVM / QEMU | full virtualization | via libvirt |
+| VirtualBox | desktop VMs | GUI sandboxes, Windows/legacy |
+
+### 3.4 Local AI runtime & model catalog (endpoints in §4)
 
 | Path | Role | Contents |
 |---|---|---|
-| `/home/daniel/.lmstudio` | Local LLM inference | Quantized models (GGUF), text/code analysis, prompt engineering, JSON workflow generation |
-| `/home/daniel/pinokio` | Multimodal AI pipelines | Image, audio, TTS, light video; datasets, models, saved workflows |
+| `~/.lmstudio` | local LLM inference | quantized models (GGUF), text/code analysis, prompt engineering, JSON workflow generation |
+| `~/pinokio` | multimodal AI pipelines | image, audio, TTS, light video; datasets, models, saved workflows |
 
 **Usage rules**
 - **Always inspect existing local models/workflows FIRST** before any external call.
-- Use local inference for privacy, zero cost, and iterative drafting.
-- Respect the Radeon 680M iGPU thermal/compute limits (see `rules/3TIER_PIPELINE.md`).
+- Use local inference for privacy, zero cost and iterative drafting.
+- Respect the iGPU thermal/compute limits (see `rules/3TIER_PIPELINE.md`).
 
-**Discovered local catalog (scan 2026-12-17):**
+**Model catalog (example, scan 2026-12-17)** — `~/.lmstudio/models/`:
 
-LM Studio models (`~/.lmstudio/models/`):
 | Publisher | Model (GGUF) |
 |---|---|
 | ubergarm | `Qwen3-Coder-30B-A3B-Instruct-GGUF` |
@@ -76,46 +129,41 @@ LM Studio models (`~/.lmstudio/models/`):
 
 Pinokio apps (`~/pinokio/api/`): `comfy` · `fooocus` · `VoiceStudio-Pinokio.git`
 
----
-
-## 5. Local Creative & Office Suite (GUI & CLI)
+### 3.5 Local desktop & CLI tooling (optional)
 
 | Tool | Purpose | Headless / CLI |
 |---|---|---|
-| LibreOffice | Office docs / spreadsheets | `soffice --headless` |
-| OnlyOffice | Collaborative docs | GUI / server |
-| Obsidian | Notes / knowledge base | GUI (Markdown) |
-| Krita | Raster art / digital painting | GUI · `.kra` |
-| Inkscape | Vector graphics | `inkscape --export-type=svg\|png` |
-| GIMP | Raster image editing | `gimp -i -b` (batch) |
-| Vectr | Vector editor | GUI |
+| LibreOffice | office docs / spreadsheets | `soffice --headless` |
+| OnlyOffice | collaborative docs | GUI / server |
+| Obsidian | notes / knowledge base | GUI (Markdown) |
+| Krita | raster art / digital painting | GUI · `.kra` |
+| Inkscape | vector graphics | `inkscape --export-type=svg\|png` |
+| GIMP | raster image editing | `gimp -i -b` (batch) |
+| Vectr | vector editor | GUI |
 | Blender | 3D modeling / animation / video | `blender --background --python script.py` (`bpy`) |
 | Sterling-PDF | PDF manipulation | CLI |
-| ArtCraft Suite | Design tools | GUI |
-| Audacity | Audio editing | GUI / `audacity` |
-| LMMS | Music production | GUI |
+| ArtCraft Suite | design tools | GUI |
+| Audacity | audio editing | GUI / `audacity` |
+| LMMS | music production | GUI |
 
 > **Scan note (2026-12-17):** only `python3` (3.14) and `ffmpeg` were on `PATH` at scan
 > time; `inkscape`, `blender`, `gimp`, `soffice` were **not** on `PATH` (may exist via
 > snap/flatpak/desktop entry). Confirm a tool with `which <tool>` before relying on it.
 
----
-
-## 6. Cloud & External API Fallbacks (Cost-Optimized)
+### 3.6 Optional cloud AI fallbacks (cost-gated)
 
 | Service | Use Case | Cost Tier |
 |---|---|---|
-| **OpenRouter** | Multi-model routing: complex reasoning, coding, batch processing | Paid (cost-to-performance routing) |
-| **Higgsfield API** | High-end video / motion generation (exceeds iGPU limits) | Paid |
-| **HuggingFace Inference** | Zero-cost asset generation / conversion | Free |
-| **Groq** | Fast free-tier text inference | Free |
-| **Freesound** | Free SFX / audio assets | Free |
+| **OpenRouter** | multi-model routing: complex reasoning, coding, batch processing | paid (cost-to-performance routing) |
+| **Higgsfield API** | high-end video / motion generation (exceeds iGPU limits) | paid |
+| **HuggingFace Inference** | zero-cost asset generation / conversion | free |
+| **Groq** | fast free-tier text inference | free |
+| **Freesound** | free SFX / audio assets | free |
 
-> **Escalation gate:** paid calls require cost/benefit transparency before use (see `rules/3TIER_PIPELINE.md`).
+> **Escalation gate:** paid calls require cost/benefit transparency before use (see
+> `rules/3TIER_PIPELINE.md`, `AGENTS.md` §2c).
 
----
-
-## 7. Python Tooling (for Deterministic Asset Generation)
+### 3.7 Python packages (stdlib-only asset generators)
 
 **Verified at scan (2026-12-17):** `python3` = 3.14.10 and `ffmpeg` present. The system
 Python does **NOT** have Pillow / numpy / scipy / matplotlib / cairoSVG installed, so
@@ -135,23 +183,147 @@ accelerators only when importable.
 
 **Optional install:** `pip install --user pillow numpy scipy matplotlib cairosvg`
 
+### 3.8 Refresh this section (copy-paste, read-only)
+
+```bash
+python3 --version; node --version 2>/dev/null; php --version 2>/dev/null | head -1
+docker --version 2>/dev/null; docker compose version 2>/dev/null; podman --version 2>/dev/null
+ffmpeg -version 2>/dev/null | head -1; git --version; make --version 2>/dev/null | head -1
+```
+
 ---
 
-## 8. Reserved Ports & Network
+## 4. Network & Port Map
 
-| Port | Service |
+### 4.1 Address plan (private, sanitized examples — never publish real ranges)
+
+| Network | Example (sanitized) | Purpose |
+|---|---|---|
+| LAN | `192.168.10.0/24` | workstation + local devices |
+| Lab / VLAN | `10.0.50.0/24` | test VMs and containers |
+| Container bridge | `172.16.0.0/16` | Compose / Docker internal networks |
+
+> Replace with your own plan; never overlap existing subnets. Record every subnet here
+> before use (`roles/engineering/network-edge-specialist.md`).
+
+### 4.2 Local service ports
+
+| Port | Bind | Service |
+|---|---|---|
+| `1234` | `127.0.0.1` | LM Studio local inference server (OpenAI-compatible, `http://127.0.0.1:1234/v1`) |
+| `42000` | `127.0.0.1` | Pinokio web UI (default) |
+| `8080` | `127.0.0.1` | local dev web apps / reverse proxy |
+| `3306` | `127.0.0.1` | MySQL / MariaDB (containerized) |
+| `5432` | `127.0.0.1` | PostgreSQL (containerized) |
+
+> *(Update this table as services are registered; keep it the single registry. Check
+> `ss -tulpn` before adding a port.)*
+
+### 4.3 Local AI endpoints
+
+| Endpoint | Protocol | Notes |
+|---|---|---|
+| `http://127.0.0.1:1234/v1` | OpenAI-compatible HTTP | local LLM (LM Studio) |
+| `http://127.0.0.1:42000` | HTTP | Pinokio app launcher |
+
+### 4.4 Reverse proxy rules
+
+- One local proxy on `127.0.0.1:8080`; upstreams are loopback services only.
+- TLS terminated locally with a self-signed certificate for development.
+- No production traffic and no production hostnames in local configs — use `.local` / `.test` names.
+
+### 4.5 Binding policy
+
+- **`127.0.0.1` only** for every local service by default.
+- A bind to `0.0.0.0` or a LAN address needs explicit human approval and a firewall rule
+  (`blueprints/infrastructure/server-baseline-hardening.md`).
+
+---
+
+## 5. Security & Access Boundaries
+
+### 5.1 Host firewall & SSH
+
+| Control | Policy (example) |
 |---|---|
-| `1234` | LM Studio local inference server (OpenAI-compatible) |
-| `42000` | Pinokio web UI (default) |
-| `8080` | Local dev web apps / reverse proxy |
-| `3306` / `5432` | MySQL / PostgreSQL (containerized) |
+| Firewall | `ufw` default-deny inbound (`sudo ufw status verbose`) — verify, do not assume |
+| SSH server | key-only (Ed25519) · `PermitRootLogin no` · `PasswordAuthentication no` |
+| SSH on the dev workstation | optional — disable `sshd` when the workstation is desktop-only |
+| Container ports | published to `127.0.0.1` only |
 
-*(Update this table as services are registered; keep it the single registry.)*
+### 5.2 User & sudo scope
+
+- One interactive desktop account (`<your-user>`), `sudo` for administration — no shared accounts.
+- SSH keys live in `~/.ssh` with `chmod 600` on private keys; private keys never leave the machine.
+
+### 5.3 Local secret storage
+
+| Kind | Where | Never |
+|---|---|---|
+| Dev/Test secrets | `.env.local` (gitignored) | committed, pasted into a prompt, or copied into a handover package |
+| Long-lived local secrets | encrypted vault (e.g. `pass`, `keepassxc`, `age`) | plaintext notes, shell history |
+| Example values | `.env.example` / `env.template` with placeholders | real values |
+
+See `blueprints/security/secrets-and-crypto.md` and `scripts/audit/secret_scanner.py`.
+
+### 5.4 Production boundary — hard block
+
+- **No production credentials, keys, tokens, SSH access or database dumps exist on this workstation.**
+- **AI agents must never connect to production** — no SSH, no database, no API, no cloud
+  console (`AGENTS.md` §2e, `blueprints/infrastructure/prod-handover-protocol.md`).
+- Production secrets live only in the production vault and are entered by a human operator
+  at execution time.
 
 ---
 
-## 9. Change Log
+## 6. Project, Test & Handover Paths
+
+### 6.1 Standard workspace paths
+
+| Path | Purpose |
+|---|---|
+| `~/projects/` | per-project workspaces (`~/projects/<project>/`) |
+| `~/projects/AI_PROJECT_TEMPLATES/` | this template library (sibling reference mode) |
+| `~/projects/<project>/docs/SYSTEM_INVENTORY.md` | symlink to this file — never duplicate |
+| `~/.lmstudio/models/` | local LLM model store (§3.4) |
+| `~/pinokio/api/` | local app / workflow scripts (§3.4) |
+
+### 6.2 Test databases
+
+| Item | Convention |
+|---|---|
+| Test DB | `<project>_test`, containerized on `127.0.0.1:3306` / `127.0.0.1:5432`, disposable |
+| Migrations | run forward + rollback on a clean copy before handover |
+| Data | synthetic / test data only — never production data |
+
+### 6.3 CI & audit scripts (zero LLM tokens)
+
+| Script | Purpose |
+|---|---|
+| `scripts/audit/verify_repo_integrity.py --strict` | links, role counts, English-only, index coverage |
+| `scripts/audit/secret_scanner.py` | leaked keys / PEM / hardcoded secrets |
+| `scripts/audit/token_budget_estimator.py --cost` | context token + USD estimate |
+| `scripts/audit/decision_advisor.py` | human decision menus (AI tier / infra / tier) |
+| `.github/workflows/template-lint.yml` | CI gate running integrity + secret scan |
+
+### 6.4 Prod Handover staging path
+
+| Path | Purpose |
+|---|---|
+| `~/handover/<project>/<version>/` | local staging of the handover package built from `examples/prod_handover_template/` |
+| Package contents | `artifacts/` · `migrations/` · `runbooks/` · `checksums.sha256` · `RELEASE_CHECKLIST.md` |
+| Before transfer | `sha256sum -c checksums.sha256` and `secret_scanner.py` pass; checksums regenerated last |
+| Execution | **human operator only** — AI never executes in production (`AGENTS.md` §2e) |
+
+---
+
+## 7. Change Log
 
 | Date | Change |
 |---|---|
+| 2026-12-19 | Restructured to 6 Dev/Test sections; production boundary added; personal identifiers replaced with placeholders; template example notice added |
 | 2026-12-17 | Created canonical inventory from workstation ground truth |
+
+
+
+

@@ -101,6 +101,27 @@ Rules:
 
 ---
 
+## 2e. Dev/Test-Only AI Execution (Production Is AI-Free)
+
+**AI agents operate exclusively in Dev and Test environments.** Production — deployments,
+server provisioning, infrastructure automation and manual installations — is executed
+**strictly without AI** by human DevOps engineers and system administrators, using
+deterministic automation and reviewed runbooks.
+
+| # | Rule |
+|---|---|
+| 1 | **No AI session may reach Production** — no SSH, database connection, cloud console, orchestrator or production-scope CI deploy credential in the agent's environment. |
+| 2 | **No production credential on the Dev/Test workstation or in a prompt** — production secrets stay in the production vault and are entered by a human at execution time. |
+| 3 | **The only Dev/Test → Production path is the handover package** — frozen, checksummed (SHA-256), with idempotent migrations, a rollback plan and a human runbook (`blueprints/infrastructure/prod-handover-protocol.md`; skeleton: `examples/prod_handover_template/`). |
+| 4 | **Never** execute a live production command or an exploratory production query, never hand over an unverified script, and never tell a human to "just run this in production" without the checklist. |
+| 5 | **No production data in a Dev/Test AI context** — PII / customer records never leave production. |
+| 6 | A human operator verifies `checksums.sha256`, executes the runbook and signs `RELEASE_CHECKLIST.md` — the AI is not in the loop at execution time. |
+
+Full protocol + copy-ready Production Release Checklist:
+`blueprints/infrastructure/prod-handover-protocol.md`.
+
+---
+
 ## 3. Context hygiene (token discipline)
 
 1. **Grep before you read.** `grep -rn "symbol" <source dirs>` first; read files only after.
@@ -135,6 +156,7 @@ Rules:
 - [ ] Unit + integration tests pass; existing suite shows **zero new failures**.
 - [ ] UI (if any) verified — no layout/regression break.
 - [ ] Frontend/Backend boundary respected (§2b): versioned contract only; no business logic or DB access in the frontend.
+- [ ] Dev/Test-only boundary respected (§2e): nothing reaches Production except a checksummed handover package executed by a human operator.
 - [ ] Human-in-the-Loop Decision Gate respected where triggered (§2c): options + cost + recommendation presented; the human chose.
 - [ ] Anti-drift respected (§2d): touched files ≤ ~350 lines, diff-only edits, circuit breaker honoured.
 - [ ] No secret outside the secret store; no real credentials committed.
@@ -156,4 +178,5 @@ Rules:
 - Reprint a whole unchanged file instead of a targeted diff (§2d).
 - Attempt a 4th blind fix after 3 consecutive failures instead of stopping and escalating (§2d).
 - Put business logic or direct DB access in the frontend, or couple FE↔BE outside the versioned API contract (§2b).
+- Connect an AI session to Production, or execute live Production commands (§2e).
 - Claim success you did not verify.

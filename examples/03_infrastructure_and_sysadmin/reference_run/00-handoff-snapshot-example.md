@@ -18,7 +18,7 @@
 
 ## 3. Modified Files & Inventory / Ledger Status
 - `docker-compose.yml → proxy service bound to 127.0.0.1:8080`
-- `SYSTEM_INVENTORY.md` §8 ports → `8080 reserved for the reverse proxy` (updated)
+- `SYSTEM_INVENTORY.md` §4 ports → `8080 reserved for the reverse proxy` (updated)
 - `docs/finops/ledger.md` updated? no (no cost change) · `TEMPLATE_INDEX.md` updated? no
 
 ## 4. Blockers & Open ADRs

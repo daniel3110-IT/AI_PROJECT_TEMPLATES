@@ -1,0 +1,38 @@
+# Release manifest — fill every «placeholder» before handover.
+# Generated in Dev/Test; verified by the human operator before execution.
+release:
+  project: «PROJECT_NAME»
+  version: «VERSION»
+  date: «YYYY-MM-DD»
+  commit: «git-sha»
+  tier: «T1|T2|T3|T4»
+  owner: «author or role that prepared the package»
+  approved_by: «human approver»
+  source_environment: dev-test        # never "production"
+
+artifacts:                            # mirrors artifacts/ — pinned versions/digests only
+  - path: artifacts/docker-compose.yml
+    kind: compose
+    pin: «image:tag@sha256:…»
+  - path: artifacts/env.example
+    kind: config
+
+migrations:
+  - file: migrations/0001_example.sql
+    rollback: «inline header comment, or migrations/<file>.rollback.sql»
+    idempotent: true
+    tested_on: «clean DB copy in Dev/Test»
+
+checksums: checksums.sha256
+
+rollback:
+  plan: «runbooks/02-rollback.md»
+  trigger: «health-check red | migration error | smoke test failed»
+  time_box_minutes: 30
+
+verification:
+  unit_tests: green
+  integration_tests: green
+  core_only_gate: green
+  secret_scan: clean
+  checksum_verified_by_human: false   # the human operator flips this after verification

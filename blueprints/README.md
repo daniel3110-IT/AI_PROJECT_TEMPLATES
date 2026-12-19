@@ -11,6 +11,7 @@ to verify the work. Load only what `tiers/scaling_matrix.md` marks active.
 | `analysis/data-and-state-modeling.md` | ERD, state machines, edge-case matrix before code | greenfield / complex data / entity with >2 states |
 | `infrastructure/docker-compose-hardened.yml` | hardened two-tier compose (non-root, read-only, limits, profiles A/B/C) | any container deployment |
 | `infrastructure/server-baseline-hardening.md` | host/SSH/firewall baseline + `at` rollback + hosting cost matrix | new host / SSH / firewall hardening |
+| `infrastructure/prod-handover-protocol.md` | Dev/Test (AI) → Production (AI-free) boundary, handover package layout, human execution model + release checklist | a verified build is handed to human DevOps/Sysadmin |
 | `architecture/decoupling-core-integrations.md` | core runs alone; integrations behind flags | any app with optional external services |
 | `architecture/contract-first-design.md` | define interfaces before implementing | any boundary/API/module change |
 | `frontend/frontend-architecture.md` | presentation layer; consumes versioned APIs, no business logic/DB | any UI work |

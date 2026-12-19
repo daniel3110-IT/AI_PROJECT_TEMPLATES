@@ -2,13 +2,28 @@
 
 # Blueprint — Core / Integration Decoupling
 
-> **Problem it solves:** optional services (LDAP, mail, payment, LLM, Nextcloud,
-> simulators) take down the whole app when they are missing. Learned the hard way:
-> integration decoupling was retrofitted late in the source project.
-> **Rule:** the app + database must always run alone. Everything else is a flag,
-> **default OFF**.
+> **Problem it solves:** any optional external service — Identity/SSO (LDAP/OAuth/OIDC),
+> Email/SMS/Notifications, AI/LLM endpoints, Payment gateways, Storage/Groupware, Webhooks,
+> test simulators — takes the whole app down when it is missing, slow or misconfigured.
+> Learned the hard way: integration decoupling was retrofitted late in the source project.
+> **Rule:** the app + its primary database must always run alone. Everything else is a
+> flag, **default OFF**.
+> Reference example: the source project's **LDAP (identity) / Mail (notifications) /
+> AI (LLM)** stack; the same pattern applies to every category in §1.
 
-## 1. The pattern
+## 1. Integration categories (each one optional by default)
+
+| Category | Examples |
+|---|---|
+| Identity / SSO | LDAP/AD, OAuth2/OIDC, SAML, social login |
+| Email / SMS / notifications | SMTP relay, transactional mail API, push/SMS gateway |
+| AI / LLM | local LLM endpoint, hosted model API, embeddings, speech |
+| Payments | payment gateway, invoicing, subscription billing |
+| Storage / groupware | object storage (S3-compatible), Nextcloud/groupware, CDN |
+| Webhooks / events | outbound webhooks, external queue/bus, CRM/ticketing hooks |
+| Test doubles | simulators, fakes, mock servers (Dev/Test only) |
+
+## 2. The pattern
 
 ```
 core (web + db)  ── always on ──▶ must return 200 with integrations OFF
@@ -17,11 +32,11 @@ core (web + db)  ── always on ──▶ must return 200 with integrations OF
            └─ client (never throws) → {ok, data, error}
 ```
 
-## 2. Flag resolution
+## 3. Flag resolution
 
 Resolve in this order, first match wins:
 1. Local config file (e.g. `integrations.json`) — developer override.
-2. Environment variables (e.g. `APP_INTEGRATION_LDAP=1`).
+2. Environment variables (e.g. `APP_INTEGRATION_SSO=1`, `APP_INTEGRATION_MAIL=1`).
 3. **Default: OFF.**
 
 ```text
@@ -33,7 +48,7 @@ integration_enabled(name):
     return false
 ```
 
-## 3. Guard every optional call
+## 4. Guard every optional call
 
 ```
 integration_guard(name) -> enabled?boolean
@@ -42,7 +57,7 @@ integration_guard(name) -> enabled?boolean
 Call it **before** contacting any optional service. If disabled, the feature must
 render its "unavailable" state, not crash.
 
-## 4. Clients never throw
+## 5. Clients never throw
 
 Every integration client returns a structured result and must not raise:
 
@@ -52,24 +67,52 @@ client.call(...) -> { ok: boolean, data: mixed, error: string }
 - Timeout **≤ 5 s**; retries with backoff (bounded); circuit-breaker for repeated failure.
 - On failure: `{ok:false, error:"…"}` — the caller degrades gracefully.
 
-## 5. Graceful degradation matrix
+## 6. Outbox / queue for side effects
 
-| Integration | OFF / down behaviour |
+Anything that leaves the core asynchronously (mail, webhook, notification, payment sync,
+LLM batch job) is written to an **outbox table** inside the core transaction and processed
+by a worker with retry + idempotency keys. The core request never waits for the
+integration; when the worker is down, work stays queued.
+
+```
+core transaction ─▶ outbox row ─▶ worker (retry, backoff, idempotent) ─▶ integration client
+                                  └─ repeated failure: mark failed, keep the row, alert
+```
+
+## 7. Graceful degradation matrix (examples per category)
+
+| Integration category / service | OFF / down behaviour |
 |---|---|
-| LDAP auth | fall back to local auth (or show "SSO unavailable") |
-| Mail | write to an outbox table; send later |
-| Payment | use offline mode (status `pending`) |
-| LLM/chat | hide the chat widget; disable AI buttons |
-| Groupware/Nextcloud | hide the panel; no 5xx |
-| Simulators | disabled in prod; enabled only in dev/test |
+| Identity / SSO (LDAP, OAuth) | fall back to local auth, or show "SSO unavailable" |
+| Email / SMS / notifications | write to the outbox; deliver later |
+| AI / LLM | hide the AI features; disable the buttons |
+| Payments | offline mode (status `pending`) |
+| Storage / groupware | hide the panel; return no 5xx |
+| Webhooks / events | retry via outbox; dead-letter after the limit |
+| Test doubles / simulators | disabled in production; enabled only in Dev/Test |
 
-## 6. Keep separate lifecycles separate
-Mail/groupware/IAM servers with their own upgrade cycle must **not** be merged into
-the app compose. Reference them as external endpoints behind a flag.
+## 8. Keep separate lifecycles separate
 
-## 7. Acceptance
+Systems with their own upgrade cycle (IAM/SSO, mail/groupware, AI gateways, payment
+providers) must **not** be merged into the app's Compose stack. Reference them as
+external endpoints behind a flag.
+
+## 9. Core-only E2E test gate
+
+- With **every** integration flag OFF, the app + primary DB start from a clean checkout
+  and serve 200 on the core routes.
+- The gate runs in CI for every tier (`tiers/scaling_matrix.md`); a red core-only gate
+  blocks the merge.
+- One test per integration proves both paths: enabled → `{ok:true}`, disabled → the
+  "unavailable" state renders.
+
+## 10. Acceptance
+
 - [ ] **Core-only gate**: with all integration flags OFF, the app serves 200 on core routes and shows no 5xx.
 - [ ] Every optional call is guarded by `integration_guard`.
 - [ ] Every client returns `{ok,data,error}` and never throws.
-- [ ] Timeouts ≤ 5 s; failure path tested.
-- [ ] A degradation behaviour is defined for each integration.
+- [ ] Timeouts ≤ 5 s; retries bounded; circuit-breaker present; failure path tested.
+- [ ] Async side effects go through the outbox/queue with retries and idempotency.
+- [ ] A degradation behaviour is defined for each integration category in use.
+- [ ] The reference example (LDAP / Mail / AI) shows the same pattern end to end.
+

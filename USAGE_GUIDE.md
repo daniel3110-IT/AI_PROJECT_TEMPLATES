@@ -15,7 +15,8 @@
 | Only want the knowledge base next to another repo | **Sibling reference mode** | §6.3 · clone beside the project, load one `TEMPLATE_INDEX.md` row per task |
 | One task mid-project, no setup | **Agent-Driven Lifecycle** | §4 · `TEMPLATE_INDEX.md` → one row → vertical slice |
 | Install/configure an AI coding tool | **Tool Integration** | §5 · adapters + copy-paste snippets |
-| Prove this template repository is intact | **Self-Verification** | §7 · `verify_repo_integrity.py --strict` |
+| Hand a verified Dev/Test build to **AI-free Production** | **Production Handover** | §7 · `blueprints/infrastructure/prod-handover-protocol.md` |
+| Prove this template repository is intact | **Self-Verification** | §8 · `verify_repo_integrity.py --strict` |
 
 ## 2. Manual Setup (new project)
 
@@ -294,7 +295,40 @@ Report: stack summary, entry points, ADR-001 path, and the first slice you propo
 - [ ] No existing source file, `README.md`, `.env` or lockfile overwritten
 - [ ] First new task executed as a vertical slice
 
-## 7. Self-Verification (template repo health)
+## 7. Dev/Test (AI) to Production (AI-Free) Handover
+
+> AI agents work **only** in Dev and Test; Production is changed **only** by human DevOps
+> engineers with deterministic automation and reviewed runbooks. Binding rule: `AGENTS.md` §2e ·
+> protocol: `blueprints/infrastructure/prod-handover-protocol.md` · skeleton: `examples/prod_handover_template/`.
+
+### 7.1 The boundary
+
+| | Dev / Test (AI-assisted) | Production (AI-free) |
+|---|---|---|
+| Executor | AI agent + developer | human DevOps / sysadmin |
+| AI | drafts, tests, packages | not in the loop |
+| Credentials | local/test secrets only | production vault only |
+| Output | checksummed handover package | executed runbook + signed release record |
+
+### 7.2 Handover workflow
+
+1. **Finish the slice in Dev/Test** — vertical-slice loop green, core-only gate green (`tiers/scaling_matrix.md`).
+2. **Package** — copy `examples/prod_handover_template/` to the staging path (`SYSTEM_INVENTORY.md` §6) and fill `artifacts/`, `migrations/`, `runbooks/`, the release manifest and the package `README.md`.
+3. **Freeze & checksum** — last edit, then regenerate `checksums.sha256`; the secret scan must exit 0:
+
+   ```bash
+   cd ~/handover/<project>/<version>
+   find artifacts migrations runbooks -type f -print0 | sort -z | xargs -0 sha256sum > checksums.sha256
+   sha256sum -c checksums.sha256 && python3 /path/to/AI_PROJECT_TEMPLATES/scripts/audit/secret_scanner.py --root .
+   ```
+
+4. **Hand over to a human** — transfer the package; the AI is out of the loop from here.
+5. **Human executes** — verify checksums → read the runbook → snapshot/backup → execute the steps one by one → verify health/smoke → sign `RELEASE_CHECKLIST.md` → record the release.
+
+**Never:** an AI agent connected to a production host, database, cloud console or orchestrator ·
+production credentials on the Dev/Test workstation or in a prompt · production data (PII) copied out.
+
+## 8. Self-Verification (template repo health)
 
 ```bash
 python3 scripts/audit/verify_repo_integrity.py --strict   # links · role counts · English-only · index coverage
@@ -302,11 +336,13 @@ python3 scripts/audit/secret_scanner.py                   # leaked keys / PEM / 
 python3 scripts/audit/token_budget_estimator.py README.md --tier 2 --cost
 ```
 
-## 8. Related Documents
+## 9. Related Documents
 
 | Document | Role |
 |---|---|
-| `AGENTS.md` | binding behaviour contract (§2c decision gate, §2d anti-drift) |
+| `AGENTS.md` | binding behaviour contract (§2c decision gate, §2d anti-drift, §2e Dev/Test-only AI) |
+| `blueprints/infrastructure/prod-handover-protocol.md` | Dev/Test (AI) → Production (AI-free) boundary + release checklist (§7) |
+| `examples/prod_handover_template/` | copy-ready handover package skeleton (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
 | `TEMPLATE_INDEX.md` | one-screen task → file map + context budgets |
 | `README.md` | repository overview, installation options A–D, provenance |
 | `workflows/05-vertical-slice-protocol.md` | the loop every task must complete |

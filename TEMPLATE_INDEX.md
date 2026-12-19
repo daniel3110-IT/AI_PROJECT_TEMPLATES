@@ -15,6 +15,8 @@
 | Model data & state before the first slice | `blueprints/analysis/data-and-state-modeling.md` + `roles/architecture/discovery-domain-analyst.md` | implementation blueprints |
 | Record a binding decision / governance override | `adr/000-template.md` | – |
 | Harden a container stack / server baseline | `blueprints/infrastructure/docker-compose-hardened.yml` + `blueprints/infrastructure/server-baseline-hardening.md` | app blueprints |
+| Hand a verified Dev/Test build to AI-free production | `blueprints/infrastructure/prod-handover-protocol.md` + `examples/prod_handover_template/` | app internals, whole repo |
+| Check the Dev/Test environment facts (OS, runtimes, ports, paths) | `SYSTEM_INVENTORY.md` (the example inventory — replace or symlink your own) | repo re-read |
 | Audit the repository (links, role counts, English-only, index) | `scripts/audit/verify_repo_integrity.py` | whole repo |
 | Scan for leaked secrets | `scripts/audit/secret_scanner.py` | everything else |
 | Estimate context tokens & USD cost | `scripts/audit/token_budget_estimator.py --cost` | unrelated docs |
@@ -94,6 +96,8 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `blueprints/cicd/*` | minimal | ✅ | ✅ | ✅ |
 | `finops/*` | token basics | +routing | +infra | full ledger |
 | `blueprints/infrastructure/*` | opt | ✅ | ✅ | ✅ |
+| `blueprints/infrastructure/prod-handover-protocol.md` | opt | ✅ | ✅ | ✅ |
+| `examples/prod_handover_template/` | opt | ✅ | ✅ | ✅ |
 | `adr/000-template.md` | opt | ✅ | ✅ | ✅ |
 | `scripts/audit/*` | ✅ | ✅ | ✅ | ✅ |
 | `.github/workflows/template-lint.yml` | opt | ✅ | ✅ | ✅ |

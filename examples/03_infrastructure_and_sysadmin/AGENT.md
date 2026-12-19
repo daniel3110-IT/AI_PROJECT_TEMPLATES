@@ -30,7 +30,7 @@
 - **KVM/QEMU (libvirt):** XML domain per VM (see `kvm/vm-template.xml`).
 - **VirtualBox:** `VBoxManage` automation only (see `virtualbox/vm-provision.sh`).
 - **Networking:** bridge per trust zone; document subnets + port registry in
-  `SYSTEM_INVENTORY.md` §8; never overlap existing subnets.
+  `SYSTEM_INVENTORY.md` §4; never overlap existing subnets.
 
 ## 4. Workflow per change
 1. Capture current state. 2. Propose a reversible change. 3. Apply idempotently.

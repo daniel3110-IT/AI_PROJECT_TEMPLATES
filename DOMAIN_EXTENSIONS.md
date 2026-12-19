@@ -7,7 +7,7 @@ Enterprise AI Project Template (v1.1.0, software-engineering focused). It does
 ## Single source of truth
 | File | Purpose |
 |---|---|
-| `SYSTEM_INVENTORY.md` | Canonical workstation hardware/OS/tools/AI stack/ports. Reference or symlink everywhere; never duplicate. |
+| `SYSTEM_INVENTORY.md` | **Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths. Reference or symlink everywhere; never duplicate. |
 | `rules/3TIER_PIPELINE.md` | Canonical **3-Tier Asset & AI Escalation Pipeline** (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud). |
 
 ## Domain examples (`examples/`)
@@ -94,6 +94,21 @@ The **Human-in-the-Loop Decision Gate** (`AGENTS.md` §2c) is enforced in
 
 Anti-drift rules live in `AGENTS.md` §2d: 350-line file cap · diff-only edits ·
 stop-after-3-failures circuit breaker.
+
+## Dev/Test-only AI, handover protocol & generalized integrations (2026-12-19, v1.6.0)
+
+| Addition | Kind | Purpose |
+|---|---|---|
+| `AGENTS.md` §2e | binding rule | AI agents operate **only** in Dev/Test; no AI session touches production |
+| `blueprints/infrastructure/prod-handover-protocol.md` | blueprint | Dev/Test (AI) → Production (AI-free) boundary · handover package layout · deterministic requirements · human execution model · copy-ready Production Release Checklist |
+| `examples/prod_handover_template/` | example skeleton | copy-ready handover package (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
+| `SYSTEM_INVENTORY.md` (rebuilt) | reference example | 6 Dev/Test sections + template example notice + sanitized placeholders |
+| `blueprints/architecture/decoupling-core-integrations.md` (generalized) | blueprint | any optional external integration (identity/SSO, email/notifications, AI/LLM, payments, storage/groupware, webhooks); LDAP/Mail/AI kept as reference example |
+| `USAGE_GUIDE.md` §7 | operational handbook | Dev/Test (AI) → Production (AI-free) handover workflow |
+
+Production deployments, server provisioning, infrastructure automation and manual
+installations are executed **without AI** by human DevOps engineers and system
+administrators, using deterministic automation and reviewed runbooks.
 
 ## Relationship to the existing template
 - The existing `AGENTS.md` / `tiers/` / `workflows/` remain the software-engineering
