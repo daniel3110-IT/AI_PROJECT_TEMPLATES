@@ -1,0 +1,118 @@
+# PROJECT_PROFILE.yaml — Project Capability & Tool Binding (template v1.7.0)
+#
+# Binds ONE individual project to the universal governance layer (AGENTS.md §2f).
+# Agents read this file at session start and activate ONLY the roles, skills,
+# blueprints and tools declared here — everything else stays unloaded.
+#
+# Placement : project root, next to the project's own AGENTS.md.
+# Secrets   : never store credentials here — reference env vars / the secret store.
+# Scope     : DEV & TEST ONLY. Every endpoint below is a loopback service;
+#             production stays AI-free (AGENTS.md §2e).
+# Targets   : cross-platform — Linux, macOS and Windows (see setup.os_targets).
+# Blueprint : blueprints/universal/universal-tool-and-setup-adapter.md
+# Wiring    : roles/_routing_matrix.md §5 -> domain 04_universal_and_local_stack
+
+schema_version: "1.7.0"
+
+# ---------------------------------------------------------------------------
+# project — identity and the two binding switches: tier + security_mode.
+#
+# security_mode semantics
+#   local-only    : only local_endpoints may be called; any cloud LLM call is BLOCKED
+#   hybrid        : local first; a cloud escalation needs a recorded human decision
+#                   (AGENTS.md §2c)
+#   cloud-enabled : cloud LLM providers allowed inside the FinOps budget + §2c gate
+# ---------------------------------------------------------------------------
+project:
+  name: "«PROJECT_NAME»"
+  tier: 2                        # 1 | 2 | 3 | 4 (tiers/scaling_matrix.md)
+  primary_domain: "universal"    # universal | software | design | infra
+  security_mode: "local-only"    # local-only | hybrid | cloud-enabled
+  agents_md: "AGENTS.md"         # project contract extending the template contract
+  inventory: "SYSTEM_INVENTORY.md"
+
+# ---------------------------------------------------------------------------
+# capabilities — what this project may use. Remove a key (or leave an empty
+# list) to disable that capability completely.
+# ---------------------------------------------------------------------------
+capabilities:
+  scripting: [python, powershell, bash]
+  local_ai: [ollama, lmstudio]
+  automation: [n8n, comfyui]
+  desktop_client: [electron]     # electron | tauri | pygui
+
+# ---------------------------------------------------------------------------
+# local_endpoints — Dev/Test loopback only. Bind 127.0.0.1, never 0.0.0.0
+# (SYSTEM_INVENTORY.md §4.5).
+# ---------------------------------------------------------------------------
+local_endpoints:
+  ollama: "http://localhost:11434"
+  lmstudio: "http://localhost:1234/v1"
+  n8n: "http://localhost:5678"
+  comfyui: "http://localhost:8188"
+
+# ---------------------------------------------------------------------------
+# custom_tools — extensible list. Attach ANY arbitrary or future tool, runtime
+# or setup script here without modifying a single core template file.
+#
+# Field contract
+#   name         : unique slug (lower_snake_case)
+#   type         : cli | http_service | workflow_engine | desktop_shell | runtime
+#   check_cmd    : availability probe for cli / runtime (exit 0 = present)
+#   endpoint     : availability probe for http_service / workflow_engine
+#   adapter_path : isolated wrapper under setup/adapters/ (4-step contract)
+#   capability   : the capabilities.* key the tool belongs to, or "custom"
+#   required_in_dev : true = pre-flight must find it (exit 2 when missing)
+#   enabled      : false documents the entry but keeps it inactive
+# ---------------------------------------------------------------------------
+custom_tools:
+  - name: "example_cli"
+    type: "cli"
+    check_cmd: "example-tool --version"
+    adapter_path: "setup/adapters/example_cli.py"
+    capability: "scripting"
+    required_in_dev: false
+    enabled: false
+    notes: "Replace with a real tool; keep disabled until the adapter exists."
+  # - name: "example_api"                # commented-out example — copy, edit, uncomment
+  #   type: "http_service"
+  #   endpoint: "http://localhost:9000/health"
+  #   adapter_path: "setup/adapters/example_api.py"
+  #   capability: "custom"
+  #   required_in_dev: true
+  #   enabled: false
+  #   notes: "Loopback only. Register the port in SYSTEM_INVENTORY.md before enabling."
+
+# ---------------------------------------------------------------------------
+# setup — install / run scripts that make the project reproducible.
+# ---------------------------------------------------------------------------
+setup:
+  folder: "setup/"
+  os_targets: [windows, macos, linux]
+  script_language: "python"      # python | powershell | bash (native per OS)
+  require_dry_run: true
+  auto_check_prerequisites: true
+  scripts:
+    check_prerequisites: "setup/check_prerequisites.py"
+    install_dev: "setup/install_dev.py"
+    run_local: "setup/run_local.py"
+  adapters_dir: "setup/adapters/"
+
+# ---------------------------------------------------------------------------
+# constraints — hard guardrails enforced by every agent session.
+# ---------------------------------------------------------------------------
+constraints:
+  allow_cloud_llm_escalation: false   # must stay false while security_mode is local-only
+  require_dry_run_on_scripts: true    # every setup/ script supports --dry-run / -WhatIf
+  max_vram_gb: 12                     # local inference budget (VRAM or shared RAM)
+  max_context_tokens: 8192            # explicit num_ctx / max_tokens ceiling
+  require_error_trigger: true         # n8n / ComfyUI flows ship an Error Trigger
+  sanitize_exported_workflows: true   # strip credentials from exported workflow JSON
+
+# ---------------------------------------------------------------------------
+# Rollback / provenance notes (free text, one line each)
+# ---------------------------------------------------------------------------
+notes:
+  owner: "«OWNER»"
+  last_reviewed: "«YYYY-MM-DD»"
+  rollback: "All setup scripts are idempotent; a failed install_dev run is re-run, never half-reverted."

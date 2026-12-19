@@ -1,6 +1,6 @@
 # EXPERT_ROLES.md — Global Expert Persona Roster
 
-> A modular, globally accessible roster of 27 domain experts. Each persona lives in
+> A modular, globally accessible roster of 31 domain experts. Each persona lives in
 > its own file under `roles/` with **responsibilities, mental model, decision
 > framework, quality gates and activation triggers**.
 >
@@ -34,6 +34,10 @@
 | AI Prompt & Eval Engineer | `ai-prompt-eval-engineer.md` | prefix-stable prompts, JSON output contracts, golden-dataset regression, model migration |
 | Site Reliability & Disaster Recovery Engineer | `sre-disaster-recovery.md` | 3-2-1 backups, snapshots, rollback timers, health checks, post-mortems |
 | Network & Edge Specialist | `network-edge-specialist.md` | **Tier 3–4 / complex infra only** — routing, WireGuard/VPN, reverse proxy, DNS/split-DNS, dual-stack |
+| Local AI Runtime Engineer | `local-ai-runtime-engineer.md` | Ollama / LM Studio / llama.cpp, quantization trade-offs, VRAM/RAM budget, `/api/tags` + `/v1/models` health checks, `security_mode: local-only` |
+| Automation & Workflow Architect | `automation-workflow-architect.md` | n8n / ComfyUI flows, webhook contracts, async job queues, idempotency, loop protection, credential sanitization in exported JSON |
+| System & Scripting Specialist | `system-scripting-specialist.md` | PowerShell / Bash / Python CLI tooling, `setup/` scripts, fail-fast headers, `--dry-run` / `-WhatIf`, cross-platform paths |
+| Desktop Client Architect | `desktop-client-architect.md` | Electron / Tauri / Python GUIs, `contextIsolation` + typed IPC isolation, OS-standard user data paths, child-process lifecycle |
 
 ### Design & UX (`roles/design-ux/`)
 | Persona | File | Activates when… |
@@ -92,11 +96,12 @@ Keep each persona file focused; if it grows past ~90 lines, move depth to a
 ## 4. Domain-agnostic artifacts & persona ownership (v1.2.0)
 
 The template ships a domain-agnostic layer (indexed in `DOMAIN_EXTENSIONS.md`). The
-roster is now **27 personas** (v1.3.0); the new artifacts attach to existing owners:
+roster is now **31 personas** (v1.7.0); the new artifacts attach to existing owners:
 
 | Artifact | Primary owner | Load when… |
 |---|---|---|
 | `SYSTEM_INVENTORY.md` | `roles/architecture/senior-principal-infrastructure-architect.md` | host/tooling/port facts or capacity limits are needed |
+| `PROJECT_PROFILE.yaml` (v1.7.0) | `roles/strategy-management/senior-coordinator.md` | session start — which capabilities, endpoints, `security_mode` and `custom_tools` are active (`AGENTS.md` §2f) |
 | `rules/3TIER_PIPELINE.md` | `roles/engineering/senior-automation-architect-engineer.md` | asset/AI escalation decisions (Tier 1 → 3) |
 | `scripts/asset_generator/` | `roles/engineering/senior-automation-architect-engineer.md` | deterministic icon/audio/diagram/3D placeholders |
 | `scripts/project_init/init_project.py` | `roles/engineering/senior-devops-engineer.md` | bootstrapping a new project by domain |

@@ -15,6 +15,11 @@ lives in its own folder as `SKILL.md` with a metadata header (`tier`, `trigger`,
 | `debugging/` | something broke | root cause + regression test + (post-mortem) |
 | `finops/` | cost concern / new AI feature | routing + budget + ledger entries |
 | `localization-i18n/` | multi-language UI / locale formatting — **Design/Media + frontend only** | localized UI strings + locale/text-expansion checks |
+| `local-inference-routing/` | local text inference / endpoint health / `security_mode` check | normalised OpenAI-compatible request + measured latency |
+| `workflow-json-handling/` | n8n / ComfyUI workflow JSON edit, export, import, audit | patched + sanitised workflow JSON (UI vs API variants separated) |
+| `cross-platform-scripting/` | new or changed PowerShell / Bash / Python script | deterministic script + dry-run evidence |
+| `desktop-ipc-security/` | desktop client IPC change / renderer OS access | hardened main-process config + whitelisted API |
+| `universal-tool-onboarding/` | a new tool, runtime or setup script joins the project | `custom_tools` entry + adapter + availability check |
 
 `localization-i18n/` is a **conditional skill** — never a persona, and never activated for
 pure infrastructure projects (`examples/03_infrastructure_and_sysadmin/` stays English-only).

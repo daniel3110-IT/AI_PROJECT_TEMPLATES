@@ -110,6 +110,30 @@ Production deployments, server provisioning, infrastructure automation and manua
 installations are executed **without AI** by human DevOps engineers and system
 administrators, using deterministic automation and reviewed runbooks.
 
+## Universal capability binding & local stack (2026-12-19, v1.7.0)
+
+Roster grew **27 → 31** personas; a new routing domain `04_universal_and_local_stack` binds
+project capabilities to roles, skills and blueprints (`roles/_routing_matrix.md` §5.1).
+
+| Addition | Kind | Purpose |
+|---|---|---|
+| `PROJECT_PROFILE.yaml` | binding profile | tier, `security_mode` (local-only / hybrid / cloud-enabled), `capabilities`, `local_endpoints`, extensible `custom_tools` (incl. `required_in_dev`), `setup` (`os_targets: [windows, macos, linux]`, dry-run, prerequisites), `constraints` |
+| `AGENTS.md` §2f | binding rule | read the profile at session start; activate only declared capabilities; block cloud LLM calls in `local-only`; custom tools via the universal contract |
+| `roles/engineering/local-ai-runtime-engineer.md` | new persona | Ollama / LM Studio / llama.cpp, quantization, VRAM/RAM budget, `/api/tags` + `/v1/models` health checks |
+| `roles/engineering/automation-workflow-architect.md` | new persona | n8n / ComfyUI flows, webhook contracts, async queues, idempotency, loop protection, JSON sanitisation |
+| `roles/engineering/system-scripting-specialist.md` | new persona | PowerShell / Bash / Python tooling, fail-fast headers, `--dry-run` / `-WhatIf`, portable paths |
+| `roles/engineering/desktop-client-architect.md` | new persona | Electron / Tauri / Python GUIs, typed IPC isolation, OS-standard data paths, child-process lifecycle |
+| `skills/local-inference-routing/` · `skills/workflow-json-handling/` · `skills/cross-platform-scripting/` · `skills/desktop-ipc-security/` · `skills/universal-tool-onboarding/` | operator skills | endpoint routing · controlled JSON exemption · dry-run scripting · renderer isolation · arbitrary tool onboarding |
+| `blueprints/universal/universal-tool-and-setup-adapter.md` | blueprint | 4-Step Universal Integration Contract + standard `setup/` layout (`check_prerequisites`, `install_dev`, `run_local`, `adapters/`) |
+| `blueprints/ai-local/local-llm-adapter.md` | blueprint | unified `health_check()` / `generate()`, local-first routing chain, FinOps token/latency logging |
+| `blueprints/automation/node-workflow-integration.md` | blueprint | `workflows_external/` layout (n8n + ComfyUI UI/API JSON), `202 Accepted` + polling, Error Trigger |
+| `blueprints/language-stacks/scripting-standards.md` | blueprint | copy-ready PowerShell / Bash / Python starter templates |
+| `blueprints/desktop/standalone-app-architecture.md` | blueprint | typed IPC topology, OS-standard data paths, child-process lifecycle |
+| `SYSTEM_INVENTORY.md` §4.6 | reference | Dev/Test local ports: `11434` Ollama · `1234` LM Studio · `5678` n8n · `8188` ComfyUI |
+
+`security_mode: local-only` is a hard block on external LLM hosts; every local endpoint is a
+loopback Dev/Test service (`AGENTS.md` §2e, §2f).
+
 ## Relationship to the existing template
 - The existing `AGENTS.md` / `tiers/` / `workflows/` remain the software-engineering
   contract. The 3-Tier pipeline (`rules/3TIER_PIPELINE.md`) is the canonical

@@ -1,4 +1,4 @@
-# Enterprise AI Project Template — v1.6.0
+# Enterprise AI Project Template — v1.7.0
 
 > A **universal, cost-optimized, AI-driven software engineering blueprint** for new
 > projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
@@ -45,6 +45,10 @@ turns those failure modes into enforceable contracts.
 | Context lost across fresh threads | `workflows/00-handoff-snapshot.md` + `adr/000-template.md` |
 | Data model / state machine discovered after coding starts | `blueprints/analysis/data-and-state-modeling.md` + `roles/architecture/discovery-domain-analyst.md` |
 | No verification before "done" | `workflows/03-testing-verification.md` |
+| Agent activates a stack the project does not have, or calls a cloud LLM in a `local-only` project | `PROJECT_PROFILE.yaml` + `AGENTS.md` §2f + `roles/_routing_matrix.md` §5.1 |
+| Credentials leak in an exported n8n / ComfyUI workflow JSON | `skills/workflow-json-handling/SKILL.md` + `scripts/audit/secret_scanner.py` |
+| Operational script mutates state with no dry-run and no exit-code contract | `blueprints/language-stacks/scripting-standards.md` + `skills/cross-platform-scripting/SKILL.md` |
+| Desktop client exposes Node/OS access to the renderer | `blueprints/desktop/standalone-app-architecture.md` + `skills/desktop-ipc-security/SKILL.md` |
 
 ## 2. Installation
 
@@ -104,20 +108,21 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 
 | Path | Purpose |
 |---|---|
-| `AGENTS.md` | Universal AI-agent contract (anti-regression, vertical-slice, context hygiene, Plan-before-Act, FE/BE boundary) |
-| `EXPERT_ROLES.md` | Roster of **27** expert personas + dynamic routing |
+| `AGENTS.md` | Universal AI-agent contract (anti-regression, vertical-slice, context hygiene, Plan-before-Act, FE/BE boundary, Dev/Test-only AI, capability & tool binding §2f) |
+| `PROJECT_PROFILE.yaml` | **v1.7.0 — project capability & tool binding**: `project` (name, tier, `security_mode`), `capabilities` (scripting · local_ai · automation · desktop_client), `local_endpoints` (Ollama 11434, LM Studio 1234, n8n 5678, ComfyUI 8188), extensible `custom_tools` list (`check_cmd`/`endpoint`, `adapter_path`, `required_in_dev`), `setup` (`os_targets: [windows, macos, linux]`, dry-run, prerequisites) and `constraints` — read at session start (`AGENTS.md` §2f) |
+| `EXPERT_ROLES.md` | Roster of **31** expert personas + dynamic routing |
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
 | `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt · Dev/Test (AI) → Production (AI-free) handover workflow (§7) |
 | `SYSTEM_INVENTORY.md` | **Public Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths (single source of truth — replace with your own or symlink; never duplicate) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |
 | `adapters/` | 4 thin entry-point wrappers (<35 lines each) for AI coding tools: `CLAUDE.md` (Claude Code) · `.cursorrules` (Cursor) · `.clinerules` (Cline / Roo Code) · `copilot-instructions.md` (→ `.github/`) — read `AGENTS.md` first, route via `TEMPLATE_INDEX.md`, obey §2c + §2d |
-| `roles/` | 27 personas in 5 category folders (`architecture/`, `engineering/`, `design-ux/`, `strategy-management/`, `quality-docs/`) + `_routing_matrix.md` — task→persona, tier→persona, domain-aware routing (`01_software_engineering`, `02_design_and_media`, `03_infrastructure_and_sysadmin`), conflict order, infrastructure safety protocol |
+| `roles/` | 31 personas in 5 category folders (`architecture/`, `engineering/`, `design-ux/`, `strategy-management/`, `quality-docs/`) + `_routing_matrix.md` — task→persona, tier→persona, domain-aware routing (`01_software_engineering`, `02_design_and_media`, `03_infrastructure_and_sysadmin`, `04_universal_and_local_stack`), conflict order, infrastructure safety protocol |
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
 | `workflows/` | 00 handoff-snapshot · 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
 | `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `2026-12-14_*.md` (research notes) · `reference/` |
-| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
-| `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure) + `_manifest.md`; OpenSkills-compatible `SKILL.md` frontmatter (`name`, `description`) — reference or symlink `skills/` directly, never copy |
+| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ (stack-agnostic-core, php-reference, **scripting-standards**) · **universal/** (universal-tool-and-setup-adapter) · **ai-local/** (local-llm-adapter) · **automation/** (node-workflow-integration) · **desktop/** (standalone-app-architecture) · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
+| `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure), **local-inference-routing**, **workflow-json-handling**, **cross-platform-scripting**, **desktop-ipc-security**, **universal-tool-onboarding** + `_manifest.md`; OpenSkills-compatible `SKILL.md` frontmatter (`name`, `description`) — reference or symlink `skills/` directly, never copy |
 | `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
 | `examples/` | Domain examples: `01_software_engineering/` · `02_design_and_media/` (storyboards/, assets/, Blender template) · `03_infrastructure_and_sysadmin/` (kvm/, lxc/, docker/, virtualbox/) — each with `AGENT.md` + `PROJECT_CHARTER.md` + `reference_run/` one-shot examples (`ADR-001-example.md`, `00-handoff-snapshot-example.md`, `ledger-example.md`) · **`prod_handover_template/`** — copy-ready Dev/Test → Production (AI-free) handover package (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
 | `scripts/` | Deterministic, stdlib-only helpers: `project_init/init_project.py` (**interactive + CLI bootstrapper**: recommends tier + est. monthly cost, human decides, copies only tier/domain artifacts, installs the IDE adapter, pre-fills the ledger) + `audit/` (verify_repo_integrity · secret_scanner · token_budget_estimator · decision_advisor) + `asset_generator/` (icon/audio/diagram/3D → SVG, PNG, WAV, OBJ) |
@@ -129,8 +134,8 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 1. **Route, don't activate all:** `roles/_routing_matrix.md` §1 maps task type → primary
    persona (+ supporting personas to load only when the task touches their area).
 2. **Tier default set:** `roles/_routing_matrix.md` §2 defines the active personas per
-   tier — **T1: 3 · T2: 7 · T3: 17 · T4: all 27** (plus `opt` specialists, loaded only
-   when the task touches their area: +4 / +7 / +5 / 0).
+   tier — **T1: 3 · T2: 8 · T3: 21 · T4: all 31** (plus `opt` specialists, loaded only
+   when the task touches their area: +8 / +10 / +5 / 0).
 3. **Domain-based persona filter:** `roles/_routing_matrix.md` §5 adapts the set per
    domain. `03_infrastructure_and_sysadmin` excludes UI/design/localization roles and
    enforces the mandatory safety gate — **read-only discovery → snapshot/rollback plan →
@@ -210,6 +215,29 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 
 ## 9. Provenance, versions & license
 
+- **v1.7.0** (19.12.2026): **universal capability & tool binding** —
+  `PROJECT_PROFILE.yaml` (project tier, `security_mode` local-only/hybrid/cloud-enabled,
+  `capabilities` scripting/local_ai/automation/desktop_client, `local_endpoints`,
+  extensible `custom_tools`, `setup`, `constraints`); **`AGENTS.md` §2f — Project
+  Capability & Tool Binding** (read the profile at session start, activate only declared
+  capabilities, block cloud LLM calls in `local-only`, onboard custom tools via the
+  universal contract); **cross-platform by design** — `setup.os_targets: [windows, macos,
+  linux]`, Bash 3.2+ safe scripts (macOS default shell: no `declare -A`, no `mapfile`, no
+  GNU-only `sed -i`), `pathlib.Path` + `shutil.which`, Python 3.10+ starters, `HMAC-SHA256`
+  webhook auth, and OS-standard desktop data paths (`%APPDATA%` · `~/Library/Application
+  Support/` · `~/.config/`); roster **27 → 31** with 4 new engineering personas
+  (`local-ai-runtime-engineer`, `automation-workflow-architect`,
+  `system-scripting-specialist`, `desktop-client-architect`) and routing domain
+  `04_universal_and_local_stack` (`roles/_routing_matrix.md` §5.1); 5 new operator skills
+  (`local-inference-routing`, `workflow-json-handling`, `cross-platform-scripting`,
+  `desktop-ipc-security`, `universal-tool-onboarding`); 5 new blueprints
+  (`blueprints/universal/universal-tool-and-setup-adapter.md` — the 4-Step Universal
+  Integration Contract + standard `setup/` layout, `blueprints/ai-local/local-llm-adapter.md`,
+  `blueprints/automation/node-workflow-integration.md`,
+  `blueprints/language-stacks/scripting-standards.md`,
+  `blueprints/desktop/standalone-app-architecture.md`); `SYSTEM_INVENTORY.md` §4.2/§4.3/§4.6
+  register the Dev/Test local ports (`11434` Ollama, `1234` LM Studio, `5678` n8n,
+  `8188` ComfyUI); indexes, manifests, scaling matrix and catalogs synchronized.
 - **v1.6.0** (19.12.2026): **Dev/Test (AI) → Production (AI-free) boundary** —
   `AGENTS.md` §2e (Dev/Test-only AI execution), new
   `blueprints/infrastructure/prod-handover-protocol.md` (allowed/forbidden AI actions,

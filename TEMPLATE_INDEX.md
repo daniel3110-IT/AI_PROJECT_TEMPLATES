@@ -54,6 +54,13 @@
 | Localize a UI (Design/Media + frontend only) | `skills/localization-i18n/SKILL.md` | infra docs — infra stays English-only |
 | Audit the codebase | `skills/report-audit/SKILL.md` + `roles/quality-docs/lead-senior-audit-specialist.md` | – |
 | Stack-specific reference | `blueprints/language-stacks/*` + `blueprints/reference/*` (incl. `blueprints/reference/php-templates/`) | – |
+| Bind a project to the governance layer (tier, security_mode, capabilities, custom tools) | `PROJECT_PROFILE.yaml` + `AGENTS.md` §2f | whole repo, all blueprints |
+| Run local AI (Ollama / LM Studio / llama.cpp) | `blueprints/ai-local/local-llm-adapter.md` + `skills/local-inference-routing/SKILL.md` | cloud provider docs |
+| Build or patch an n8n / ComfyUI workflow | `blueprints/automation/node-workflow-integration.md` + `skills/workflow-json-handling/SKILL.md` | app internals |
+| Write a PowerShell / Bash / Python operational script | `blueprints/language-stacks/scripting-standards.md` + `skills/cross-platform-scripting/SKILL.md` | – |
+| Build an Electron / Tauri / Python desktop app | `blueprints/desktop/standalone-app-architecture.md` + `skills/desktop-ipc-security/SKILL.md` | web-only blueprints |
+| Onboard an arbitrary custom tool or setup script | `blueprints/universal/universal-tool-and-setup-adapter.md` + `skills/universal-tool-onboarding/SKILL.md` | core template internals |
+| Local-stack role routing (scripting / local_ai / automation / desktop_client) | `roles/_routing_matrix.md` §5.1 | individual roles until selected |
 
 ## 2. Context budgets (enforce them)
 
@@ -104,4 +111,15 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `adapters/*` | ✅ | ✅ | ✅ | ✅ |
 | `examples/*/reference_run/*` | opt | opt | opt | opt |
 | `scripts/project_init/init_project.py` | ✅ | ✅ | ✅ | ✅ |
-| `roles/*` | 3 (+4 opt) | 7 (+7 opt) | 17 (+5 opt) | all 27 |
+| `roles/*` | 3 (+8 opt) | 8 (+10 opt) | 21 (+5 opt) | all 31 |
+| `PROJECT_PROFILE.yaml` | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/universal/universal-tool-and-setup-adapter.md` | opt | ✅ | ✅ | ✅ |
+| `blueprints/ai-local/local-llm-adapter.md` | opt | opt | ✅ | ✅ |
+| `blueprints/automation/node-workflow-integration.md` | opt | opt | ✅ | ✅ |
+| `blueprints/language-stacks/scripting-standards.md` | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/desktop/standalone-app-architecture.md` | opt | opt | ✅ | ✅ |
+| `skills/local-inference-routing/SKILL.md` | – | opt | opt | opt |
+| `skills/workflow-json-handling/SKILL.md` | – | opt | opt | opt |
+| `skills/cross-platform-scripting/SKILL.md` | ✅ | ✅ | ✅ | ✅ |
+| `skills/desktop-ipc-security/SKILL.md` | – | opt | opt | opt |
+| `skills/universal-tool-onboarding/SKILL.md` | ✅ | ✅ | ✅ | ✅ |

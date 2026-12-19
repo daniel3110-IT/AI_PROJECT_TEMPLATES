@@ -40,6 +40,11 @@ a fresh thread.
 | `blueprints/cicd/pipeline-and-gates.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/cicd/commit-conventions.md` | opt | ✅ | ✅ | ✅ |
 | `blueprints/language-stacks/*` | as needed | as needed | as needed | as needed |
+| `blueprints/universal/universal-tool-and-setup-adapter.md` | opt | ✅ | ✅ | ✅ |
+| `blueprints/ai-local/local-llm-adapter.md` | opt | opt | ✅ | ✅ |
+| `blueprints/automation/node-workflow-integration.md` | opt | opt | ✅ | ✅ |
+| `blueprints/language-stacks/scripting-standards.md` | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/desktop/standalone-app-architecture.md` | opt | opt | ✅ | ✅ |
 
 `opt` for `blueprints/infrastructure/prod-handover-protocol.md` at T1 means: only when a build
 is handed over to production. At T2–T4 the Dev/Test (AI) → Production (AI-free) boundary is
@@ -65,6 +70,11 @@ mandatory for every release.
 | `skills/debugging/` | ✅ | ✅ | ✅ | ✅ |
 | `skills/finops/` | opt | ✅ | ✅ | ✅ |
 | `skills/localization-i18n/` | – | opt | opt | opt |
+| `skills/local-inference-routing/` | – | opt | opt | opt |
+| `skills/workflow-json-handling/` | – | opt | opt | opt |
+| `skills/cross-platform-scripting/` | ✅ | ✅ | ✅ | ✅ |
+| `skills/desktop-ipc-security/` | – | opt | opt | opt |
+| `skills/universal-tool-onboarding/` | ✅ | ✅ | ✅ | ✅ |
 
 `opt` for `skills/localization-i18n/` means **Design/Media (`02_…`) or frontend UI only** —
 never `03_infrastructure_and_sysadmin` (infrastructure stays English-only).
@@ -105,3 +115,30 @@ Escalation is recorded in the project `AGENTS.md` + an ADR. Never downgrade sile
 | `scripts/project_init/init_project.py` | ✅ | ✅ | ✅ | ✅ |
 | `examples/*/reference_run/*` | opt | opt | opt | opt |
 | `examples/prod_handover_template/` | opt | ✅ | ✅ | ✅ |
+
+## 9. Universal & local stack (v1.7.0 — `PROJECT_PROFILE.yaml` binding)
+
+`PROJECT_PROFILE.yaml` is **active at every tier**: it is the binding declaration of
+capabilities, local endpoints, `security_mode` and `custom_tools` (`AGENTS.md` §2f).
+A module below is only loaded when its capability is declared — activation is task-driven,
+not tier-driven.
+
+| Artifact | T1 | T2 | T3 | T4 |
+|---|:--:|:--:|:--:|:--:|
+| `PROJECT_PROFILE.yaml` | ✅ | ✅ | ✅ | ✅ |
+| `AGENTS.md` §2f (capability & tool binding) | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/universal/universal-tool-and-setup-adapter.md` | opt | ✅ | ✅ | ✅ |
+| `blueprints/ai-local/local-llm-adapter.md` | opt | opt | ✅ | ✅ |
+| `blueprints/automation/node-workflow-integration.md` | opt | opt | ✅ | ✅ |
+| `blueprints/desktop/standalone-app-architecture.md` | opt | opt | ✅ | ✅ |
+| `roles/engineering/system-scripting-specialist.md` | opt | ✅ | ✅ | ✅ |
+| `roles/engineering/local-ai-runtime-engineer.md` | opt | opt | ✅ | ✅ |
+| `roles/engineering/automation-workflow-architect.md` | opt | opt | ✅ | ✅ |
+| `roles/engineering/desktop-client-architect.md` | opt | opt | ✅ | ✅ |
+
+Conditional skills (`local-inference-routing`, `workflow-json-handling`,
+`desktop-ipc-security`) activate only when the task touches their area; the always-available
+skills are `cross-platform-scripting` and `universal-tool-onboarding` (see §4).
+
+`security_mode: local-only` is a hard block on external LLM hosts at every tier — it is never
+relaxed by a higher tier (`AGENTS.md` §2f).

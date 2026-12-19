@@ -28,6 +28,11 @@ to verify the work. Load only what `tiers/scaling_matrix.md` marks active.
 | `cicd/commit-conventions.md` | conventional commits + changelog | any repo with history |
 | `language-stacks/stack-agnostic-core.md` | decisions independent of language | choosing/structuring a stack |
 | `language-stacks/php-reference.md` | proven PHP portal reference | PHP / point-of-reference |
+| `language-stacks/scripting-standards.md` | fail-fast + `--dry-run` starter templates for PowerShell / Bash / Python | writing any operational script |
+| `universal/universal-tool-and-setup-adapter.md` | 4-Step Universal Integration Contract + standard `setup/` layout (`custom_tools`) | onboarding any custom/unknown tool |
+| `ai-local/local-llm-adapter.md` | unified `health_check()` / `generate()` interface, local-first routing, FinOps logging | integrating Ollama / LM Studio / llama.cpp |
+| `automation/node-workflow-integration.md` | `workflows_external/` layout, webhook contracts, `202 Accepted` + polling, Error Trigger | n8n / ComfyUI workflow integration |
+| `desktop/standalone-app-architecture.md` | typed IPC topology, `webPreferences` baseline, OS-standard data paths, child-process lifecycle | Electron / Tauri / Python GUI clients |
 
 `reference/` holds carried-over assets from the source project:
 `php-templates/` (copy-ready PHP/Compose/CI files) and `agent-md-full-template.md`.

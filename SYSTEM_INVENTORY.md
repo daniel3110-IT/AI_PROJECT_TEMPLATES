@@ -211,6 +211,9 @@ ffmpeg -version 2>/dev/null | head -1; git --version; make --version 2>/dev/null
 | Port | Bind | Service |
 |---|---|---|
 | `1234` | `127.0.0.1` | LM Studio local inference server (OpenAI-compatible, `http://127.0.0.1:1234/v1`) |
+| `11434` | `127.0.0.1` | Ollama local inference server (`/api/tags` health check · Dev/Test default) |
+| `5678` | `127.0.0.1` | n8n workflow automation (editor + webhooks · Dev/Test default) |
+| `8188` | `127.0.0.1` | ComfyUI API (`/prompt`, `/history` · Dev/Test default) |
 | `42000` | `127.0.0.1` | Pinokio web UI (default) |
 | `8080` | `127.0.0.1` | local dev web apps / reverse proxy |
 | `3306` | `127.0.0.1` | MySQL / MariaDB (containerized) |
@@ -224,6 +227,9 @@ ffmpeg -version 2>/dev/null | head -1; git --version; make --version 2>/dev/null
 | Endpoint | Protocol | Notes |
 |---|---|---|
 | `http://127.0.0.1:1234/v1` | OpenAI-compatible HTTP | local LLM (LM Studio) |
+| `http://127.0.0.1:11434` | HTTP | Ollama API — `/api/tags` health check (2 s timeout) |
+| `http://127.0.0.1:5678` | HTTP | n8n editor + webhooks (Dev/Test only) |
+| `http://127.0.0.1:8188` | HTTP | ComfyUI API (API JSON execution) |
 | `http://127.0.0.1:42000` | HTTP | Pinokio app launcher |
 
 ### 4.4 Reverse proxy rules
@@ -237,6 +243,22 @@ ffmpeg -version 2>/dev/null | head -1; git --version; make --version 2>/dev/null
 - **`127.0.0.1` only** for every local service by default.
 - A bind to `0.0.0.0` or a LAN address needs explicit human approval and a firewall rule
   (`blueprints/infrastructure/server-baseline-hardening.md`).
+
+### 4.6 Dev/Test local stack defaults (`PROJECT_PROFILE.yaml`, v1.7.0)
+
+The four local services a project may declare in `PROJECT_PROFILE.yaml` → `local_endpoints`.
+They are **Dev/Test loopback services only** — never production endpoints (`AGENTS.md` §2e).
+
+| Service | Port | Default endpoint | Health probe | Capability key |
+|---|---|---|---|---|
+| Ollama | `11434` | `http://localhost:11434` | `GET /api/tags` (2 s) | `capabilities.local_ai` |
+| LM Studio | `1234` | `http://localhost:1234/v1` | `GET /v1/models` (2 s) | `capabilities.local_ai` |
+| n8n | `5678` | `http://localhost:5678` | `GET /healthz` (2 s) | `capabilities.automation` |
+| ComfyUI | `8188` | `http://localhost:8188` | `GET /system_stats` (2 s) | `capabilities.automation` |
+
+`security_mode: local-only` restricts every call to the loopback addresses above; a non-loopback
+host is a hard block (`AGENTS.md` §2f). Update this table and §4.2 together when a port changes
+(`ss -tulpn` first).
 
 ---
 
@@ -321,9 +343,8 @@ See `blueprints/security/secrets-and-crypto.md` and `scripts/audit/secret_scanne
 
 | Date | Change |
 |---|---|
+| 2026-12-19 | v1.7.0: Dev/Test local stack defaults added — `11434` Ollama, `1234` LM Studio, `5678` n8n, `8188` ComfyUI in §4.2/§4.3 plus new §4.6 (`PROJECT_PROFILE.yaml` binding) |
 | 2026-12-19 | Restructured to 6 Dev/Test sections; production boundary added; personal identifiers replaced with placeholders; template example notice added |
 | 2026-12-17 | Created canonical inventory from workstation ground truth |
-
-
 
 

@@ -9,7 +9,7 @@ triggers (see `../EXPERT_ROLES.md` §3 for the contract).
 | Folder | Personas |
 |---|---|
 | `architecture/` | 6 (5 principals: software, infrastructure, system, devops, elite-AI + discovery/domain analyst) |
-| `engineering/` | 9 (software, infrastructure, system, devops, AI, automation, prompt/eval, SRE/DR, network-edge) |
+| `engineering/` | 13 (software, infrastructure, system, devops, AI, automation, prompt/eval, SRE/DR, network-edge, local-AI runtime, automation workflow, system scripting, desktop client) |
 | `design-ux/` | 2 (senior UI/UX, lead designer) |
 | `strategy-management/` | 6 (AI lead, devops strategist, technical strategist, PM, FinOps controller, coordinator) |
 | `quality-docs/` | 4 (documentation + knowledge curation, audit, security/hardening, research) |
@@ -21,7 +21,7 @@ triggers (see `../EXPERT_ROLES.md` §3 for the contract).
 3. Load **only** the personas listed (normally 1–3; Tier 4 may load more).
 4. Adopt the persona's mental model and quality gates for the task, then drop it.
 
-Do **not** preload all 27 personas. That is the single largest avoidable token
+Do **not** preload all 31 personas. That is the single largest avoidable token
 cost in AI-assisted work and it reduces answer quality by diluting focus.
 
 ## Adding a persona

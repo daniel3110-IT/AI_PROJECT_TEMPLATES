@@ -27,6 +27,11 @@ cicd/pipeline-and-gates.md                   | opt,T2,T3,T4 | -                 
 cicd/commit-conventions.md                   | opt,T2,T3,T4 | -                          | repo with history                  | commit-msg hook enforces format; changelog generated
 language-stacks/stack-agnostic-core.md       | all         | -                          | choosing/structuring stack         | decisions recorded as ADR
 language-stacks/php-reference.md             | opt         | -                          | PHP / reference                    | templates copied + validated
+universal/universal-tool-and-setup-adapter.md | all        | -                          | attaching any custom/unknown tool or setup script | every custom tool declared in PROJECT_PROFILE.yaml; pre-flight check green; adapter isolated; dry-run + rollback documented
+ai-local/local-llm-adapter.md                | opt,T2,T3,T4 | universal/universal-tool-and-setup-adapter.md | local LLM (Ollama / LM Studio / llama.cpp) integration | health_check() + generate() implemented; local-first routing honours security_mode; token/latency logging on
+automation/node-workflow-integration.md      | opt,T2,T3,T4 | -                          | n8n / ComfyUI workflow integration | workflows_external/ layout used; async 202 + polling; Error Trigger present; exported JSON free of credentials
+language-stacks/scripting-standards.md       | all         | -                          | writing PowerShell / Bash / Python CLI scripts | fail-fast header; --dry-run / -WhatIf honoured; exit codes 0/1/2 deterministic; idempotent re-run
+desktop/standalone-app-architecture.md       | opt,T2,T3,T4 | security/secrets-and-crypto.md | Electron / Tauri / Python GUI desktop client | contextIsolation on; nodeIntegration off; sandbox on; typed IPC whitelist; OS-standard user data paths; children cleaned up
 ```
 
 ## Validate coverage (bash)

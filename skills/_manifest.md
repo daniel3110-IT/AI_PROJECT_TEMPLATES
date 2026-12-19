@@ -10,6 +10,11 @@ testing/SKILL.md       | opt,T2,T3,T4 | need tests for a change       | unit/con
 debugging/SKILL.md     | all        | something broke                 | root cause + regression test   | regression test fails-before/passes-after; no side effects
 finops/SKILL.md        | opt,T2,T3,T4 | cost concern / new AI feature | routing + budget + ledger      | ceiling set; ledger updated; routing documented
 localization-i18n/SKILL.md | opt,T2,T3,T4 | multi-language UI / locale formatting (design-media + frontend only) | localized UI + text-expansion checks | all keys translated; longest locale fits; no missing keys; never infra
+local-inference-routing/SKILL.md | opt,T2,T3,T4 | local text inference / endpoint health / security_mode check | normalised OpenAI-compatible request + latency | 2s health check passed; endpoint from PROJECT_PROFILE.yaml; num_ctx + max_tokens explicit; no cloud call in local-only
+workflow-json-handling/SKILL.md  | opt,T2,T3,T4 | n8n / ComfyUI workflow JSON edit, export, import, audit | patched + sanitised workflow JSON | key-level diff inspected; no credential in the file; UI and API variants separated
+cross-platform-scripting/SKILL.md | all       | new or changed PowerShell / Bash / Python script | deterministic script + dry-run evidence | fail-fast header; --dry-run / -WhatIf honoured; exit codes 0/1/2; idempotent re-run
+desktop-ipc-security/SKILL.md  | opt,T2,T3,T4 | desktop client IPC change / renderer OS access | hardened main-process config + whitelisted API | contextIsolation on; nodeIntegration off; sandbox on; payload validated; children cleaned up
+universal-tool-onboarding/SKILL.md | all    | new tool / runtime / setup script joins the project | custom_tools entry + adapter + availability check | declared in PROJECT_PROFILE.yaml; probe green; adapter isolated; idempotent dry-run; Dev/Test only
 ```
 
 ## Validate coverage (bash)

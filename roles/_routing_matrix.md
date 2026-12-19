@@ -35,6 +35,12 @@
 | Backups, DR, snapshots, rollback timers, post-mortem | `engineering/sre-disaster-recovery.md` | `workflows/04`, `architecture/senior-principal-infrastructure-architect.md` |
 | Advanced network edge (VPN, proxy, DNS, dual-stack) | `engineering/network-edge-specialist.md` | `architecture/senior-principal-infrastructure-architect.md` |
 | Multi-language UI / locale formatting | conditional skill `skills/localization-i18n/SKILL.md` (no persona) | `design-ux/senior-ui-ux-designer.md` — Design/Media + frontend only |
+| Local AI runtime / model choice / quantization / VRAM budget | `engineering/local-ai-runtime-engineer.md` | `skills/local-inference-routing/SKILL.md`, `blueprints/ai-local/local-llm-adapter.md` |
+| n8n / ComfyUI flows, webhooks, async jobs | `engineering/automation-workflow-architect.md` | `skills/workflow-json-handling/SKILL.md`, `blueprints/automation/node-workflow-integration.md` |
+| PowerShell / Bash / Python operational & setup scripts | `engineering/system-scripting-specialist.md` | `skills/cross-platform-scripting/SKILL.md`, `blueprints/language-stacks/scripting-standards.md` |
+| Electron / Tauri / Python GUI desktop client | `engineering/desktop-client-architect.md` | `skills/desktop-ipc-security/SKILL.md`, `blueprints/desktop/standalone-app-architecture.md` |
+| Onboard a custom / unknown tool or setup script | `engineering/system-scripting-specialist.md` | `skills/universal-tool-onboarding/SKILL.md`, `blueprints/universal/universal-tool-and-setup-adapter.md` |
+| Project capability & tool binding (`PROJECT_PROFILE.yaml`) | `strategy-management/senior-coordinator.md` | `AGENTS.md` §2f, `roles/_routing_matrix.md` §5.1 |
 
 ## 2. Tier → personas (default active set)
 
@@ -67,6 +73,10 @@
 | FinOps & Token-Routing Controller | opt | opt | ✅ | ✅ |
 | Site Reliability & Disaster Recovery Engineer | – | opt | ✅ | ✅ |
 | Network & Edge Specialist | – | – | opt | ✅ |
+| Local AI Runtime Engineer | opt | opt | ✅ | ✅ |
+| Automation & Workflow Architect | opt | opt | ✅ | ✅ |
+| System & Scripting Specialist | opt | ✅ | ✅ | ✅ |
+| Desktop Client Architect | opt | opt | ✅ | ✅ |
 
 `✅` active · `–` not active · `opt` load only if the task touches that area.
 
@@ -89,7 +99,7 @@ Two operating modes, strictly separated. **PLAN produces specs only; ACT execute
 
 **Hard rules:** no auto-switch to any frontier model (stop + ask); 85/12/3 cost distribution (cheap/medium/frontier); Deepdrift report set is the hand-off artefact from PLAN to ACT.
 
-## 5. Domain overrides (`02_design_and_media`, `03_infrastructure_and_sysadmin`)
+## 5. Domain overrides (`02_design_and_media`, `03_infrastructure_and_sysadmin`, `04_universal_and_local_stack`)
 
 Domain packages live in `examples/01_software_engineering/` (default), `examples/02_design_and_media/`,
 `examples/03_infrastructure_and_sysadmin/`. The §1/§2 software core set stays valid — the
@@ -100,6 +110,7 @@ domain adds or removes specialists **on top** of it.
 | Software engineering (`01_…`, default) | §1/§2 unchanged; greenfield → `architecture/discovery-domain-analyst.md` | – |
 | Design & media (`02_…`) | `design-ux/lead-designer.md`, `design-ux/senior-ui-ux-designer.md`; conditional skill `skills/localization-i18n/SKILL.md` only when a locale set is requested; `blueprints/frontend/opendesign-integration.md` for UI/design-system tasks only (`DESIGN.md` + `od mcp`) | `engineering/network-edge-specialist.md`, `engineering/sre-disaster-recovery.md` (unless the project also ships infra) |
 | Infrastructure & sysadmin (`03_…`) | `architecture/senior-principal-infrastructure-architect.md`, `engineering/senior-infrastructure-engineer.md`, `engineering/senior-system-engineer.md`, `quality-docs/security-hardening-auditor.md`, `engineering/sre-disaster-recovery.md`; `engineering/network-edge-specialist.md` at T3–T4 only | `design-ux/*`, `skills/localization-i18n/` (**infra stays English-only**) |
+| Universal & local stack (`04_…`) | capability-driven only — see §5.1: `engineering/system-scripting-specialist.md`, `engineering/local-ai-runtime-engineer.md`, `engineering/automation-workflow-architect.md`, `engineering/desktop-client-architect.md` plus the matching skills/blueprints | capabilities not declared in `PROJECT_PROFILE.yaml`; any cloud LLM provider while `security_mode: local-only` |
 
 Tier 1 design/media projects still load only their 3–4 core personas; the design-ux pair
 replaces frontend blueprints rather than adding to them. The single exception is
@@ -115,4 +126,28 @@ infra engineer, system engineer, security & hardening auditor, SRE/DR, network-e
 2. **Snapshot / rollback plan** — snapshot or a timed rollback (e.g. `at`-scheduled revert) before executing.
 3. **Execute** — the smallest reversible, idempotent change.
 4. **Update `SYSTEM_INVENTORY.md`** — topology, ports, subnets, hosts/VM/containers, capacities.
+
+### 5.1 Domain `04_universal_and_local_stack` — capability → persona/skill binding (v1.7.0)
+
+`PROJECT_PROFILE.yaml` declares the project's capabilities (`AGENTS.md` §2f); this table is the
+mapping. **An undeclared capability is not activated** — no persona, skill or blueprint is
+loaded for it.
+
+| `PROJECT_PROFILE.yaml` key | Persona (`roles/`) | Operator skill (`skills/`) | Blueprint |
+|---|---|---|---|
+| `capabilities.scripting` | `engineering/system-scripting-specialist.md` | `skills/cross-platform-scripting/SKILL.md` | `blueprints/language-stacks/scripting-standards.md` |
+| `capabilities.local_ai` | `engineering/local-ai-runtime-engineer.md` | `skills/local-inference-routing/SKILL.md` | `blueprints/ai-local/local-llm-adapter.md` |
+| `capabilities.automation` | `engineering/automation-workflow-architect.md` | `skills/workflow-json-handling/SKILL.md` | `blueprints/automation/node-workflow-integration.md` |
+| `capabilities.desktop_client` | `engineering/desktop-client-architect.md` | `skills/desktop-ipc-security/SKILL.md` | `blueprints/desktop/standalone-app-architecture.md` |
+| `custom_tools[]` + `setup` | `engineering/system-scripting-specialist.md` | `skills/universal-tool-onboarding/SKILL.md` | `blueprints/universal/universal-tool-and-setup-adapter.md` |
+
+Rules:
+1. **`security_mode: local-only`** ⇒ no persona may route to an external LLM host; only the
+   loopback `local_endpoints` are legal (`AGENTS.md` §2f).
+2. **Every `custom_tools[]` entry** goes through the universal contract — declare → `verify_env`
+   → isolated adapter → dry-run guard. No core template file is edited to onboard a tool.
+3. **Local stack is Dev/Test only** — the §2e production boundary is unchanged; the
+   infrastructure safety protocol above does not apply to loopback services.
+4. **Tier defaults** — these four personas are `opt` at T1/T2 (except the scripting specialist,
+   active from T2) and `✅` at T3–T4; see §2.
 

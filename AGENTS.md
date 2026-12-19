@@ -122,6 +122,28 @@ Full protocol + copy-ready Production Release Checklist:
 
 ---
 
+## 2f. Project Capability & Tool Binding
+
+**Every project declares its stack in `PROJECT_PROFILE.yaml`; the agent activates only what
+that file declares.** This keeps the template universal while a single project can carry
+any mix of local AI, automation, scripting and desktop tooling.
+
+| # | Rule |
+|---|---|
+| 1 | **Read `PROJECT_PROFILE.yaml` at session start (if present)** — before choosing roles, skills, blueprints or tools. No file ⇒ fall back to the tier defaults in `tiers/scaling_matrix.md`; never invent a capability. |
+| 2 | **Activate only what is declared** — `capabilities.*` maps through `roles/_routing_matrix.md` §5 (domain `04_universal_and_local_stack`) to the matching roles, skills and blueprints. An undeclared capability is not loaded. |
+| 3 | **Custom tools use the universal contract** — any tool, runtime or setup script not covered by a built-in blueprint is declared in `custom_tools` and integrated via `blueprints/universal/universal-tool-and-setup-adapter.md` (declare → `verify_env` → isolated adapter → dry-run guard). Never edit a core template file to onboard a tool. |
+| 4 | **`security_mode: local-only` blocks external LLM calls** — no cloud provider, no hosted API, no telemetry egress from an agent session; loopback `local_endpoints` only. `hybrid` / `cloud-enabled` still need the §2c decision gate before any cloud call. |
+| 5 | **Local stack stays in Dev/Test** — `local_endpoints` (`Ollama` 11434 · `LM Studio` 1234 · `n8n` 5678 · `ComfyUI` 8188) are loopback services; the §2e production boundary is unchanged. |
+| 7 | **Cross-platform by default** — scripts, setup wrappers and desktop clients work on **Linux, macOS and Windows** (`setup.os_targets`): `pathlib.Path` / `shutil.which` in Python, Bash 3.2+ compatibility on macOS, OS-standard data paths (`%APPDATA%` · `~/Library/Application Support/` · `~/.config/`). |
+| 6 | **Change the profile, not the template** — a new capability, endpoint or constraint is a `PROJECT_PROFILE.yaml` change recorded in the project ADR (`adr/000-template.md`). |
+
+Binding artefacts: `PROJECT_PROFILE.yaml` · `roles/_routing_matrix.md` §5 ·
+`blueprints/universal/universal-tool-and-setup-adapter.md` ·
+`skills/universal-tool-onboarding/SKILL.md`.
+
+---
+
 ## 3. Context hygiene (token discipline)
 
 1. **Grep before you read.** `grep -rn "symbol" <source dirs>` first; read files only after.
@@ -158,6 +180,7 @@ Full protocol + copy-ready Production Release Checklist:
 - [ ] Frontend/Backend boundary respected (§2b): versioned contract only; no business logic or DB access in the frontend.
 - [ ] Dev/Test-only boundary respected (§2e): nothing reaches Production except a checksummed handover package executed by a human operator.
 - [ ] Human-in-the-Loop Decision Gate respected where triggered (§2c): options + cost + recommendation presented; the human chose.
+- [ ] Capability binding respected (§2f): `PROJECT_PROFILE.yaml` read; only declared capabilities active; `security_mode: local-only` held; custom tools integrated via the universal contract.
 - [ ] Anti-drift respected (§2d): touched files ≤ ~350 lines, diff-only edits, circuit breaker honoured.
 - [ ] No secret outside the secret store; no real credentials committed.
 - [ ] Diff limited to task scope (`git --no-pager diff --stat`).
@@ -179,4 +202,5 @@ Full protocol + copy-ready Production Release Checklist:
 - Attempt a 4th blind fix after 3 consecutive failures instead of stopping and escalating (§2d).
 - Put business logic or direct DB access in the frontend, or couple FE↔BE outside the versioned API contract (§2b).
 - Connect an AI session to Production, or execute live Production commands (§2e).
+- Call an external/cloud LLM from a `security_mode: local-only` project, or onboard a tool by editing a core template file (§2f).
 - Claim success you did not verify.

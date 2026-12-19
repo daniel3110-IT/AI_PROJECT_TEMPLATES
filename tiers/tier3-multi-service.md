@@ -22,7 +22,7 @@
 - Workflows: all six (`00` resume only; full testing).
 - Blueprints: all architecture + security + testing (`integration-environments`, `layout-regression`) + cicd.
 - FinOps: all four (including `infrastructure-cost-control`).
-- Roles: Software Engineer, UI/UX Designer, Coordinator, Software Architect, System Architect, System Engineer, DevOps Engineer, AI Engineer (opt), PM, Audit Specialist, Documentation, Research, Discovery & Domain Analyst, Security & Hardening Auditor, AI Prompt & Eval Engineer, FinOps & Token-Routing Controller, SRE & Disaster Recovery Engineer (opt: Network & Edge Specialist).
+- Roles: Software Engineer, UI/UX Designer, Coordinator, Software Architect, System Architect, System Engineer, DevOps Engineer, AI Engineer (opt), PM, Audit Specialist, Documentation, Research, Discovery & Domain Analyst, Security & Hardening Auditor, AI Prompt & Eval Engineer, FinOps & Token-Routing Controller, SRE & Disaster Recovery Engineer, Local AI Runtime Engineer, Automation & Workflow Architect, System Scripting Specialist, Desktop Client Architect (opt: Network & Edge Specialist).
 - Skills: all seven (incl. conditional `localization-i18n`).
 
 ## 4. Phase 0 checklist
