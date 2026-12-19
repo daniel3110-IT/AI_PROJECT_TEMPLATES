@@ -12,6 +12,7 @@ infrastructure/server-baseline-hardening.md  | opt,T2,T3,T4 | security/secrets-a
 architecture/decoupling-core-integrations.md | opt,T2,T3,T4 | -                          | app has optional external services | core-only gate passes with integrations OFF
 architecture/contract-first-design.md        | -,-,T3,T4   | -                          | boundary / API / module change     | contract test green; caller builds against contract
 frontend/frontend-architecture.md            | opt,T2,T3,T4 | api/api-contract.md        | any UI work                        | FE consumes versioned API only; no business logic/DB in FE; UI tests vs mock
+frontend/opendesign-integration.md           | opt         | frontend/frontend-architecture.md | UI/design-system work only (Design/Media + frontend; never backend/infra) | activated for UI/design-system tasks only; DESIGN.md tokens reused before generation; escalations approved; MCP install recorded
 backend/backend-architecture.md              | opt,T2,T3,T4 | api/api-contract.md        | any backend/business-logic work    | domain logic unit-tested without UI; server-side truth; contract owned
 api/api-contract.md                          | opt,T2,T3,T4 | backend/backend-architecture.md | any FE<->BE boundary / API change  | versioned contract stored; contract test green; FE builds against mock
 architecture/database-migrations.md          | opt,T2,T3,T4 | security/secrets-and-crypto.md | any schema change              | forward+revert applied on clean DB; schema_migrations updated

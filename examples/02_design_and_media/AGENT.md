@@ -41,3 +41,10 @@
 - Jump to a paid API without exhausting Tier 1/2 and getting approval.
 - Destroy a user-created `.kra`/`.blend`/`.aup3` source file.
 - Claim a render succeeded without checking the output file.
+
+## 6. OpenDesign (UI/UX tasks only)
+
+- Activate OpenDesign (`DESIGN.md` + `od mcp`) only for frontend UI or design-system tasks — never for pure backend or infrastructure work.
+- `DESIGN.md` tokens are the single visual source: reuse existing tokens before any generation; frontier-tier design generation needs Tier-3 approval from §2.
+- Install the MCP server once per IDE (`od mcp install <ide>`) and record the approval.
+- Full contract: `blueprints/frontend/opendesign-integration.md`.

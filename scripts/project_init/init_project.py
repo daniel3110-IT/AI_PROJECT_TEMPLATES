@@ -129,6 +129,7 @@ def build_plan(tier, domain, ide, i18n):
             print("[init] note: localization-i18n excluded for infra (English-only) - skipped")
         else:
             srcs.append("skills/localization-i18n/SKILL.md")
+    if domain == "design": srcs.append("blueprints/frontend/opendesign-integration.md")
     pairs = []
     for rel in srcs:
         if (rel, rel) not in pairs:

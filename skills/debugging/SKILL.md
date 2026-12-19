@@ -1,3 +1,8 @@
+---
+name: debugging
+description: Find and fix the root cause of a bug or regression with a minimal, side-effect-free change. Use when something breaks anywhere; reproduce deterministically first, then add a regression test that fails before and passes after.
+---
+
 <!-- tier: all | trigger: something broke | outputs: root cause + regression test | acceptance: regression test fails-before/passes-after; no side effects -->
 
 # SKILL — Debugging

@@ -1,3 +1,8 @@
+---
+name: testing
+description: Add the right tests at the right level for a change and prove the full suite is green. Use when new or changed behaviour needs proof, a boundary changed, or a bug fix needs a guard.
+---
+
 <!-- tier: opt,T2,T3,T4 | trigger: need tests for a change | outputs: unit/contract/integration tests | acceptance: full suite green; new logic covered -->
 
 # SKILL — Testing

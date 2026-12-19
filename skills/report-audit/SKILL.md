@@ -1,3 +1,8 @@
+---
+name: report-audit
+description: Produce a prioritized, evidence-backed findings register for a codebase or release candidate. Use for pre-release reviews, security or dependency concerns, periodic quality audits and regression investigations.
+---
+
 <!-- tier: opt,T2,T3,T4 | trigger: audit / pre-release review | outputs: findings register | acceptance: every finding has evidence+owner+severity -->
 
 # SKILL — Report Audit

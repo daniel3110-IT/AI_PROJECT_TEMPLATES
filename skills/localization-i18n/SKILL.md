@@ -1,3 +1,8 @@
+---
+name: localization-i18n
+description: Localize a UI or media deliverable for multiple languages and locale formatting. Conditional operator skill for Design/Media and frontend UI work only, never for pure infrastructure projects or projects without a requested locale set.
+---
+
 <!-- tier: opt,T2,T3,T4 (design/media + frontend only — never pure infrastructure) | trigger: multi-language UI / locale formatting | outputs: localized UI + locale checks | acceptance: all keys translated; longest locale fits; no missing keys; never infra -->
 
 # SKILL — Localization & i18n

@@ -98,11 +98,13 @@ domain adds or removes specialists **on top** of it.
 | Domain | Add / activate | Do NOT load |
 |---|---|---|
 | Software engineering (`01_…`, default) | §1/§2 unchanged; greenfield → `architecture/discovery-domain-analyst.md` | – |
-| Design & media (`02_…`) | `design-ux/lead-designer.md`, `design-ux/senior-ui-ux-designer.md`; conditional skill `skills/localization-i18n/SKILL.md` only when a locale set is requested | `engineering/network-edge-specialist.md`, `engineering/sre-disaster-recovery.md` (unless the project also ships infra) |
+| Design & media (`02_…`) | `design-ux/lead-designer.md`, `design-ux/senior-ui-ux-designer.md`; conditional skill `skills/localization-i18n/SKILL.md` only when a locale set is requested; `blueprints/frontend/opendesign-integration.md` for UI/design-system tasks only (`DESIGN.md` + `od mcp`) | `engineering/network-edge-specialist.md`, `engineering/sre-disaster-recovery.md` (unless the project also ships infra) |
 | Infrastructure & sysadmin (`03_…`) | `architecture/senior-principal-infrastructure-architect.md`, `engineering/senior-infrastructure-engineer.md`, `engineering/senior-system-engineer.md`, `quality-docs/security-hardening-auditor.md`, `engineering/sre-disaster-recovery.md`; `engineering/network-edge-specialist.md` at T3–T4 only | `design-ux/*`, `skills/localization-i18n/` (**infra stays English-only**) |
 
 Tier 1 design/media projects still load only their 3–4 core personas; the design-ux pair
-replaces frontend blueprints rather than adding to them.
+replaces frontend blueprints rather than adding to them. The single exception is
+`blueprints/frontend/opendesign-integration.md`: UI/design-system tasks only (never
+backend/infra).
 
 **Infrastructure safety protocol (binding for every infra-domain persona — infra architect,
 infra engineer, system engineer, security & hardening auditor, SRE/DR, network-edge):**

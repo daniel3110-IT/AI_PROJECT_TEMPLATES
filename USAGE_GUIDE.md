@@ -85,6 +85,7 @@ to read `AGENTS.md` first, route via `TEMPLATE_INDEX.md`, and obey §2c/§2d.
 | OpenCode | create `opencode.json` (snippet below) | repo root |
 | Hermes CLI | create `hermes-agent.md` (snippet below) | repo root |
 | VS Code (any AI extension) | keep `AGENTS.md` + `TEMPLATE_INDEX.md` in the workspace root and add both to the extension's instructions | workspace root |
+| OpenDesign MCP (`od mcp`) | `od mcp install <ide>` — UI/design-system tasks only, human-approved (`AGENTS.md` §2c) | see `blueprints/frontend/opendesign-integration.md` |
 
 **OpenCode (`opencode.json` in the project root):**
 
@@ -117,6 +118,22 @@ Read AGENTS.md, then TEMPLATE_INDEX.md. For this task: pick the one row that mat
 load only that file, state the plan + acceptance command, wait for my go, then execute
 one vertical slice (workflows/05). Ask before any cost/tier/infra decision (AGENTS.md §2c).
 ```
+
+### 5.1 OpenSkills interoperability
+
+`skills/` follows the open `SKILL.md` layout (one directory per skill, YAML frontmatter with
+`name` + `description`). External agents and OpenSkills CLIs use the directory in place —
+point at it or symlink it; never duplicate the skill files:
+
+```bash
+ln -s ../AI_PROJECT_TEMPLATES/skills ./skills-template
+# then register ./skills-template with your OpenSkills CLI or agent
+```
+
+- Single source of truth: edit a skill here once; every consumer sees the update and nothing drifts.
+- `skills/_manifest.md` stays the routing entry point; conditional guardrails travel with
+  the skill (`localization-i18n`: Design/Media + frontend UI only, never infrastructure).
+
 ## 6. Adopting Into an Existing Project (Brownfield Integration)
 
 > Existing production code is not a greenfield template. Adopt **incrementally, from the

@@ -1,3 +1,8 @@
+---
+name: refactor
+description: Improve code structure without changing behaviour, proven by characterization and existing tests. Use for code smells, duplication or a boundary in the wrong place that is neither a bug fix nor a feature.
+---
+
 <!-- tier: opt,T2,T3,T4 | trigger: code smell / structure change | outputs: behaviour-preserving diff+tests | acceptance: full suite zero new failures; behaviour identical -->
 
 # SKILL — Refactor

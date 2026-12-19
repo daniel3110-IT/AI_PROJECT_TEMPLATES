@@ -1,3 +1,8 @@
+---
+name: finops
+description: Keep AI and infrastructure cost proportionate and visible. Use when a new AI feature is proposed, a cost concern or anomaly appears, or a periodic budget review is due; outputs routing, ceilings and a ledger update.
+---
+
 <!-- tier: opt,T2,T3,T4 | trigger: cost concern / new AI feature | outputs: routing + budget + ledger | acceptance: ceiling set; ledger updated; routing documented -->
 
 # SKILL — FinOps

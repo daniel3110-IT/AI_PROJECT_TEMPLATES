@@ -25,3 +25,11 @@ echo "skills manifest check done"
 ```
 
 Expected: `skills manifest check done` with no `MISSING:` lines.
+
+## OpenSkills interoperability
+
+- `skills/` is the single source of truth: external agents and OpenSkills CLIs reference or symlink this directory directly — never copy or duplicate `SKILL.md` files into another repository.
+- Every `skills/<name>/SKILL.md` carries YAML frontmatter with `name` (matching the directory) and `description`, plus the invariant body sections — the open SKILL.md layout.
+- A consumer needs only the directory path, e.g. a symlink `skills` -> this repository's `skills/`; one edit here reaches every consumer.
+- Activation rules travel with the skill: conditional skills (`localization-i18n`) keep their guardrails and `03_infrastructure_and_sysadmin` stays English-only.
+

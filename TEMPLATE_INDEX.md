@@ -23,10 +23,12 @@
 | Install an AI-tool adapter | `adapters/CLAUDE.md` · `adapters/.cursorrules` · `adapters/.clinerules` · `adapters/copilot-instructions.md` | other adapters until matched |
 | See a filled-in one-shot example (ADR · handoff · ledger) | `examples/01_software_engineering/reference_run/` · `examples/02_design_and_media/reference_run/` · `examples/03_infrastructure_and_sysadmin/reference_run/` | – |
 | Run an operator skill (spec / refactor / testing / debugging) | `skills/spec-writing/SKILL.md` · `skills/refactor/SKILL.md` · `skills/testing/SKILL.md` · `skills/debugging/SKILL.md` | other skills until matched |
+| Expose local skills to OpenSkills / external agents | `skills/_manifest.md` (+ `USAGE_GUIDE.md` §5.1) | – |
 | Open your tier's Phase 0 checklist | `tiers/tier1-simple-mvp.md` · `tiers/tier2-standard-fullstack.md` · `tiers/tier3-multi-service.md` · `tiers/tier4-enterprise-distributed.md` | other tier files |
 | Implement a feature slice | `workflows/05-vertical-slice-protocol.md` + matching `blueprints/` | workflows 01–04 |
 | Architecture decision | `roles/architecture/*` + `blueprints/architecture/*` | design/ux, finops |
 | Frontend (UI) work | `blueprints/frontend/frontend-architecture.md` | backend internals |
+| Frontend UI / design-system work (OpenDesign, `DESIGN.md` + `od mcp`) | `blueprints/frontend/opendesign-integration.md` | backend/infra docs |
 | Backend / business logic | `blueprints/backend/backend-architecture.md` | frontend/UI |
 | Design/spec an API boundary | `blueprints/api/api-contract.md` | implementation first |
 | Add a DB migration | `blueprints/architecture/database-migrations.md` | full schema |

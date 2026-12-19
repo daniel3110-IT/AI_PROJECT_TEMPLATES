@@ -1,3 +1,8 @@
+---
+name: spec-writing
+description: Turn a vague request into an unambiguous, verifiable spec with acceptance criteria before any code is written. Use when a new feature or idea arrives, or when an existing request lacks testable acceptance criteria.
+---
+
 <!-- tier: all | trigger: new feature / vague idea | outputs: spec with ACs | acceptance: every AC verifiable; sign-off recorded -->
 
 # SKILL — Spec Writing
