@@ -1,7 +1,6 @@
 # Enterprise AI Project Template — v1.7.0
 
-> A **universal, cost-optimized, AI-driven software engineering blueprint** for new
-> projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
+> A **universal, cost-optimized, AI-driven engineering, infrastructure & automation blueprint** new and existing projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
 > Built from the hard-won lessons of AI_CINEHAUS_Cinemasystem_SASS (Rev. 11→45), generalized so no
 > project relearns them. **License: MIT · Language: English only.**
 
