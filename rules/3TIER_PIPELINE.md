@@ -34,14 +34,17 @@ Use local models and workflows **only after Tier 1 is exhausted**.
 
 | Source | Use |
 |---|---|
-| `/home/daniel/.lmstudio` | LLM text/code analysis, prompt engineering, JSON workflow generation |
-| `/home/daniel/pinokio` | Image, audio, TTS, light video pipelines |
+| `~/.lmstudio` | LLM text/code analysis, prompt engineering, JSON workflow generation |
+| `~/pinokio` | Image, audio, TTS, light video pipelines |
+
+> Host facts — paths, hardware, GPU backends — are documented once in `SYSTEM_INVENTORY.md`
+> §2.2, §2.4 and §3.4. Reference them, never copy them.
 
 **Rules**
 1. **Inspect existing local models / datasets / workflows FIRST** — reuse before creating.
 2. Prefer local inference for privacy, zero cost, and iterative drafting.
-3. **Respect Radeon 680M iGPU limits:** thermal + shared-memory constrained. Keep iGPU jobs short and iterative; offload long/heavy renders.
-4. Prefer CPU/RAM-bound LLM tasks (64 GiB RAM holds mid-to-large quantized models comfortably).
+3. **Respect the iGPU limits in `SYSTEM_INVENTORY.md` §2.2/§2.4:** thermal + shared-memory constrained. Keep iGPU jobs short and iterative; offload long/heavy renders.
+4. Prefer CPU/RAM-bound LLM tasks — the host RAM pool (`SYSTEM_INVENTORY.md` §2.2) holds mid-to-large quantized models comfortably.
 
 ---
 
@@ -52,7 +55,7 @@ Escalate when local hardware is insufficient or when specialized model benchmark
 | API | When to escalate | Free / Paid |
 |---|---|---|
 | **OpenRouter** | Complex reasoning, coding, batch processing beyond local LLM quality | Paid — route by cost-to-performance |
-| **Higgsfield API** | Cinema-grade video / motion beyond 680M iGPU | Paid |
+| **Higgsfield API** | Cinema-grade video / motion beyond the local iGPU (`SYSTEM_INVENTORY.md` §2.2) | Paid |
 | **HuggingFace Inference** | Asset generation / conversion | Free |
 | **Groq** | Fast text inference | Free |
 | **Freesound** | SFX / audio assets | Free |

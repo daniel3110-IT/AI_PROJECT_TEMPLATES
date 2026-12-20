@@ -19,8 +19,8 @@
 ## 3. Production tiers
 - **Tier 1 — Code-first:** placeholders, SVGs, diagrams, synthesized audio,
   3D scene stubs (`scripts/asset_generator/`).
-- **Tier 2 — Local AI:** `/home/daniel/.lmstudio` + `/home/daniel/pinokio`.
-  Respect Radeon 680M iGPU thermal limits; prefer iterative drafts.
+- **Tier 2 — Local AI:** `~/.lmstudio` + `~/pinokio` (host facts: `SYSTEM_INVENTORY.md` §2.2/§3.4).
+  Respect the recorded iGPU thermal limits; prefer iterative drafts.
 - **Tier 3 — Cloud:** Higgsfield (cinema-grade video), OpenRouter (reasoning),
   HF/Groq/Freesound (free assets). Cost/benefit transparency required first.
 

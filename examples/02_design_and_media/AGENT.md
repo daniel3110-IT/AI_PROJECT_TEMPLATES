@@ -18,11 +18,11 @@
   - Audio/SFX: scipy / numpy synthesis + FFmpeg tones/sweeps.
   - 3D placeholders: `blender --background --python script.py` (`bpy`).
   - Reuse `scripts/asset_generator/` before invoking any model.
-- **Tier 2 — Local AI (`/home/daniel/.lmstudio`, `/home/daniel/pinokio`):**
+- **Tier 2 — Local AI (`~/.lmstudio`, `~/pinokio` — host facts: `../../SYSTEM_INVENTORY.md` §2.2/§3.4):**
   - Inspect existing local models/datasets/workflows FIRST; reuse before creating.
   - Image, audio, TTS, light video — short iterative bursts only.
-  - Respect Radeon 680M iGPU thermal + shared-memory limits; offload heavy renders.
-  - 64 GiB RAM is the main asset: LLM text work is CPU/RAM-bound (cheap).
+  - Respect the recorded iGPU thermal + shared-memory limits; offload heavy renders.
+  - The host RAM pool is the main asset: LLM text work is CPU/RAM-bound (cheap).
 - **Tier 3 — Cost-optimized cloud APIs:**
   - Higgsfield (cinema-grade motion), OpenRouter (reasoning), HF/Groq/Freesound (free).
   - Only when local hardware is insufficient or a specialized benchmark justifies it.

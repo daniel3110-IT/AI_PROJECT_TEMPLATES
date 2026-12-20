@@ -78,8 +78,12 @@ Estimates account for Cline's repeated system prompt transmission, file tree con
 
 | Workflow Phase | Cline Mode Flow | Model Transition | Objective | Estimated Cost |
 | :--- | :--- | :--- | :--- | :--- |
-| **Phase 1** *(Task 1)* | **PLAN** $ightarrow$ **ACT** | `qwen/qwen3.6-plus` $ightarrow$ `deepseek/deepseek-v4.1-flash-1214` | 4-pillar audit & generation of `.md` planning blueprints in `{{PLANNING_OUTPUT_DIR}}` | `~$1.20 – $1.80` |
-| **Phase 2** *(New Task 2)* | **PLAN** $ightarrow$ **ACT** | `qwen/qwen3.6-plus` $ightarrow$ `deepseek/deepseek-v4.1-flash-1214` | Sequential implementation of code fixes, refactorings & global doc updates | `~$0.80 – $1.50` |
+| **Phase 1** *(Task 1)* | **PLAN** $
+ightarrow$ **ACT** | `qwen/qwen3.6-plus` $
+ightarrow$ `deepseek/deepseek-v4.1-flash-1214` | 4-pillar audit & generation of `.md` planning blueprints in `{{PLANNING_OUTPUT_DIR}}` | `~$1.20 – $1.80` |
+| **Phase 2** *(New Task 2)* | **PLAN** $
+ightarrow$ **ACT** | `qwen/qwen3.6-plus` $
+ightarrow$ `deepseek/deepseek-v4.1-flash-1214` | Sequential implementation of code fixes, refactorings & global doc updates | `~$0.80 – $1.50` |
 | **Phase 3** *(New Task 3)* | **PLAN** *(+ ACT if needed)* | **`qwen/qwen4-max`** *(+ `deepseek-v4.1-flash-1214`)* | Independent final QA sign-off against Phase 1 plans and checklists | `~$0.40 – $0.80` |
 | **Total Project Cycle** | — | — | **Full audit, implementation, and flagship QA verification** | **`~$2.40 – $4.10`** |
 

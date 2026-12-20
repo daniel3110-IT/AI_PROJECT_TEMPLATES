@@ -11,7 +11,12 @@
 > **Single source of truth rule:** do NOT duplicate these definitions elsewhere — reference
 > this file (or symlink it) instead. AI agents must never guess environment details: if a
 > fact is missing here, add it here instead of assuming it.
-> Last updated: 2026-12-19
+>
+> **Per-project stacks live elsewhere.** Software stack, runtime pins, `.env.example` and
+> setup commands of an individual project belong in `<project>/docs/ENV_SETUP.md`,
+> instantiated from [`environments/ENV_SETUP_TEMPLATE.md`](./environments/ENV_SETUP_TEMPLATE.md).
+> This file stays the host-level truth those project documents reference.
+> Last updated: 2026-12-20
 
 ---
 
@@ -36,7 +41,7 @@
 
 | Item | Value (example reference) |
 |---|---|
-| OS | Ubuntu 26.04.1 LTS |
+| OS | Ubuntu 26.04.1 LTS (Canonical) |
 | Kernel | Linux (5.15+ recommended) |
 | Shell | bash |
 | Init | systemd |
@@ -63,6 +68,29 @@
 |---|---|---|
 | `/` | OS + packages | verify before documenting: `lsblk -f; df -h` |
 | `~` | project workspaces, local models, handover staging | one 2 TB NVMe in this example |
+
+### 2.4 GPU acceleration & driver notes (iGPU host)
+
+| Item | Value (example reference) |
+|---|---|
+| Device | Radeon 680M — RDNA2, `gfx1035`, iGPU / unified memory (UMA) |
+| Device nodes | `/dev/kfd` and `/dev/dri/renderD128` present; the login user must be in the `render` and `video` groups |
+| Usable RAM | ~61 GiB of the 64 GB pool after firmware/reserved carve-outs |
+| ROCm | **not officially supported** on the 680M — only with `HSA_OVERRIDE_GFX_VERSION=10.3.0` (unofficial) |
+| Preferred backend | **Vulkan** — Ollama ≥ 0.12 (`OLLAMA_VULKAN=1` where the build needs it) or a llama.cpp Vulkan build |
+| vLLM | not sensible on this hardware (official ROCm targets dGPUs / Instinct) — rent a GPU instead |
+| ZLUDA / DirectML | Windows-only paths — not applicable on Linux |
+
+**Rules**
+
+- CPU/RAM-bound text work is the cheap default; iGPU acceleration is for short iterative
+  bursts (`rules/3TIER_PIPELINE.md`).
+- Confirm group membership and device nodes before blaming a model: `id -nG`, `ls -l /dev/kfd /dev/dri/renderD128`.
+- Change the backend only as a recorded decision (`adr/000-template.md`); a failed driver
+  experiment is rolled back, never left half-applied.
+- Consolidated from the dated research notes
+  [`finops/2026-12-14_architektur_openrouter-lokale-ki-recherche-ergebnis.md`](./finops/2026-12-14_architektur_openrouter-lokale-ki-recherche-ergebnis.md)
+  (§4.2) and [`finops/2026-12-14_anforderungen_openrouter-lokale-ki.md`](./finops/2026-12-14_anforderungen_openrouter-lokale-ki.md) (§4).
 
 ---
 
@@ -149,6 +177,10 @@ Pinokio apps (`~/pinokio/api/`): `comfy` · `fooocus` · `VoiceStudio-Pinokio.gi
 > **Scan note (2026-12-17):** only `python3` (3.14) and `ffmpeg` were on `PATH` at scan
 > time; `inkscape`, `blender`, `gimp`, `soffice` were **not** on `PATH` (may exist via
 > snap/flatpak/desktop entry). Confirm a tool with `which <tool>` before relying on it.
+>
+> **Editor sandbox note:** VS Code runs as a **Flatpak** on this workstation — `docker` and
+> `ollama` are invisible inside the sandbox (`which` finds nothing). Run host-level commands
+> from a host terminal or via `flatpak-spawn --host <cmd>`.
 
 ### 3.6 Optional cloud AI fallbacks (cost-gated)
 
@@ -190,6 +222,53 @@ python3 --version; node --version 2>/dev/null; php --version 2>/dev/null | head 
 docker --version 2>/dev/null; docker compose version 2>/dev/null; podman --version 2>/dev/null
 ffmpeg -version 2>/dev/null | head -1; git --version; make --version 2>/dev/null | head -1
 ```
+
+### 3.9 Ubuntu base-install baseline (host setup checklist)
+
+Consolidated from the archived workstation setup list (`Setup-Computer.txt`). Example
+reference — adapt it; verify a package with `dpkg -l <pkg>` / `flatpak list` before relying
+on it. **Per-project stacks do not go here** — see `environments/ENV_SETUP_TEMPLATE.md` §4.
+
+```bash
+# 1) base
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y flatpak curl wget git htop unzip ncdu tar
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakref
+
+# 2) containers (rootless alternative: podman)
+sudo apt install -y docker.io docker-compose-v2 podman
+sudo usermod -aG docker "$USER"          # re-login afterwards
+
+# 3) web stack (LAMP) + databases + Python
+sudo apt install -y apache2 libapache2-mod-php8.3 php8.3-cli php8.3-mysql php8.3-curl \
+  php8.3-mbstring php8.3-xml php8.3-gd php8.3-imagick php8.3-opcache mariadb-server
+sudo apt install -y postgresql postgresql-contrib python3 python3-pip python3-venv
+
+# 4) dev & IT tooling
+sudo apt install -y qtcreator qt6-base-dev git-gui tig virtualbox filezilla wireshark \
+  remmina pacmanager keepassxc
+
+# 5) media, office & misc
+sudo apt install -y gimp krita inkscape darktable blender audacity vlc kdenlive lmms \
+  obs-studio libreoffice thunderbird evince pdfmixtool steam-installer
+```
+
+| Layer | Install channel | Notes |
+|---|---|---|
+| VS Code | deb or Flatpak | the Flatpak sandbox hides host Docker/Ollama (§3.5) |
+| DBeaver · pgAdmin · draw.io · Podman Desktop · Postman | Flatpak / vendor download | `flatpak install flathub <app-id>` |
+| Apache Directory Studio | vendor archive | LDAP tooling |
+| LM Studio · Pinokio | vendor installer | local AI runtime (§3.4) |
+| Stirling-PDF · PDF Mix Tool | self-hosted / apt | PDF manipulation |
+| Chrome · Obsidian · Telegram · Prism Launcher · ProtonUp-Qt | deb / Flatpak / vendor | workstation apps |
+
+**Database hardening (MariaDB):**
+
+- Run `sudo mysql_secure_installation` after install.
+- App users get DML only: `CREATE USER '<user>'@'localhost' IDENTIFIED BY '<password>';`
+  then `GRANT SELECT, INSERT, UPDATE, DELETE ON <db>.* TO '<user>'@'localhost';` and
+  `FLUSH PRIVILEGES;`.
+- Per-project schema and user names belong in the project `docs/ENV_SETUP.md` §4, not here.
 
 ---
 
@@ -343,6 +422,7 @@ See `blueprints/security/secrets-and-crypto.md` and `scripts/audit/secret_scanne
 
 | Date | Change |
 |---|---|
+| 2026-12-20 | v1.8.0: consolidated the host GPU/driver notes (§2.4 — Radeon 680M `gfx1035`, Vulkan vs. ROCm override, `/dev/kfd`, vLLM not sensible), the Flatpak editor-sandbox note (§3.5) and the Ubuntu base-install baseline (§3.9) from the scattered notes; per-project stacks moved to `environments/ENV_SETUP_TEMPLATE.md` (cross-linked in the header notice) |
 | 2026-12-19 | v1.7.0: Dev/Test local stack defaults added — `11434` Ollama, `1234` LM Studio, `5678` n8n, `8188` ComfyUI in §4.2/§4.3 plus new §4.6 (`PROJECT_PROFILE.yaml` binding) |
 | 2026-12-19 | Restructured to 6 Dev/Test sections; production boundary added; personal identifiers replaced with placeholders; template example notice added |
 | 2026-12-17 | Created canonical inventory from workstation ground truth |

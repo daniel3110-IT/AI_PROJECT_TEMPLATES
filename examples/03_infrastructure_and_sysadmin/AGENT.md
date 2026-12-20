@@ -18,8 +18,9 @@
 ## 2. 3-Tier Asset & AI Escalation Pipeline (mandatory)
 - **Tier 1 — Deterministic code-first:** generate diagrams (matplotlib/SVG),
   config templates, provisioning scripts, placeholder icons via code + CLI.
-- **Tier 2 — Local AI:** `/home/daniel/.lmstudio` for config/IaC drafting and
-  review; `/home/daniel/pinokio` for light media only. Inspect local first.
+- **Tier 2 — Local AI:** `~/.lmstudio` for config/IaC drafting and review;
+  `~/pinokio` for light media only. Host facts: `../../SYSTEM_INVENTORY.md`
+  §2.2/§3.4 — reference, never copy. Inspect local first.
 - **Tier 3 — Cloud (cost-optimized):** OpenRouter for complex design reasoning;
   HF/Groq free tiers. Paid calls require cost/benefit + approval.
 
@@ -37,6 +38,6 @@
 4. Verify (health check / ping / `docker ps`). 5. Report result + rollback (≤3 lines).
 
 ## 5. Never
-- Exceed the host resource budget (64 GiB RAM / NVMe).
+- Exceed the host resource budget recorded in `../../SYSTEM_INVENTORY.md` §2.2.
 - Leave a service exposed on `0.0.0.0` without a documented reason.
 - Claim a service is healthy without a check that proves it.

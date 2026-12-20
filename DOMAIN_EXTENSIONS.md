@@ -134,6 +134,20 @@ project capabilities to roles, skills and blueprints (`roles/_routing_matrix.md`
 `security_mode: local-only` is a hard block on external LLM hosts; every local endpoint is a
 loopback Dev/Test service (`AGENTS.md` §2e, §2f).
 
+## Documentation modularization & Dev/Test environment layer (2026-12-20, v1.8.0)
+
+| Addition | Kind | Purpose |
+|---|---|---|
+| `PROVENANCE.md` (new) | root document | provenance · versioning strategy (`MAJOR.MINOR.PATCH` rules, verification gate, append-only history) · full release history v1.0.0 → v1.8.0 · license & attribution — extracted from `README.md` §9, which keeps a summary + link |
+| `environments/ENV_SETUP_TEMPLATE.md` (new) | template | per-project Dev/Test environment document: project & environment metadata · OS & container runtime · core language & runtime versions · software stack & dependencies (datastores, brokers, vector stores, local AI runners, apt/flatpak) · environment variables & secrets management · setup/build/verification commands · hardware/resource constraints · instantiation checklist |
+| `environments/README.md` (new) | folder index | instantiate per project (`cp … <project>/docs/ENV_SETUP.md`), naming per environment type (`ENV_SETUP.md` · `.test.md` · `.staging.md`), single-source-of-truth map, guardrails |
+| `SYSTEM_INVENTORY.md` §2.4 / §3.5 / §3.9 (extended) | host inventory | GPU/driver notes (Radeon 680M `gfx1035`, Vulkan vs. ROCm override, `/dev/kfd`, vLLM not sensible), Flatpak editor-sandbox note, Ubuntu base-install baseline |
+| `rules/3TIER_PIPELINE.md` · `examples/*/AGENT.md` · `examples/03_infrastructure_and_sysadmin/PROJECT_CHARTER.md` (deduplicated) | reference cleanup | hardware/path duplicates replaced by references to `SYSTEM_INVENTORY.md` §2.2/§2.4/§3.4 |
+
+Host facts have exactly one home (`SYSTEM_INVENTORY.md`); project stacks have exactly one
+template (`environments/ENV_SETUP_TEMPLATE.md`); release history has exactly one home
+(`PROVENANCE.md`). `README.md` §9 is a summary + link only.
+
 ## Relationship to the existing template
 - The existing `AGENTS.md` / `tiers/` / `workflows/` remain the software-engineering
   contract. The 3-Tier pipeline (`rules/3TIER_PIPELINE.md`) is the canonical

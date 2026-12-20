@@ -26,8 +26,11 @@
    `blueprints/`, `roles/`, `skills/` — never the whole tree.
 4. Create `docs/finops/ledger.md` from `finops/cost-tracking-template.md`; fill the header.
 5. Create `adr/` from `adr/000-template.md` (first decision → `adr/0001-*.md`).
-6. Install one IDE adapter from `adapters/` (§5).
-7. Run the Phase 0 checklist in your tier file, then start with
+6. Create `docs/ENV_SETUP.md` from `environments/ENV_SETUP_TEMPLATE.md` — pin the project
+   stack, `.env.example`, setup/verification commands and resource limits
+   (`environments/README.md` §2); host facts stay in `SYSTEM_INVENTORY.md`.
+7. Install one IDE adapter from `adapters/` (§5).
+8. Run the Phase 0 checklist in your tier file, then start with
    `workflows/01-discovery-specification.md` → `workflows/05-vertical-slice-protocol.md`.
 
 ## 3. Automated CLI Bootstrap (`scripts/project_init/init_project.py`)
@@ -344,7 +347,10 @@ python3 scripts/audit/token_budget_estimator.py README.md --tier 2 --cost
 | `blueprints/infrastructure/prod-handover-protocol.md` | Dev/Test (AI) → Production (AI-free) boundary + release checklist (§7) |
 | `examples/prod_handover_template/` | copy-ready handover package skeleton (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
 | `TEMPLATE_INDEX.md` | one-screen task → file map + context budgets |
-| `README.md` | repository overview, installation options A–D, provenance |
+| `README.md` | repository overview, installation options A–D, provenance summary |
+| `PROVENANCE.md` | provenance, versioning strategy, full release history, license & attribution |
+| `environments/ENV_SETUP_TEMPLATE.md` | per-project Dev/Test environment document (stack · runtimes · `.env` · setup/verify commands · resource limits) |
+| `SYSTEM_INVENTORY.md` | host single source of truth (OS, hardware, GPU/driver notes, runtimes, ports, paths) |
 | `workflows/05-vertical-slice-protocol.md` | the loop every task must complete |
 | `finops/cost-tracking-template.md` | source for `docs/finops/ledger.md` |
 | `examples/*/reference_run/` | filled ADR / handoff / ledger examples per domain |

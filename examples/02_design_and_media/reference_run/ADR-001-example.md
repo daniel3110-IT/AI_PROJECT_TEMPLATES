@@ -14,7 +14,7 @@
 ## 1. Context & Problem Statement
 The Brand Reel 2026 storyboard must be locked before any render budget is spent. The
 3-Tier pipeline (`rules/3TIER_PIPELINE.md`) forbids jumping to a paid API, and the local
-Radeon 680M iGPU is thermal-limited, so heavy Tier-2 renders must stay short and iterative.
+Radeon 680M iGPU is thermal-limited (`SYSTEM_INVENTORY.md` §2.2), so heavy Tier-2 renders must stay short and iterative.
 
 ## 2. Decision Drivers & FinOps Impact
 - Drivers: zero-cost first · reproducibility · fast iteration

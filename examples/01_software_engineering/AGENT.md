@@ -22,9 +22,9 @@
 - **Tier 1 — Deterministic code-first:** icons/SVGs/diagrams/placeholder assets
   via `scripts/asset_generator/` (Pillow, CairoSVG, matplotlib, scipy, FFmpeg).
   Always exhaust this tier before any AI call.
-- **Tier 2 — Local AI:** `/home/daniel/.lmstudio` (LLMs on 64 GiB RAM) and
-  `/home/daniel/pinokio` (multimodal). Inspect local models/workflows first;
-  respect Radeon 680M iGPU thermal/compute limits.
+- **Tier 2 — Local AI:** `~/.lmstudio` (LLMs) and `~/pinokio` (multimodal). Host RAM
+  pool, paths and iGPU limits: `../../SYSTEM_INVENTORY.md` §2.2/§3.4 — reference, never copy.
+  Inspect local models/workflows first; respect the recorded iGPU thermal/compute limits.
 - **Tier 3 — Cloud APIs (cost-optimized):** OpenRouter, Higgsfield, HF Inference,
   Groq, Freesound. Only when local is insufficient and cost/benefit is justified.
   Free tiers before paid; get explicit approval before any paid call.

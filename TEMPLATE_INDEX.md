@@ -17,6 +17,8 @@
 | Harden a container stack / server baseline | `blueprints/infrastructure/docker-compose-hardened.yml` + `blueprints/infrastructure/server-baseline-hardening.md` | app blueprints |
 | Hand a verified Dev/Test build to AI-free production | `blueprints/infrastructure/prod-handover-protocol.md` + `examples/prod_handover_template/` | app internals, whole repo |
 | Check the Dev/Test environment facts (OS, runtimes, ports, paths) | `SYSTEM_INVENTORY.md` (the example inventory — replace or symlink your own) | repo re-read |
+| Document one project's Dev/Test environment (stack, runtimes, `.env`, setup, limits) | `environments/ENV_SETUP_TEMPLATE.md` (+ `environments/README.md` §2) | whole repo, `PROJECT_PROFILE.yaml` copy-paste |
+| Check provenance, version history or license terms | `PROVENANCE.md` | repo re-read |
 | Audit the repository (links, role counts, English-only, index) | `scripts/audit/verify_repo_integrity.py` | whole repo |
 | Scan for leaked secrets | `scripts/audit/secret_scanner.py` | everything else |
 | Estimate context tokens & USD cost | `scripts/audit/token_budget_estimator.py --cost` | unrelated docs |
@@ -123,3 +125,5 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `skills/cross-platform-scripting/SKILL.md` | ✅ | ✅ | ✅ | ✅ |
 | `skills/desktop-ipc-security/SKILL.md` | – | opt | opt | opt |
 | `skills/universal-tool-onboarding/SKILL.md` | ✅ | ✅ | ✅ | ✅ |
+| `environments/ENV_SETUP_TEMPLATE.md` | ✅ | ✅ | ✅ | ✅ |
+| `PROVENANCE.md` | ✅ | ✅ | ✅ | ✅ |

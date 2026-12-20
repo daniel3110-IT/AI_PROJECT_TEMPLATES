@@ -8,6 +8,10 @@
 | **Data sources** | File-system audit of `00Wichtig` (43 files / 9 folders), OpenRouter docs (provider routing, model fallbacks, limits, ZDR, presets, latest resolution, FAQ), live catalog `GET /api/v1/models` (469 models, retrieved 2026-12-14), LiteLLM docs (reliability/fallbacks, OpenRouter provider) |
 | **Companion files** | `config/litellm-config.yaml`, `config/ollama.env`, `scripts/bench_local.py`, `../../00_Meta/reorganize_00wichtig.py` |
 
+> **Host facts consolidated (2026-12-20):** the hardware, GPU/backend and editor-sandbox
+> findings of this dated research note are consolidated in `../SYSTEM_INVENTORY.md` §2.2,
+> §2.4 and §3.5 — that file is the single source of truth; this note keeps the dated reasoning.
+
 > **Note on reliability:** Prices and model IDs come from the live catalog of 2026-12-14 and change continuously (for DeepSeek, for example, prices depend on the time of day via `pricing.overrides`). Token/s figures for the local hardware are **physically derived estimates** (memory bandwidth ÷ active model size). They must be measured with `scripts/bench_local.py` in roadmap phase 1.
 
 ---

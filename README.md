@@ -1,7 +1,6 @@
-# Enterprise AI Project Template — v1.7.0
+# Enterprise AI Project Template — v1.8.0
 
-> A **universal, cost-optimized, AI-driven software engineering blueprint** for new
-> projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
+> A **universal, cost-optimized, AI-driven engineering, infrastructure & automation blueprint** new and existing projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
 > Built from the hard-won lessons of AI_CINEHAUS_Cinemasystem_SASS (Rev. 11→45), generalized so no
 > project relearns them. **License: MIT · Language: English only.**
 
@@ -114,6 +113,8 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
 | `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt · Dev/Test (AI) → Production (AI-free) handover workflow (§7) |
 | `SYSTEM_INVENTORY.md` | **Public Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths (single source of truth — replace with your own or symlink; never duplicate) |
+| `PROVENANCE.md` | Provenance, versioning strategy (`MAJOR.MINOR.PATCH` rules), full release history (v1.0.0 → v1.8.0) and license & attribution — extracted from `README.md` §9 |
+| `environments/` | Per-project Dev/Test environment documentation: `ENV_SETUP_TEMPLATE.md` (metadata · OS & container runtime · language/runtime versions · software stack & dependencies · env vars & secrets · setup/build/verify commands · hardware/resource constraints) + `README.md` (instantiation, naming, cross-links) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |
 | `adapters/` | 4 thin entry-point wrappers (<35 lines each) for AI coding tools: `CLAUDE.md` (Claude Code) · `.cursorrules` (Cursor) · `.clinerules` (Cline / Roo Code) · `copilot-instructions.md` (→ `.github/`) — read `AGENTS.md` first, route via `TEMPLATE_INDEX.md`, obey §2c + §2d |
@@ -215,86 +216,11 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 
 ## 9. Provenance, versions & license
 
-- **v1.7.0** (19.12.2026): **universal capability & tool binding** —
-  `PROJECT_PROFILE.yaml` (project tier, `security_mode` local-only/hybrid/cloud-enabled,
-  `capabilities` scripting/local_ai/automation/desktop_client, `local_endpoints`,
-  extensible `custom_tools`, `setup`, `constraints`); **`AGENTS.md` §2f — Project
-  Capability & Tool Binding** (read the profile at session start, activate only declared
-  capabilities, block cloud LLM calls in `local-only`, onboard custom tools via the
-  universal contract); **cross-platform by design** — `setup.os_targets: [windows, macos,
-  linux]`, Bash 3.2+ safe scripts (macOS default shell: no `declare -A`, no `mapfile`, no
-  GNU-only `sed -i`), `pathlib.Path` + `shutil.which`, Python 3.10+ starters, `HMAC-SHA256`
-  webhook auth, and OS-standard desktop data paths (`%APPDATA%` · `~/Library/Application
-  Support/` · `~/.config/`); roster **27 → 31** with 4 new engineering personas
-  (`local-ai-runtime-engineer`, `automation-workflow-architect`,
-  `system-scripting-specialist`, `desktop-client-architect`) and routing domain
-  `04_universal_and_local_stack` (`roles/_routing_matrix.md` §5.1); 5 new operator skills
-  (`local-inference-routing`, `workflow-json-handling`, `cross-platform-scripting`,
-  `desktop-ipc-security`, `universal-tool-onboarding`); 5 new blueprints
-  (`blueprints/universal/universal-tool-and-setup-adapter.md` — the 4-Step Universal
-  Integration Contract + standard `setup/` layout, `blueprints/ai-local/local-llm-adapter.md`,
-  `blueprints/automation/node-workflow-integration.md`,
-  `blueprints/language-stacks/scripting-standards.md`,
-  `blueprints/desktop/standalone-app-architecture.md`); `SYSTEM_INVENTORY.md` §4.2/§4.3/§4.6
-  register the Dev/Test local ports (`11434` Ollama, `1234` LM Studio, `5678` n8n,
-  `8188` ComfyUI); indexes, manifests, scaling matrix and catalogs synchronized.
-- **v1.6.0** (19.12.2026): **Dev/Test (AI) → Production (AI-free) boundary** —
-  `AGENTS.md` §2e (Dev/Test-only AI execution), new
-  `blueprints/infrastructure/prod-handover-protocol.md` (allowed/forbidden AI actions,
-  deterministic handover package, human execution model, copy-ready Production Release
-  Checklist) and `examples/prod_handover_template/` (copy-ready package skeleton:
-  `artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`);
-  `SYSTEM_INVENTORY.md` rebuilt as a **public Dev/Test example blueprint** (6 sections:
-  environment scope · OS & hardware · runtimes & dependencies · network & port map ·
-  security & access boundaries · project/test/handover paths) with a template example
-  notice and sanitized placeholders; `blueprints/architecture/decoupling-core-integrations.md`
-  generalized from LDAP/mail/AI to **any optional external integration** (identity/SSO,
-  email/notifications, AI/LLM, payments, storage/groupware, webhooks — LDAP/Mail/AI kept as
-  reference example); `USAGE_GUIDE.md` §7 handover workflow; indexes, manifest, scaling
-  matrix and examples README synchronized.
-- **v1.5.0** (19.12.2026): AI-tool **adapters** (`adapters/` — `CLAUDE.md`, `.cursorrules`,
-  `.clinerules`, `copilot-instructions.md`; <35 lines each, read `AGENTS.md` first);
-  **interactive cost-aware bootstrapper** `scripts/project_init/init_project.py`
-  (`--interactive` wizard recommends tier + est. monthly cost, the human decides;
-  `--tier/--domain/--ide`, selective tier/domain copy, adapter install, ledger pre-fill);
-  **Agent Anti-Drift & Circuit-Breaker Rules** in `AGENTS.md` §2d (350-line file cap,
-  diff-only edits, stop after 3 consecutive failures); **one-shot reference artifacts**
-  `examples/*/reference_run/` (`ADR-001-example.md`, `00-handoff-snapshot-example.md`,
-  `ledger-example.md` per domain); indexes, scaling matrix and `examples/README.md`
-  synchronized; **brownfield adoption playbook** — `USAGE_GUIDE.md` operational handbook
-  with the non-destructive 4-stage incremental path for existing projects (linked from
-  Option C above).
-- **v1.4.0** (19.12.2026): mandatory **Human-in-the-Loop Decision Gate** (`AGENTS.md` §2c;
-  enforced in `rules/3TIER_PIPELINE.md` + `finops/model-routing-table.md` §6) — options +
-  cost + recommendation, then the human decides; **dual-mode audit suite**
-  `scripts/audit/` (`verify_repo_integrity.py`, `secret_scanner.py`,
-  `token_budget_estimator.py`, `decision_advisor.py`; stdlib only, CI exit codes + human
-  `--interactive` modes); **CI** `.github/workflows/template-lint.yml` (push / PR /
-  `workflow_dispatch`); **hardened infrastructure blueprints**
-  `blueprints/infrastructure/` (`docker-compose-hardened.yml` with cost profiles A/B/C,
-  `server-baseline-hardening.md` with `at` rollback timer + hosting cost matrix);
-  rewritten `adr/000-template.md`, `workflows/00-handoff-snapshot.md`,
-  `blueprints/analysis/data-and-state-modeling.md` (Mermaid ERD + state diagrams);
-  indexes, scaling matrix and catalogs synchronized.
-- **v1.3.0** (19.12.2026): roster 21 → 27 — new specialist personas
-  (`architecture/discovery-domain-analyst`, `strategy-management/finops-controller`,
-  `engineering/ai-prompt-eval-engineer`, `engineering/sre-disaster-recovery`,
-  `engineering/network-edge-specialist`, `quality-docs/security-hardening-auditor`);
-  merged aliases — Technical Writer & Knowledge Curator →
-  `quality-docs/senior-documentation-specialist.md`, Infrastructure & Systems Architect →
-  `architecture/senior-principal-infrastructure-architect.md`, Platform & IaC Automation
-  Engineer → `engineering/senior-infrastructure-engineer.md`; conditional
-  `skills/localization-i18n/` (Design/Media + frontend only) and domain-aware routing
-  (`roles/_routing_matrix.md` §5, infrastructure safety protocol); new governance &
-  analysis templates `adr/000-template.md`, `workflows/00-handoff-snapshot.md`,
-  `blueprints/analysis/data-and-state-modeling.md`; index/tier registries refreshed.
-- **v1.2.0** (17.12.2026): documented the domain-agnostic layer already in the repo —
-  `SYSTEM_INVENTORY.md`, `DOMAIN_EXTENSIONS.md`, `rules/3TIER_PIPELINE.md`, `examples/`
-  (3 domain examples), `scripts/` (`asset_generator/`, `project_init/`); README folder
-  table + provenance updated (no curated policy files changed).
-- **v1.1.0** (16.12.2026): + `blueprints/api`, `blueprints/frontend`, `blueprints/backend`
-  (FE↔BE separation), FE/BE boundary in `AGENTS.md` §2b + engineer role, FinOps optimization
-  report + OpenRouter analyses, `TEMPLATE_INDEX.md` updates.
-- **v1.0.0** (Dec 2026): initial suite derived from `KI_CINEHAUS` Rev. 39–44
-  (`docs/`, `AGENT.md`, after-action reports).
-- **License:** MIT (see `LICENSE`). Reuse freely; keep the copyright notice.
+- **Current version:** v1.8.0 (2026-12-20) — documentation modularized, Dev/Test
+  environment layer added, host inventory consolidated.
+- **Origin:** built from the hard-won lessons of `AI_CINEHAUS_Cinemasystem_SASS`
+  (Rev. 11 → 45), generalized so no project relearns them; first release v1.0.0 (Dec 2026).
+- **License:** MIT — see [`LICENSE`](./LICENSE). Reuse freely; keep the copyright notice.
+
+Release history (v1.0.0 → v1.8.0), the versioning strategy and the attribution rules live in
+**[Provenance, Versions & License](./PROVENANCE.md)**.

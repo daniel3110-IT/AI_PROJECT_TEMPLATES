@@ -43,6 +43,9 @@ The **OpenRouter API** acts as the central gateway to numerous LLM providers thr
 * **System:** AMD Ryzen 7 7735U with integrated Radeon 680M graphics and 64 GB RAM.
 * **Assessment:** 64 GB of system RAM allows larger models and contexts than classic 16 GB systems. However, the integrated GPU (shared memory) and the memory bandwidth limit output speed and the VRAM budget. High token/s rates are mainly achieved with compact to mid-sized models (approx. 3B–14B, some small MoEs) and suitable quantization (e.g. Q4).
 
+> Host facts consolidated (2026-12-20): the hardware assessment above is recorded once in
+> `../SYSTEM_INVENTORY.md` §2.2 and §2.4 — this note keeps the dated model-selection reasoning.
+
 ### Local model selection (Ollama & LM Studio)
 * **Fast & resource-efficient (approx. 3B–8B, Q4/Q5):** for Bash/PowerShell/Python snippets, short commit/diff summaries, classification and fast agent steps.
 * **Balanced (approx. 9B–14B, Q4 or small MoE):** for code review drafts, feature/change plans, documentation adjustments and tool calling with clean JSON.
