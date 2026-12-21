@@ -42,3 +42,38 @@ RFC 9457 `problem+json` (or the stack equivalent) for **all** errors. No stack t
 - [ ] Versioning strategy defined; breaking changes gated.
 - [ ] Contract test per boundary, green in CI.
 - [ ] Frontend builds against a mock; backend tested without the frontend.
+
+---
+
+## 7. Abuse protection (rate limit + lockout)
+
+- **Rate limit per IP** — e.g. 300 requests/min per IP, logged to an access table;
+  over the limit → `429` with `Retry-After`.
+- **Brute-force lockout for static tokens** — 10 invalid tokens within 15 minutes lock
+  the IP for 15 minutes (sliding window) → `429` + `Retry-After`.
+- **Token only in a header** (`X-API-Token` / `Authorization: Bearer`) — never a
+  query string; tokens in URLs leak into access logs.
+- **Stable machine-readable error codes per status**:
+
+| Status | Code |
+|---|---|
+| 400 | `bad_request` |
+| 401 | `unauthorized` |
+| 403 | `forbidden` |
+| 404 | `not_found` |
+| 405 | `method_not_allowed` |
+| 429 | `rate_limited` |
+| 502 | `bad_gateway` |
+| 503 | `service_unavailable` |
+| any other 5xx | `server_error` |
+
+- **Envelope evolution** — when a new error envelope is introduced, keep the legacy
+  keys for existing clients during a deprecation window (new shape + old keys in the
+  same response body); remove the old keys only after the window closes.
+- **Access logging never breaks the request** — the log insert is best-effort; a
+  missing log table must not turn a working endpoint into a 500.
+
+### Acceptance (additions)
+- [ ] Rate limit + lockout configured and tested (`429` + `Retry-After`).
+- [ ] Token never accepted from a query string.
+- [ ] Stable error codes per status; envelope migration keeps legacy keys.

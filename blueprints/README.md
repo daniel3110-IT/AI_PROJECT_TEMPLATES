@@ -33,6 +33,10 @@ to verify the work. Load only what `tiers/scaling_matrix.md` marks active.
 | `ai-local/local-llm-adapter.md` | unified `health_check()` / `generate()` interface, local-first routing, FinOps logging | integrating Ollama / LM Studio / llama.cpp |
 | `automation/node-workflow-integration.md` | `workflows_external/` layout, webhook contracts, `202 Accepted` + polling, Error Trigger | n8n / ComfyUI workflow integration |
 | `desktop/standalone-app-architecture.md` | typed IPC topology, `webPreferences` baseline, OS-standard data paths, child-process lifecycle | Electron / Tauri / Python GUI clients |
+| `initialization/two-mode-init.md` | clean install (schema + admin only) vs. Dev/Test seed bundle with manifest and ID bands | project needs production baseline + demo dataset |
+| `quality/quality-gate-sweep.md` | one-command multi-language syntax + audit gate with exit-code contract | before every commit / CI gate setup |
+| `security/session-hardening.md` | httponly/SameSite/secure cookies, proxy-aware TLS, idle timeout, id rotation, login throttling | implementing or reviewing session auth |
+| `security/audit-trail.md` | one `audit()` helper, append-only log table, what never to log | state-changing actions need traceability |
 
 `reference/` holds carried-over assets from the source project:
 `php-templates/` (copy-ready PHP/Compose/CI files) and `agent-md-full-template.md`.

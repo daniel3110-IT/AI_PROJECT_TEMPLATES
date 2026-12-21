@@ -45,3 +45,22 @@ Start date:                YYYY-MM-DD
 
 ## 6. Optimisation backlog
 - [ ] `«tactic»` — expected saving `«…»` — owner — status.
+
+## 7. Worked example — cap breach recorded honestly (measured, source project)
+
+```
+PERIOD 1 (15.12.2026, closed):
+  Cap:              $20.00
+  Alerts:           50% = $10.00 · 80% = $16.00 · 100% = $20.00   owner: project-lead
+  Spent (tracked):  $0.24 (phase-1 audit)
+  Spent (ACTUALS):  $73.91  ← provider export 2026-11-15 → 12-15
+                          (8 models · 2.056 trillion tokens · 7,066 requests)
+  STATUS:           OVER CAP (3.7×) — cause: 78.7 % of spend on escalation/frontier
+                    models ($58.13); counterfactual with strict routing: $16.88
+  Action:           strict routing enforced; no auto-escalation; cache hit 95.9 %
+```
+
+Rules visible in the example:
+- always record the **actual** even when it is over the cap — never hide a breach;
+- name the biggest driver and the counterfactual in the ledger row;
+- the next period cap is a proposal awaiting approval, not a silent reset.

@@ -75,6 +75,7 @@ symlinks `docs/SYSTEM_INVENTORY.md`, prints a **Next Steps** checklist.
 4. **Hand off:** fresh thread → `workflows/00-handoff-snapshot.md` (≤ 40 lines; replaces a repo re-read).
 5. **Cost & safety:** budgets `TEMPLATE_INDEX.md` §2 · human decision gate `AGENTS.md` §2c ·
    anti-drift `AGENTS.md` §2d · 85/12/3 routing `finops/model-routing-table.md`.
+6. **Gate:** run the quality gate sweep (`blueprints/quality/quality-gate-sweep.md`) before the slice closes.
 ## 5. Tool Integration (copy-paste)
 
 All adapters live in `adapters/`; each is a thin wrapper (<35 lines) that tells the tool
@@ -354,3 +355,11 @@ python3 scripts/audit/token_budget_estimator.py README.md --tier 2 --cost
 | `workflows/05-vertical-slice-protocol.md` | the loop every task must complete |
 | `finops/cost-tracking-template.md` | source for `docs/finops/ledger.md` |
 | `examples/*/reference_run/` | filled ADR / handoff / ledger examples per domain |
+| `docs/lessons-learned-and-pitfalls.md` | symptom → root cause → prevention catalog from the source project |
+| `docs/legacy-migration-playbook.md` | legacy takeover assessment, 15 error→solution mappings, phase order |
+| `docs/finops-empirical-report.md` | measured field data behind the 85/12/3 policy (77 % savings proof) |
+| `docs/anti-over-engineering-rules.md` | what not to build — scope and size guardrails |
+| `blueprints/initialization/two-mode-init.md` | clean install vs. Dev/Test seed bundle |
+| `blueprints/quality/quality-gate-sweep.md` | one-command multi-language syntax + audit gate |
+| `blueprints/security/session-hardening.md` | httponly/SameSite/secure cookies, proxy-aware TLS, idle timeout, login throttling |
+| `blueprints/security/audit-trail.md` | one `audit()` helper, append-only log, never log secrets |

@@ -1,0 +1,32 @@
+(Wichtig: immer nach TASK / CHANGES / FEATURES kann in act mode nur FIX weren, Für PLAN Mode dan immer neuen Chat (kosten zuhoch bei Mode wechslen))
+
+PROJECT PATH: [HIER DEN PFAD ZUM AKTUELLEN PROJEKT EINTRAGEN]
+TEMPLATE LIBRARY (LOCAL): /home/daniel/Schreibtisch/Dokumenet_Material/04Projekte/01ProgrammierungDaten/00_AI_PROJECT_TEMPLATES
+TEMPLATE LIBRARY (REF): https://github.com/daniel3110-IT/AI_PROJECT_TEMPLATES
+
+######################################################################################
+TASK / CHANGES / FEATURES:
+[HIER DEINE ÄNDERUNGEN / FEATURES EINTRAGEN]
+
+
+
+
+######################################################################################
+RULES & SETUP (READ FIRST):
+• Load rules, roles, skills, blueprints, and workflows on demand from TEMPLATE LIBRARY (LOCAL). Do NOT read the entire template library or target repo.
+• Read AGENTS.md first, then use TEMPLATE_INDEX.md + roles/_routing_matrix.md to activate ONLY the required roles, skills, and tier rules for this task.
+• Apply all work strictly inside PROJECT PATH. Follow workflows/05-vertical-slice-protocol.md, keep files under 350 lines, and write all code/docs/comments in English.
+WORKFLOW (STRICT NO-SWITCH FINOPS RULE):
+1. PLAN MODE (qwen/qwen3.6-plus):
+	• Analyze the task in PROJECT PATH using targeted grep/line-range reads.
+	• List the activated roles and skills from TEMPLATE LIBRARY.
+	• Create/update the required .md planning/spec files and write a clear step-by-step execution plan.
+	• STOP after planning and ask for approval before any code is written.
+2. ACT MODE (deepseek/deepseek-v4.1-flash-1214) - ONLY AFTER APPROVAL:
+	• Execute ONLY the approved plan inside PROJECT PATH (write/edit code and .md files via targeted diffs).
+	• Run verification/lint checks (stop after 3 failed attempts per AGENTS.md §2d).
+	• Finish with a short summary so this chat can be closed cleanly (no switching back to Plan Mode).
+	
+	
+	
+Erstellen eine detaillierte masterpromt in englisch 

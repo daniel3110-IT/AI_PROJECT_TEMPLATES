@@ -32,6 +32,10 @@ ai-local/local-llm-adapter.md                | opt,T2,T3,T4 | universal/universa
 automation/node-workflow-integration.md      | opt,T2,T3,T4 | -                          | n8n / ComfyUI workflow integration | workflows_external/ layout used; async 202 + polling; Error Trigger present; exported JSON free of credentials
 language-stacks/scripting-standards.md       | all         | -                          | writing PowerShell / Bash / Python CLI scripts | fail-fast header; --dry-run / -WhatIf honoured; exit codes 0/1/2 deterministic; idempotent re-run
 desktop/standalone-app-architecture.md       | opt,T2,T3,T4 | security/secrets-and-crypto.md | Electron / Tauri / Python GUI desktop client | contextIsolation on; nodeIntegration off; sandbox on; typed IPC whitelist; OS-standard user data paths; children cleaned up
+initialization/two-mode-init.md              | opt,T2,T3,T4 | architecture/database-migrations.md, security/secrets-and-crypto.md | clean production install + separate dev/test seed bundle | mode A creates schema + one admin only; mode B bundle excluded from production; idempotent seeds with ID bands
+quality/quality-gate-sweep.md                | all          | -                          | before every commit / CI gate setup | syntax sweep exit 0; audit sweep exit 0; exit codes 0/1/2
+security/session-hardening.md                | opt,T2,T3,T4 | architecture/rbac-auth.md  | implementing or reviewing session auth | httponly+SameSite+secure; proxy-aware TLS; idle timeout; id regenerated; login throttling
+security/audit-trail.md                      | opt,T2,T3,T4 | architecture/rbac-auth.md  | state-changing actions need traceability | every write calls audit(); append-only; no secrets logged
 ```
 
 ## Validate coverage (bash)

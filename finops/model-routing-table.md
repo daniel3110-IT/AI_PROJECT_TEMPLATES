@@ -56,3 +56,20 @@ for rare hard cases. **Prices change** — re-verify and re-date before relying 
   project `AGENTS.md` / ADR (`adr/000-template.md`).
 - Tooling: `scripts/audit/decision_advisor.py --category ai` ·
   `scripts/audit/token_budget_estimator.py --cost`.
+
+## 7. Measured field evidence (Dec 2026, source project)
+
+Empirical evidence behind the 85/12/3 policy — full report: `../docs/finops-empirical-report.md`.
+
+| Metric | Measured |
+|---|---|
+| Cap vs actual (period 1) | $20.00 cap · $73.91 actual → 3.7× over cap |
+| Escalation/frontier share of spend | 78.7 % ($58.13 of $73.91) |
+| Counterfactual with strict cheap-tier routing | $16.88 → up to 77 % savings |
+| Cache hit rate (period 3) | 95.9 % · blended $0.04 / 1M tokens |
+| 7-day spend / requests / tokens | $102.51 · 9,210 requests · 2.61 B tokens |
+
+- The top spend lines were the plan/reasoning models (57.7 % on the primary plan
+  model; 18.3 % on the rare escalation model) — not the cheap worker.
+- Levers that worked: strict routing, no auto-escalation, prompt caching with stable
+  prefixes, line-range reads, fresh threads, 50/80/100 % checkpoints.

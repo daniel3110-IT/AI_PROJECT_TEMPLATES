@@ -48,6 +48,11 @@ turns those failure modes into enforceable contracts.
 | Credentials leak in an exported n8n / ComfyUI workflow JSON | `skills/workflow-json-handling/SKILL.md` + `scripts/audit/secret_scanner.py` |
 | Operational script mutates state with no dry-run and no exit-code contract | `blueprints/language-stacks/scripting-standards.md` + `skills/cross-platform-scripting/SKILL.md` |
 | Desktop client exposes Node/OS access to the renderer | `blueprints/desktop/standalone-app-architecture.md` + `skills/desktop-ipc-security/SKILL.md` |
+| Demo rows ship to production or a clean install is impossible | `blueprints/initialization/two-mode-init.md` |
+| Weak session cookies or a broken `secure` flag behind a TLS proxy | `blueprints/security/session-hardening.md` + `blueprints/security/audit-trail.md` |
+| Repeating the source project's legacy mistakes | `docs/lessons-learned-and-pitfalls.md` + `docs/legacy-migration-playbook.md` |
+| Agent over-engineers / adds abstractions for one call site | `docs/anti-over-engineering-rules.md` |
+| The 85/12/3 policy looks like a guess | `docs/finops-empirical-report.md` (measured proof) |
 
 ## 2. Installation
 
@@ -122,7 +127,9 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
 | `workflows/` | 00 handoff-snapshot · 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
 | `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `2026-12-14_*.md` (research notes) · `reference/` |
-| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ (stack-agnostic-core, php-reference, **scripting-standards**) · **universal/** (universal-tool-and-setup-adapter) · **ai-local/** (local-llm-adapter) · **automation/** (node-workflow-integration) · **desktop/** (standalone-app-architecture) · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
+| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto, session-hardening, audit-trail) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ (stack-agnostic-core, php-reference, **scripting-standards**) · **universal/** (universal-tool-and-setup-adapter) · **ai-local/** (local-llm-adapter) · **automation/** (node-workflow-integration) · **desktop/** (standalone-app-architecture) · **initialization/** (two-mode-init) · **quality/** (quality-gate-sweep) · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
+| `docs/` | Source-project knowledge carried over: `lessons-learned-and-pitfalls.md` (symptom → root cause → prevention) · `legacy-migration-playbook.md` (15 error→solution mappings) · `finops-empirical-report.md` (measured $73.91 vs $16.88, 77 % savings) · `anti-over-engineering-rules.md` |
+| `EXECUTION_PLAN.md` | Self-contained ACT-mode execution blueprint for the CINEHAUS-derived template update (steps · verification criteria · bug-fix loop · stay-in-ACT protocol) |
 | `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure), **local-inference-routing**, **workflow-json-handling**, **cross-platform-scripting**, **desktop-ipc-security**, **universal-tool-onboarding** + `_manifest.md`; OpenSkills-compatible `SKILL.md` frontmatter (`name`, `description`) — reference or symlink `skills/` directly, never copy |
 | `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
 | `examples/` | Domain examples: `01_software_engineering/` · `02_design_and_media/` (storyboards/, assets/, Blender template) · `03_infrastructure_and_sysadmin/` (kvm/, lxc/, docker/, virtualbox/) — each with `AGENT.md` + `PROJECT_CHARTER.md` + `reference_run/` one-shot examples (`ADR-001-example.md`, `00-handoff-snapshot-example.md`, `ledger-example.md`) · **`prod_handover_template/`** — copy-ready Dev/Test → Production (AI-free) handover package (`artifacts/`, `migrations/`, `runbooks/`, `checksums.sha256`, `RELEASE_CHECKLIST.md`) |
@@ -214,13 +221,4 @@ Details: `tiers/tier1-simple-mvp.md` … `tiers/tier4-enterprise-distributed.md`
 9. **Anti-drift & circuit breaker** — files stay under ~350 lines, edits are targeted diffs, and after 3 consecutive failures the agent stops, logs the root cause and asks the human (`AGENTS.md` §2d).
 10. **Dev/Test AI, Production AI-free** — AI agents operate only in Dev & Test; production is changed by humans with deterministic automation and checksummed handover packages (`AGENTS.md` §2e, `blueprints/infrastructure/prod-handover-protocol.md`).
 
-## 9. Provenance, versions & license
 
-- **Current version:** v1.8.0 (2026-12-20) — documentation modularized, Dev/Test
-  environment layer added, host inventory consolidated.
-- **Origin:** built from the hard-won lessons of `AI_CINEHAUS_Cinemasystem_SASS`
-  (Rev. 11 → 45), generalized so no project relearns them; first release v1.0.0 (Dec 2026).
-- **License:** MIT — see [`LICENSE`](./LICENSE). Reuse freely; keep the copyright notice.
-
-Release history (v1.0.0 → v1.8.0), the versioning strategy and the attribution rules live in
-**[Provenance, Versions & License](./PROVENANCE.md)**.

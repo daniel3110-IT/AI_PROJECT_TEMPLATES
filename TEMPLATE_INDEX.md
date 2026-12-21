@@ -63,6 +63,14 @@
 | Build an Electron / Tauri / Python desktop app | `blueprints/desktop/standalone-app-architecture.md` + `skills/desktop-ipc-security/SKILL.md` | web-only blueprints |
 | Onboard an arbitrary custom tool or setup script | `blueprints/universal/universal-tool-and-setup-adapter.md` + `skills/universal-tool-onboarding/SKILL.md` | core template internals |
 | Local-stack role routing (scripting / local_ai / automation / desktop_client) | `roles/_routing_matrix.md` §5.1 | individual roles until selected |
+| Clean production install vs. demo/seed dataset | `blueprints/initialization/two-mode-init.md` | migration blueprint internals |
+| Harden sessions / cookies / login throttling | `blueprints/security/session-hardening.md` | – |
+| Add an audit trail on writes | `blueprints/security/audit-trail.md` | – |
+| Run the pre-commit / CI quality gate | `blueprints/quality/quality-gate-sweep.md` | whole test pyramid |
+| Avoid re-learning old failure patterns | `docs/lessons-learned-and-pitfalls.md` | repo re-read |
+| Take over / migrate a legacy project | `docs/legacy-migration-playbook.md` | blueprints internals |
+| See measured AI cost evidence (85/12/3 proof) | `docs/finops-empirical-report.md` | provider docs |
+| Stop over-engineering / scope creep | `docs/anti-over-engineering-rules.md` | – |
 
 ## 2. Context budgets (enforce them)
 
@@ -127,3 +135,6 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `skills/universal-tool-onboarding/SKILL.md` | ✅ | ✅ | ✅ | ✅ |
 | `environments/ENV_SETUP_TEMPLATE.md` | ✅ | ✅ | ✅ | ✅ |
 | `PROVENANCE.md` | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/initialization/*` | opt | ✅ | ✅ | ✅ |
+| `blueprints/quality/*` | ✅ | ✅ | ✅ | ✅ |
+| `docs/lessons-learned-and-pitfalls.md` · `docs/legacy-migration-playbook.md` · `docs/finops-empirical-report.md` · `docs/anti-over-engineering-rules.md` | ✅ | ✅ | ✅ | ✅ |

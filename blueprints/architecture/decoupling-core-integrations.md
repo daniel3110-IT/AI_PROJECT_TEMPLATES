@@ -116,3 +116,20 @@ external endpoints behind a flag.
 - [ ] A degradation behaviour is defined for each integration category in use.
 - [ ] The reference example (LDAP / Mail / AI) shows the same pattern end to end.
 
+---
+
+## 11. Reference implementation notes (source project)
+
+| Element | How it was implemented |
+|---|---|
+| Flag resolver | `integration_flags()` loads a JSON flag file once per request (static cache); resolution order: JSON file → env `APP_INTEGRATION_<NAME>` = `0` or `1` → default false |
+| Guard | `integration_guard('name')` returns a ready-made error array `{ok:false, data:null, error:"Integration 'x' is switched off."}` so callers never throw |
+| Provenance readout | `integration_source('name')` returns where the value came from; admin pages display "switched off — source: default" |
+| AND-gate | an app-level DB toggle (e.g. `nextcloud_aktiv`) is AND-combined — both must be ON |
+| Client contract | `['ok'=>bool,'data'=>mixed,'error'=>string]`, timeout ≤ 3 s, never throws, never `die()` |
+| LDAP fallback | LDAP login returns null when off → local password path; break-glass local hash only if explicitly set |
+| Mail fallback | flag OFF or queue mode → a row in the `MailOutbox` table; bookings never block |
+| Payment fallback | flag OFF or provider `offline` → payment status open; checkout completes, pay at the desk |
+| LLM fallback | flag OFF or health check down → the chat widget script is not embedded; no probe on core pages |
+| Control-plane UI | a dev Control Center writes the JSON flag file before `compose up`; production reads env only and needs no GUI |
+
