@@ -1,4 +1,4 @@
-# Enterprise AI Project Template — v1.11.0
+# Enterprise AI Project Template — v1.12.0
 
 > A **universal, cost-optimized, AI-driven engineering, infrastructure & automation blueprint** new and existing projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
 > Built from the hard-won lessons of AI_CINEHAUS_Cinemasystem_SASS (Rev. 11→45), generalized so no
@@ -136,7 +136,10 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `agent_workflow_prompt.md` · `agent_workflow_prompt.txt` · `chat_ai_prompt.txt` | Copy-ready PLAN↔ACT task prompts (project-path + template-library slots, strict no-mode-switch FinOps rule) |
 | `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt · Dev/Test (AI) → Production (AI-free) handover workflow (§7) |
 | `SYSTEM_INVENTORY.md` | **Public Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths (single source of truth — replace with your own or symlink; never duplicate) |
-| `PROVENANCE.md` | Provenance, versioning strategy (`MAJOR.MINOR.PATCH` rules), full release history (v1.0.0 → v1.11.0) and license & attribution — extracted from `README.md` §9 |
+| `PROVENANCE.md` | Provenance, versioning strategy (`MAJOR.MINOR.PATCH` rules), full release history (v1.0.0 → v1.12.0) and license & attribution — extracted from `README.md` §9 |
+| `CONTRIBUTING.md` | How to extend the template: add or change a role, skill, blueprint, workflow, tier, adapter or governance doc; validation + PR checklist |
+| `SECURITY.md` | Security policy: supported versions, vulnerability reporting, automated security gates, secret policy |
+| `MAINTAINERS.md` | Maintenance & release process: `MAJOR.MINOR.PATCH` rules, release checklist, review + audit gates |
 | `environments/` | Per-project Dev/Test environment documentation: `ENV_SETUP_TEMPLATE.md` (metadata · OS & container runtime · language/runtime versions · software stack & dependencies · env vars & secrets · setup/build/verify commands · hardware/resource constraints) + `README.md` (instantiation, naming, cross-links) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |

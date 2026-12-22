@@ -8,6 +8,9 @@
 | Task | Read (one) | Do NOT read |
 |---|---|---|
 | First contact / onboarding | `README.md` → `AGENTS.md` | everything else |
+| Contribute / extend the template (role, skill, blueprint, adapter) | `CONTRIBUTING.md` | repo-wide re-read |
+| Security policy / vulnerability report / security gates | `SECURITY.md` | everything else |
+| Release, versioning & maintenance process | `MAINTAINERS.md` + `PROVENANCE.md` | repo-wide re-read |
 | Bootstrap a new project (interactive wizard, recommends tier + monthly cost) | `scripts/project_init/init_project.py` | whole repo |
 | Choose project complexity | `tiers/tier_selection_questionnaire.md` → `tiers/scaling_matrix.md` | tier detail docs |
 | Plan a new feature | `workflows/01-discovery-specification.md` | blueprints |

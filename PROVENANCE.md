@@ -15,7 +15,7 @@
 | Publisher | `daniel3110-IT/AI_PROJECT_TEMPLATES` (GitHub template repository) |
 | Origin | Built from the hard-won lessons of `AI_CINEHAUS_Cinemasystem_SASS` (Rev. 11 → 45), generalized so no project relearns them |
 | First release | v1.0.0 (Dec 2026) — initial suite derived from `KI_CINEHAUS` Rev. 39–44 (`docs/`, `AGENT.md`, after-action reports) |
-| Current version | **v1.11.0** (2026-12-22) |
+| Current version | **v1.12.0** (2026-12-22) |
 | Scope | **Dev & Test environments only** — Production stays AI-free (`AGENTS.md` §2e) |
 | Nature | A GitHub template repository, not a runnable app: the operating system a human + AI team boots **before** the first line of product code |
 | License | MIT (see [`LICENSE`](./LICENSE)) |
@@ -43,6 +43,13 @@
 
 ### 2.2 Release history (newest first)
 
+- **v1.12.0** (2026-12-22): **governance documentation layer** — new `CONTRIBUTING.md`
+  (how to add a role, skill, blueprint, workflow, tier, adapter or governance doc;
+  validation + PR checklist), new `SECURITY.md` (supported versions, vulnerability
+  reporting, automated security gates, inherited secret/AI-boundary rules) and new
+  `MAINTAINERS.md` (release checklist, review gates, run-record locations);
+  `README.md` (badge + folder rows), `TEMPLATE_INDEX.md`, `EXECUTION_PLAN.md`,
+  `BUG_FIX_LOG.md` and a new `docs/handoff/2026-12-22-v1.12.0-delta.md` synchronized.
 - **v1.11.0** (2026-12-22): **reusable knowledge base + multi-wave tracking + identity map** — new
   `PROJECT_KNOWLEDGE/` copy-carry knowledge base (`README.md` + 4 domain-agnostic module
   templates: `01_ARCHITECTURE_AND_STRUCTURE.md`, `02_TECH_STACK_AND_INFRA.md`,

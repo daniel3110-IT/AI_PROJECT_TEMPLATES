@@ -160,3 +160,24 @@ audit scripts (`verify_repo_integrity.py --strict`, `secret_scanner.py`) are rec
 `UNVERIFIED` here because the terminal output was not capturable (see `BUG_FIX_LOG.md`).
 All additions are English only, ≤350 lines, no secrets, links resolve to existing files.
 
+---
+
+## 9. Run 2026-12-22 — v1.12.0 delta (governance docs: CONTRIBUTING · SECURITY · MAINTAINERS)
+
+Gap audit against the v1.11.0 template: contributor, security-policy and
+maintenance/release documentation was absent at the repository root. The plan's
+`blueprints/README.md` and `docs/guidelines/README.md` creates were dropped after the
+file-existence check showed both already exist (no content change needed).
+
+| # | Target path | Action |
+|---|---|---|
+| G1 | `CONTRIBUTING.md` | create — how to extend the template (role, skill, blueprint, workflow, tier, adapter, governance doc) + validation/PR checklist |
+| G2 | `SECURITY.md` | create — supported versions, vulnerability reporting, inherited security rules, automated gates |
+| G3 | `MAINTAINERS.md` | create — release checklist, review gates, run-record locations |
+| G4 | `README.md`, `PROVENANCE.md`, `TEMPLATE_INDEX.md` | register the new artifacts + bump to v1.12.0 |
+| G5 | `BUG_FIX_LOG.md`, `EXECUTION_PLAN.md`, `docs/handoff/2026-12-22-v1.12.0-delta.md` | record the run |
+
+Verification (this environment): `python3 scripts/audit/verify_repo_integrity.py --strict`
+-> `summary: 0 error(s), 0 warning(s)` EXIT 0, and `python3 scripts/audit/secret_scanner.py`
+-> `0 finding(s)` EXIT 0 (output captured via /tmp file redirect).
+

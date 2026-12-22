@@ -37,3 +37,11 @@ YYYY-MM-DD · step (e.g. B5) · SYMPTOM (<= 2 lines) · ROOT CAUSE · FIX · PRE
 | 2026-12-22 | index | new `workflows/06-open-topics-tracker.md` must be registered to pass the `[index]` audit | the audit requires every `workflows/*.md` to be referenced in `TEMPLATE_INDEX.md` | added explicit rows in `TEMPLATE_INDEX.md` §1 and §4 (the `workflows/` path form also auto-registers) | register every new artifact in `TEMPLATE_INDEX.md` in the same change that adds it |
 | 2026-12-22 | link | new files must not add unresolved relative Markdown links | the `[link]` audit resolves every non-code `[text](target)` in all `.md` | referenced existing targets inside inline code (backticked paths) or real existing files only | put paths in inline code unless the target exists; verify with the `[link]` audit |
 
+## Run 2026-12-22 — v1.12.0 template delta (CONTRIBUTING · SECURITY · MAINTAINERS)
+
+| Date | Step | Symptom | Root cause | Fix | Prevention rule |
+|---|---|---|---|---|---|
+| 2026-12-22 | G1–G3 | the plan listed `blueprints/README.md` and `docs/guidelines/README.md` as missing creates, but both already existed | planning assumed a gap without a file-existence check | skipped both creates; verified the existing files instead (no content change needed) | check `read_files` on a planned create target before proposing it |
+| 2026-12-22 | verify | root-level governance docs (`CONTRIBUTING.md`, `SECURITY.md`, `MAINTAINERS.md`) are not covered by the `[index]` audit candidate globs | the audit only scans workflows, skills, blueprints, adr, tiers, scripts/audit, .github/workflows, adapters, examples/*/reference_run | registered all three in `TEMPLATE_INDEX.md` §1 and the `README.md` §3 folder table anyway | register root governance docs in both indexes; do not rely on the audit to catch an unregistered root file |
+| 2026-12-22 | verify | audit output not visible in the terminal directly, but file redirect worked | terminal integration drops foreground output; `/tmp` file reads are reliable | ran `verify_repo_integrity.py --strict` and `secret_scanner.py` with `{ ...; echo "EXIT:$?"; } > /tmp/audit_*.txt 2>&1` and read the files: 0 errors / 0 warnings, 0 secret findings, both EXIT:0 | keep the redirect-to-/tmp + read-back pattern for every gate in this environment |
+
