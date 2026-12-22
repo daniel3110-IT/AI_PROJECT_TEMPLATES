@@ -15,6 +15,8 @@
 | Model data & state before the first slice | `blueprints/analysis/data-and-state-modeling.md` + `roles/architecture/discovery-domain-analyst.md` | implementation blueprints |
 | Record a binding decision / governance override | `adr/000-template.md` | – |
 | Harden a container stack / server baseline | `blueprints/infrastructure/docker-compose-hardened.yml` + `blueprints/infrastructure/server-baseline-hardening.md` | app blueprints |
+| Set up a fast local Docker dev stack (unthrottled, tools behind profiles) | `blueprints/infrastructure/docker-compose.dev.yml` | `docker-compose-hardened.yml` (staging/prod only), app blueprints |
+| Load binding project engineering guidelines (one file per task) | `docs/guidelines/README.md` → the matching guideline (coding · engineering · security · operational · ui-ux) | other guideline files, whole `docs/` |
 | Hand a verified Dev/Test build to AI-free production | `blueprints/infrastructure/prod-handover-protocol.md` + `examples/prod_handover_template/` | app internals, whole repo |
 | Check the Dev/Test environment facts (OS, runtimes, ports, paths) | `SYSTEM_INVENTORY.md` (the example inventory — replace or symlink your own) | repo re-read |
 | Document one project's Dev/Test environment (stack, runtimes, `.env`, setup, limits) | `environments/ENV_SETUP_TEMPLATE.md` (+ `environments/README.md` §2) | whole repo, `PROJECT_PROFILE.yaml` copy-paste |
@@ -138,3 +140,5 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `blueprints/initialization/*` | opt | ✅ | ✅ | ✅ |
 | `blueprints/quality/*` | ✅ | ✅ | ✅ | ✅ |
 | `docs/lessons-learned-and-pitfalls.md` · `docs/legacy-migration-playbook.md` · `docs/finops-empirical-report.md` · `docs/anti-over-engineering-rules.md` | ✅ | ✅ | ✅ | ✅ |
+| `docs/guidelines/*` (one file per task) | ✅ | ✅ | ✅ | ✅ |
+| `blueprints/infrastructure/docker-compose.dev.yml` | ✅ | ✅ | ✅ | ✅ |

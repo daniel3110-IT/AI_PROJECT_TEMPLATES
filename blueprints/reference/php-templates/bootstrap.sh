@@ -34,7 +34,7 @@ printf '%s' "$SLUG" | grep -Eq '^[a-z][a-z0-9_]{1,30}$' \
 [ ! -e "$TARGET" ] || die "target '$TARGET' already exists – choose a new directory"
 command -v openssl >/dev/null 2>&1 || die "openssl is required to generate secrets"
 
-for f in editorconfig gitignore env.template docker-compose.yml Dockerfile vhost.conf php.ini \
+for f in editorconfig gitignore dockerignore env.template docker-compose.yml Dockerfile vhost.conf php.ini opcache.ini \
          phpcs.xml.dist ruff.toml ci.yml Makefile core/bootstrap.php core/integrations.php \
          core/index.php core/migrate.php core/0001_init.sql core/tokens.css core/smoke.sh; do
     [ -f "$TPL/$f" ] || die "template missing: $TPL/$f"
@@ -49,7 +49,7 @@ mkdir -p \
     app/public/assets/css app/public/assets/js app/public/assets/fonts app/public/assets/img/icons \
     app/src app/pages app/views app/cli app/tools \
     database/migrations database/seeds \
-    docker/app docker/dev \
+    docker/app docker/dev docker/dev/php \
     tests/unit tests/e2e tools \
     .github/workflows \
     docs/adr docs/requirements/backlog docs/requirements/done docs/runbooks
@@ -57,6 +57,7 @@ mkdir -p \
 # --- 2) copy templates (renaming dot-files) ------------------------------------
 cp "$TPL/editorconfig"            .editorconfig
 cp "$TPL/gitignore"               .gitignore
+cp "$TPL/dockerignore"            .dockerignore
 cp "$TPL/env.template"            .env.example
 cp "$TPL/phpcs.xml.dist"          phpcs.xml.dist
 cp "$TPL/ruff.toml"               ruff.toml
@@ -65,6 +66,7 @@ cp "$TPL/ci.yml"                  .github/workflows/ci.yml
 cp "$TPL/Dockerfile"              docker/app/Dockerfile
 cp "$TPL/vhost.conf"              docker/app/vhost.conf
 cp "$TPL/php.ini"                 docker/app/php-dev.ini
+cp "$TPL/opcache.ini"             docker/dev/php/opcache.ini
 cp "$TPL/docker-compose.yml"      docker/dev/docker-compose.yml
 cp "$TPL/core/bootstrap.php"      app/src/bootstrap.php
 cp "$TPL/core/integrations.php"   app/src/integrations.php

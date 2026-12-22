@@ -8,6 +8,7 @@
 ```
 analysis/data-and-state-modeling.md          | opt,T2,T3,T4 | -                          | ERD / state machine / edge cases before first slice | every entity keyed+cardinality; legal-transition table; edge-case matrix filled
 infrastructure/docker-compose-hardened.yml   | opt,T2,T3,T4 | security/secrets-and-crypto.md | any container deployment           | no root user; cap_drop ALL; read_only+tmpfs; loopback binds; limits+healthcheck per service
+infrastructure/docker-compose.dev.yml        | opt,T2,T3,T4 | security/secrets-and-crypto.md | local development stack (fast, unthrottled) | core-only up (app+db) healthy; NO deploy.resources.limits in dev; optional services behind profiles; dev OPcache ini mounted; db healthcheck 5s
 infrastructure/server-baseline-hardening.md  | opt,T2,T3,T4 | security/secrets-and-crypto.md | new host / SSH / firewall hardening | rollback timer armed; key-only SSH verified; default-deny firewall active; SYSTEM_INVENTORY.md updated
 infrastructure/prod-handover-protocol.md     | opt,T2,T3,T4 | security/secrets-and-crypto.md, infrastructure/server-baseline-hardening.md | a verified Dev/Test build is handed to production | handover package complete; SHA-256 checksums verified by a human; rollback plan present; no AI access to production
 architecture/decoupling-core-integrations.md | opt,T2,T3,T4 | -                          | app has optional external services | core-only gate passes with integrations OFF

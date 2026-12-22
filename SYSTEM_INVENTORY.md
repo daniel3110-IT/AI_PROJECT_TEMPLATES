@@ -16,7 +16,7 @@
 > setup commands of an individual project belong in `<project>/docs/ENV_SETUP.md`,
 > instantiated from [`environments/ENV_SETUP_TEMPLATE.md`](./environments/ENV_SETUP_TEMPLATE.md).
 > This file stays the host-level truth those project documents reference.
-> Last updated: 2026-12-20
+> Last updated: 2026-12-22
 
 ---
 
@@ -120,8 +120,14 @@
 
 | Tool | Role | Notes |
 |---|---|---|
-| Docker | container runtime | primary for services |
-| Docker Compose | multi-container orchestration | dev + test stacks |
+| Docker | container runtime | primary for services · **29.1.3 verified 2026-12-22 on the host** (login user in the `docker` group) |
+| Docker Compose | multi-container orchestration | dev + test stacks · **v2.40.3 verified 2026-12-22 on the host** |
+
+> **Host vs. sandbox (verified 2026-12-22):** Docker/Compose are **not visible inside the
+> VS Code Flatpak sandbox** (`which docker` finds nothing) — they run on the **host** and
+> are reachable via `flatpak-spawn --host docker …`. The sandbox needs **no Docker of its
+> own**. A live `docker compose up --build --wait` e2e of the Dev stack (core `app` + `db`,
+> `tools`/`full` profiles, dev OPcache) passed through this path.
 | Podman | rootless container runtime (optional) | alternative to Docker — record `<version>` if installed |
 | LXC / LXD | system containers | lightweight VM-like workloads |
 | KVM / QEMU | full virtualization | via libvirt |
@@ -179,8 +185,10 @@ Pinokio apps (`~/pinokio/api/`): `comfy` · `fooocus` · `VoiceStudio-Pinokio.gi
 > snap/flatpak/desktop entry). Confirm a tool with `which <tool>` before relying on it.
 >
 > **Editor sandbox note:** VS Code runs as a **Flatpak** on this workstation — `docker` and
-> `ollama` are invisible inside the sandbox (`which` finds nothing). Run host-level commands
-> from a host terminal or via `flatpak-spawn --host <cmd>`.
+> `ollama` are invisible inside the sandbox (`which` finds nothing), but the **host Docker
+> 29.1.3 + Compose 2.40.3 are reachable via `flatpak-spawn --host docker …`** (verified
+> 2026-12-22 with a live compose e2e) — the sandbox needs no Docker of its own. Run other
+> host-level commands the same way: `flatpak-spawn --host <cmd>`.
 
 ### 3.6 Optional cloud AI fallbacks (cost-gated)
 

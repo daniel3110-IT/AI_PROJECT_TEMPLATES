@@ -9,7 +9,8 @@ to verify the work. Load only what `tiers/scaling_matrix.md` marks active.
 | File | What it gives you | Load when |
 |---|---|---|
 | `analysis/data-and-state-modeling.md` | ERD, state machines, edge-case matrix before code | greenfield / complex data / entity with >2 states |
-| `infrastructure/docker-compose-hardened.yml` | hardened two-tier compose (non-root, read-only, limits, profiles A/B/C) | any container deployment |
+| `infrastructure/docker-compose-hardened.yml` | hardened two-tier compose (non-root, read-only, limits, profiles A/B/C) | any container deployment (staging/production) |
+| `infrastructure/docker-compose.dev.yml` | unthrottled local dev stack (app + db core only, optional tools via Docker profiles, dev OPcache, fast healthchecks) | local development of any containerized app |
 | `infrastructure/server-baseline-hardening.md` | host/SSH/firewall baseline + `at` rollback + hosting cost matrix | new host / SSH / firewall hardening |
 | `infrastructure/prod-handover-protocol.md` | Dev/Test (AI) → Production (AI-free) boundary, handover package layout, human execution model + release checklist | a verified build is handed to human DevOps/Sysadmin |
 | `architecture/decoupling-core-integrations.md` | core runs alone; integrations behind flags | any app with optional external services |

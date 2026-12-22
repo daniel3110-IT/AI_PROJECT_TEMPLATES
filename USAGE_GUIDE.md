@@ -69,13 +69,16 @@ symlinks `docs/SYSTEM_INVENTORY.md`, prints a **Next Steps** checklist.
 
 1. **Boot:** the agent reads `AGENTS.md` first, then `TEMPLATE_INDEX.md` — one row for the
    task, never the whole repo.
-2. **Route:** `roles/_routing_matrix.md` §1 (task → persona), §2 (tier set), §5 (domain filter).
-3. **Slice:** `workflows/05-vertical-slice-protocol.md` is the loop for **every** feature —
+2. **Guidelines:** before writing code or docs, load the **one** matching file from
+   `docs/guidelines/` (binding project-level conventions — `AGENTS.md` §2g; never the
+   whole directory).
+3. **Route:** `roles/_routing_matrix.md` §1 (task → persona), §2 (tier set), §5 (domain filter).
+4. **Slice:** `workflows/05-vertical-slice-protocol.md` is the loop for **every** feature —
    no new slice while a gate is red.
-4. **Hand off:** fresh thread → `workflows/00-handoff-snapshot.md` (≤ 40 lines; replaces a repo re-read).
-5. **Cost & safety:** budgets `TEMPLATE_INDEX.md` §2 · human decision gate `AGENTS.md` §2c ·
-   anti-drift `AGENTS.md` §2d · 85/12/3 routing `finops/model-routing-table.md`.
-6. **Gate:** run the quality gate sweep (`blueprints/quality/quality-gate-sweep.md`) before the slice closes.
+5. **Hand off:** fresh thread → `workflows/00-handoff-snapshot.md` (≤ 40 lines; replaces a repo re-read).
+6. **Cost & safety:** budgets `TEMPLATE_INDEX.md` §2 · human decision gate `AGENTS.md` §2c ·
+   anti-drift `AGENTS.md` §2d (incl. Stay-in-ACT + new-chat reset) · 85/12/3 routing `finops/model-routing-table.md`.
+7. **Gate:** run the quality gate sweep (`blueprints/quality/quality-gate-sweep.md`) before the slice closes.
 ## 5. Tool Integration (copy-paste)
 
 All adapters live in `adapters/`; each is a thin wrapper (<35 lines) that tells the tool
@@ -363,3 +366,5 @@ python3 scripts/audit/token_budget_estimator.py README.md --tier 2 --cost
 | `blueprints/quality/quality-gate-sweep.md` | one-command multi-language syntax + audit gate |
 | `blueprints/security/session-hardening.md` | httponly/SameSite/secure cookies, proxy-aware TLS, idle timeout, login throttling |
 | `blueprints/security/audit-trail.md` | one `audit()` helper, append-only log, never log secrets |
+| `docs/guidelines/` | binding project-level engineering guidelines — load one file per task (coding · engineering · security · operational · ui-ux) |
+| `blueprints/infrastructure/docker-compose.dev.yml` | unthrottled local dev stack (core only, optional tools behind Docker profiles, dev OPcache) |

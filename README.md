@@ -1,4 +1,4 @@
-# Enterprise AI Project Template — v1.8.0
+# Enterprise AI Project Template — v1.10.0
 
 > A **universal, cost-optimized, AI-driven engineering, infrastructure & automation blueprint** new and existing projects — from a Tier 1 weekend MVP to a Tier 4 distributed enterprise system.
 > Built from the hard-won lessons of AI_CINEHAUS_Cinemasystem_SASS (Rev. 11→45), generalized so no
@@ -53,6 +53,12 @@ turns those failure modes into enforceable contracts.
 | Repeating the source project's legacy mistakes | `docs/lessons-learned-and-pitfalls.md` + `docs/legacy-migration-playbook.md` |
 | Agent over-engineers / adds abstractions for one call site | `docs/anti-over-engineering-rules.md` |
 | The 85/12/3 policy looks like a guess | `docs/finops-empirical-report.md` (measured proof) |
+| Slow / throttled Docker dev environment | split `blueprints/infrastructure/docker-compose.dev.yml` (unthrottled host CPU/RAM, core services only, optional tools via Docker `profiles`) from `blueprints/infrastructure/docker-compose-hardened.yml` (Prod limits) |
+| Sluggish page loads (PHP file parsing / blocking external services) | PHP Dev OPcache (`opcache.enable=1`, `revalidate_freq=2`) + optional services isolated via Docker profiles + short timeouts (< 2–3 s) (`blueprints/language-stacks/php-reference.md`) |
+| Infinite redirect loops (`ERR_TOO_MANY_REDIRECTS`) in Docker or local LAMP VMs | point `DocumentRoot` at `app/` or `public/`, `FORCE_HTTPS=false` in Dev, `www-data` write access to session/cache dirs, clear browser HSTS cache (`blueprints/infrastructure/server-baseline-hardening.md`) |
+| Escalating AI costs from PLAN ↔ ACT mode-hopping & bloated threads | **Stay-in-ACT** (fix bugs directly in the cheap ACT model without switching back to PLAN) + **New-Chat reset** after 15–20 turns via `workflows/00-handoff-snapshot.md` (`AGENTS.md` §2d, `finops/llm-token-optimization.md`) |
+| Agent loads the full template tree / files for a stack the project does not use | `MANIFEST.md` context routing (Core + one matching dimension file per session, never the full tree) |
+| PLAN → ACT handoff is incomplete, so ACT mode re-plans from scratch | `HANDOFF_CHECKLIST.md` + `02_models/plan_qwen36_plus.md` / `02_models/act_deepseek_v41_flash.md` |
 
 ## 2. Installation
 
@@ -116,9 +122,21 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `PROJECT_PROFILE.yaml` | **v1.7.0 — project capability & tool binding**: `project` (name, tier, `security_mode`), `capabilities` (scripting · local_ai · automation · desktop_client), `local_endpoints` (Ollama 11434, LM Studio 1234, n8n 5678, ComfyUI 8188), extensible `custom_tools` list (`check_cmd`/`endpoint`, `adapter_path`, `required_in_dev`), `setup` (`os_targets: [windows, macos, linux]`, dry-run, prerequisites) and `constraints` — read at session start (`AGENTS.md` §2f) |
 | `EXPERT_ROLES.md` | Roster of **31** expert personas + dynamic routing |
 | `TEMPLATE_INDEX.md` | One-screen task → file map (keep open) |
+| `MANIFEST.md` | **v1.10.0 — Context Routing Map**: lightweight 5-dimension lookup router (App Type · Language/Framework · Database · Architecture · Infra/OS) — load `00_core/` + one matching dimension file + the active model file per session, never the full tree (Loading Protocol · Common Recipes · Token Budget Rules) |
+| `00_core/` | Context-routing baseline loaded every session: `engineering_standards.md` (SOLID · DRY · KISS · YAGNI, modularity, error-handling contract, security-by-default) + `token_economy.md` (lazy loading, diff-only edits, ~300-line file limit, zero-ping-pong, context-pruning triggers) |
+| `01_roles/` | `roles_matrix.md` — the routing layer's core persona matrix (System & SaaS Architect · Full-Stack Web Engineer · Desktop & Systems Engineer · DevOps & IaC Engineer; one primary persona per task) — distinct from the 31-persona `roles/` roster |
+| `02_models/` | Model operating instructions: `plan_qwen36_plus.md` (PLAN MODE — deep reasoning, produces `PLAN.md`/`TASKS.md`/`HANDOFF_CHECKLIST.md`, no code) · `act_deepseek_v41_flash.md` (ACT MODE — deterministic `TASKS.md` execution with a self-healing loop) |
+| `03_architectures/` | Architecture blueprints: `multi_tenancy.md` · `microservices_modular.md` · `app_desktop_systems.md` · `single_instance_systems.md` · `single_multi_tenant_blueprints.md` (5 app types × 2 tenancy modes matrix) |
+| `04_languages_frameworks/` | Stack references: `web_frontend.md` · `backend_enterprise.md` · `desktop_native.md` · `desktop_web_native.md` · `systems_lowlevel.md` · `automation_scripting.md` · `database_systems.md` |
+| `05_infrastructure_os/` | Infra/OS references: `os_and_targets.md` (Target Matrix) · `containers_orchestration.md` · `iac_terraform_opentofu.md` · `virtualization_hypervisors.md` |
+| `06_performance_optimization/` | Conditional performance overlays: `database_caching.md` (queries, caching, pooling, SQLite offline) · `compute_memory_ui.md` (CPU/memory budgets, UI frame rate, bundle size, CDN, container footprint) |
+| `07_skills_workflows/` | `sop_workflows.md` — reusable execution procedures (root-cause debugging, safe refactoring, security hardening, API versioning, packaging, testing) |
+| `HANDOFF_CHECKLIST.md` | PLAN MODE → ACT MODE transition contract: exit gate, handoff artifacts (`PLAN.md`, `TASKS.md`), Handoff Block format, acceptance-criteria + verification-command standards, sign-off checklist |
+| `BUG_FIX_LOG.md` | ACT-mode micro-planning & bug-fix log — binding entry format `date · step · symptom · root cause · fix · prevention rule` for every bug/ambiguity fixed during a run |
+| `agent_workflow_prompt.md` · `agent_workflow_prompt.txt` · `chat_ai_prompt.txt` | Copy-ready PLAN↔ACT task prompts (project-path + template-library slots, strict no-mode-switch FinOps rule) |
 | `USAGE_GUIDE.md` | Operational handbook for **new & existing (brownfield) projects**: Quick Decision Matrix · manual setup · automated CLI bootstrap · agent-driven lifecycle · IDE/CLI integration (Claude Code, Cursor, Cline, Copilot, OpenCode, Hermes, VS Code) · 4-stage brownfield adoption path + copy-paste onboarding prompt · Dev/Test (AI) → Production (AI-free) handover workflow (§7) |
 | `SYSTEM_INVENTORY.md` | **Public Dev/Test example blueprint** — sanitized workstation OS/hardware/runtimes/network-ports/security-boundaries/project-handover paths (single source of truth — replace with your own or symlink; never duplicate) |
-| `PROVENANCE.md` | Provenance, versioning strategy (`MAJOR.MINOR.PATCH` rules), full release history (v1.0.0 → v1.8.0) and license & attribution — extracted from `README.md` §9 |
+| `PROVENANCE.md` | Provenance, versioning strategy (`MAJOR.MINOR.PATCH` rules), full release history (v1.0.0 → v1.10.0) and license & attribution — extracted from `README.md` §9 |
 | `environments/` | Per-project Dev/Test environment documentation: `ENV_SETUP_TEMPLATE.md` (metadata · OS & container runtime · language/runtime versions · software stack & dependencies · env vars & secrets · setup/build/verify commands · hardware/resource constraints) + `README.md` (instantiation, naming, cross-links) |
 | `DOMAIN_EXTENSIONS.md` | Index of the domain-agnostic layer (3-Tier pipeline, domain examples, asset generators, project initializer) |
 | `adr/` | `000-template.md` — Architecture Decision Records: binding governance overrides + persistent architectural memory across threads |
@@ -127,8 +145,8 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 | `tiers/` | Tier 1–4 files, selection questionnaire, scaling matrix |
 | `workflows/` | 00 handoff-snapshot · 01 discovery · 02 architecture-incremental · 03 testing-verification · 04 debugging-postmortem · 05 vertical-slice-protocol |
 | `finops/` | `llm-token-optimization.md` · `model-routing-table.md` · `infrastructure-cost-control.md` · `cost-tracking-template.md` · `FINOPS_MODEL_OPTIMIZATION_REPORT.md` · `openrouter_*.md` · `2026-12-14_*.md` (research notes) · `reference/` |
-| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto, session-hardening, audit-trail) · infrastructure/ (docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ (stack-agnostic-core, php-reference, **scripting-standards**) · **universal/** (universal-tool-and-setup-adapter) · **ai-local/** (local-llm-adapter) · **automation/** (node-workflow-integration) · **desktop/** (standalone-app-architecture) · **initialization/** (two-mode-init) · **quality/** (quality-gate-sweep) · reference/php-templates (19 copy-ready files incl. `core/` skeleton) |
-| `docs/` | Source-project knowledge carried over: `lessons-learned-and-pitfalls.md` (symptom → root cause → prevention) · `legacy-migration-playbook.md` (15 error→solution mappings) · `finops-empirical-report.md` (measured $73.91 vs $16.88, 77 % savings) · `anti-over-engineering-rules.md` |
+| `blueprints/` | `_manifest.md` · analysis/ (data-and-state-modeling) · architecture/ (rbac-auth, database-migrations, contract-first, decoupling) · **api/** (api-contract) · **frontend/** (frontend-architecture, opendesign-integration) · **backend/** · testing/ (pyramid, layout-regression, integration-environments) · security/ (headers, secrets-and-crypto, session-hardening, audit-trail) · infrastructure/ (docker-compose.dev.yml, docker-compose-hardened.yml, server-baseline-hardening.md, prod-handover-protocol.md) · cicd/ · language-stacks/ (stack-agnostic-core, php-reference, **scripting-standards**) · **universal/** (universal-tool-and-setup-adapter) · **ai-local/** (local-llm-adapter) · **automation/** (node-workflow-integration) · **desktop/** (standalone-app-architecture) · **initialization/** (two-mode-init) · **quality/** (quality-gate-sweep) · reference/php-templates (21 copy-ready files incl. `core/` skeleton) |
+| `docs/` | Source-project knowledge carried over: `lessons-learned-and-pitfalls.md` (symptom → root cause → prevention) · `legacy-migration-playbook.md` (15 error→solution mappings) · `finops-empirical-report.md` (measured $73.91 vs $16.88, 77 % savings) · `anti-over-engineering-rules.md` · **`guidelines/`** — binding project-level engineering guidelines (`README.md` index + `coding-guidelines.md` · `engineering-guidelines.md` · `security-guidelines.md` · `operational-guidelines.md` · `ui-ux-guidelines.md`; load one per task) |
 | `EXECUTION_PLAN.md` | Self-contained ACT-mode execution blueprint for the CINEHAUS-derived template update (steps · verification criteria · bug-fix loop · stay-in-ACT protocol) |
 | `skills/` | `SKILL.md` operator skills: spec-writing, report-audit, refactor, testing, debugging, finops, localization-i18n (**conditional** — Design/Media + frontend UI only, never infrastructure), **local-inference-routing**, **workflow-json-handling**, **cross-platform-scripting**, **desktop-ipc-security**, **universal-tool-onboarding** + `_manifest.md`; OpenSkills-compatible `SKILL.md` frontmatter (`name`, `description`) — reference or symlink `skills/` directly, never copy |
 | `rules/` | `3TIER_PIPELINE.md` — canonical 3-Tier Asset & AI Escalation Pipeline (Tier 1 code-first → Tier 2 local AI → Tier 3 cost-optimized cloud) |
@@ -172,7 +190,8 @@ Flags: `--domain software|design|infra`, `--tier 1-4`,
 - **Empirical warning (KI_CINEHAUS, Dec 2026):** $73.91 actual vs $16.88 counterfactual when
   the cheap tier had done the escalation-tier tokens → up to **77 % savings** by strict routing
   (`finops/FINOPS_MODEL_OPTIMIZATION_REPORT.md` §4).
-- **Infra:** explicit CPU/RAM limits on every container + worst-case sum check
+- **Infra:** explicit CPU/RAM limits on every staging/production container + worst-case
+  sum check; local dev stays unthrottled with optional tools behind Docker profiles
   (`finops/infrastructure-cost-control.md`).
 - **Estimate before spending:** `scripts/audit/token_budget_estimator.py --tier <N> --cost`
   estimates context tokens and USD per tier; >2× budget = stop and narrow the scope.
@@ -193,6 +212,10 @@ across threads live in `adr/` (`adr/000-template.md`).
 **Before the first vertical slice (data-heavy work):**
 `blueprints/analysis/data-and-state-modeling.md` (+ `roles/architecture/discovery-domain-analyst.md`)
 for the ERD, state machines and edge-case matrix.
+
+**Using the context-routing layer (v1.10.0):** open `MANIFEST.md`, load `00_core/` +
+exactly one matching dimension file per active stack, and hand PLAN → ACT over via
+`HANDOFF_CHECKLIST.md`.
 
 Do **not** read the whole repo. Load only what the current task and tier require —
 that is the point of the routing design (`TEMPLATE_INDEX.md` §2 context budgets).

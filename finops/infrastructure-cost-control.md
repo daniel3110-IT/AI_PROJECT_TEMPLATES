@@ -10,6 +10,20 @@
 - Define a **worst-case total** and check it fits the budget before deploying.
 - Right-size the DB: connection pools, buffer sizes, and instance class from metrics.
 
+### 1.1 Local Dev vs. Staging / Production (binding split)
+
+| Environment | CPU/RAM limits | Services |
+|---|---|---|
+| **Local Dev** | **none** — unthrottled for maximum developer velocity | core only (`app` + `db`); optional tools behind Docker `profiles` (`blueprints/infrastructure/docker-compose.dev.yml`) |
+| **Staging / Production** | **mandatory** on every service + worst-case sum verification | hardened baseline (`blueprints/infrastructure/docker-compose-hardened.yml`) |
+
+- **Local Dev:** builds, PHP requests and DB seeds must run at full host speed —
+  throttling a dev container buys nothing and slows every iteration. Optional services
+  (phpMyAdmin, mail catcher, redis, ai-worker) are gated behind Docker `profiles` so a
+  standard `docker compose up` starts only the minimal core stack.
+- **Staging / Production:** never copy the dev compose — the hardened file's limits and
+  worst-case sum check are mandatory before any deployment.
+
 ## 2. Serverless vs container trade-off
 
 | Workload shape | Prefer |
@@ -47,8 +61,9 @@ high**, reserved containers win. Measure both per workload.
 - Mail/groupware merged into the app compose → blows the resource budget; keep separate stacks.
 
 ## 7. Quick checklist
-- [ ] Every service has CPU/RAM limits + healthcheck.
-- [ ] Worst-case total fits the budget.
+- [ ] Staging/Production: every service has CPU/RAM limits + healthcheck (hardened compose).
+- [ ] Staging/Production: worst-case total fits the budget.
+- [ ] Local Dev: dev compose has NO limits; optional services behind Docker profiles.
 - [ ] Retention set for logs/metrics/tables.
 - [ ] Egress/query hotspots identified and optimized.
 - [ ] Budget alerts configured (50/80/100 %).

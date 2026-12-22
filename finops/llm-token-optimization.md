@@ -38,6 +38,21 @@ dominates** (agents re-send file content + history every call). Optimize input f
 - Cache embeddings, RAG results, and AI responses with a TTL where acceptable.
 - Avoid health-probing the model on every page render (cache the status).
 
+### 2.7 Stay-in-ACT discipline (no mode-hopping — mandatory cost control)
+- Once an execution plan is approved and ACT MODE starts, **never switch back to
+  PLAN MODE**. Diagnose and fix bugs, lint warnings, or minor plan adjustments directly
+  inside ACT MODE using the low-cost execution model.
+- Rationale: every backward switch re-sends the whole thread to the expensive
+  reasoning model; small fixes then cost multiples of their ACT-mode price.
+- Mirror: `AGENTS.md` §2d rule 4 · `EXECUTION_PLAN.md` §3.
+
+### 2.8 New-Chat discipline (context reset every 15–20 turns — mandatory cost control)
+- Long threads re-send the full history on every call — input tokens compound per turn.
+- After completing a task/vertical slice or reaching **15–20 turns**, open a **fresh
+  chat thread** and resume via `workflows/00-handoff-snapshot.md` (≤ 40 lines replaces
+  a repo re-read).
+- Mirror: `AGENTS.md` §2d rule 5 · `EXECUTION_PLAN.md` §3.
+
 ## 3. For shipped AI features
 
 | Tactic | Effect |

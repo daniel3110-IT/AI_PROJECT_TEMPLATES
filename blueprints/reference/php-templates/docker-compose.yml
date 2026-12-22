@@ -43,6 +43,7 @@ services:
       - ../../app:/var/www/app
       - ../../database:/var/www/database:ro
       - ../app/php-dev.ini:/usr/local/etc/php/conf.d/zz-app-dev.ini:ro
+      - ./php/opcache.ini:/usr/local/etc/php/conf.d/99-opcache.ini:ro
       - ./integrations.json:/etc/app/integrations.json:ro
       - storage:/var/www/storage
     extra_hosts:

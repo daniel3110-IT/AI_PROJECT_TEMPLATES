@@ -93,11 +93,15 @@ blind retry loops.
 | 1 | **Max-File-Size Guardrail (350-line cap)** — keep code modules, scripts and Markdown docs under ~350 lines; split into clean, single-responsibility modules *before* adding features | check `wc -l`; split before edit |
 | 2 | **Diff-Only / Targeted Edits** — never reprint entire unchanged files; output or apply only targeted diffs/patches | unified diff or replaced block (§4) |
 | 3 | **Stop-After-3-Failures Circuit Breaker** — a test, build command or shell operation fails 3 consecutive times → **STOP**; no 4th blind fix | log root cause via `workflows/04-debugging-postmortem.md`; present options + cost/risk; wait for explicit human approval |
+| 4 | **No Mode-Hopping (Stay-in-ACT)** — once an execution plan is approved and ACT MODE starts, **never** switch back to PLAN MODE; diagnose and fix bugs, lint warnings and minor plan adjustments directly inside ACT MODE with the low-cost execution model | no PLAN re-entry mid-execution; deviations recorded in the plan/bug-fix log; fix in the active ACT session |
+| 5 | **New-Chat Discipline (Context Reset)** — after completing a task/vertical slice or reaching **15–20 turns**, open a **fresh chat thread** and resume via `workflows/00-handoff-snapshot.md` | turn count / slice completion → new thread with the handoff snapshot; no thread beyond the budget |
 
 Rules:
 1. **350-line cap** — a file above ~350 lines invites context-window bloat and partial-read bugs. Split it into single-responsibility modules before extending it (the repo's own scripts obey this cap).
 2. **Diff-only** — reprinting an unchanged file wastes output tokens and risks accidental regressions; prefer a unified diff or the replaced block.
 3. **Circuit breaker** — after 3 consecutive failures: stop, capture the failing line + evidence, log the root cause per `workflows/04-debugging-postmortem.md`, present options with cost/risk impact, and wait for the human (§2c).
+4. **Stay-in-ACT** — a mode switch back to PLAN re-sends the whole thread to the expensive reasoning model; every backward switch is a FinOps leak. Small plan deviations are handled inside the cheap ACT session and recorded, not escalated back to PLAN.
+5. **New-chat reset** — long threads re-send the full history on every call (input tokens compound per turn). Close the thread on slice completion or at 15–20 turns; the handoff snapshot replaces a repo re-read (`workflows/00-handoff-snapshot.md`, `finops/llm-token-optimization.md` §2.8).
 
 ---
 
@@ -141,6 +145,20 @@ any mix of local AI, automation, scripting and desktop tooling.
 Binding artefacts: `PROJECT_PROFILE.yaml` · `roles/_routing_matrix.md` §5 ·
 `blueprints/universal/universal-tool-and-setup-adapter.md` ·
 `skills/universal-tool-onboarding/SKILL.md`.
+
+---
+
+## 2g. Project Guidelines Are Binding (docs/guidelines/)
+
+**Before writing code or docs, check `docs/guidelines/` — the project-level engineering
+conventions. Load exactly one guideline file per task.**
+
+| # | Rule |
+|---|---|
+| 1 | Load **only** the guideline matching the task category: `coding-guidelines.md` · `engineering-guidelines.md` · `security-guidelines.md` · `operational-guidelines.md` · `ui-ux-guidelines.md` (index: `docs/guidelines/README.md`). |
+| 2 | Guidelines are **binding project-level conventions** — a deviation needs an ADR (`adr/000-template.md`). |
+| 3 | One guideline per task; never load the whole directory (`TEMPLATE_INDEX.md` §2 token budgets). |
+| 4 | Guidelines never override this contract or `workflows/`; a conflict is fixed in the guideline in the same change. |
 
 ---
 
@@ -203,4 +221,6 @@ Binding artefacts: `PROJECT_PROFILE.yaml` · `roles/_routing_matrix.md` §5 ·
 - Put business logic or direct DB access in the frontend, or couple FE↔BE outside the versioned API contract (§2b).
 - Connect an AI session to Production, or execute live Production commands (§2e).
 - Call an external/cloud LLM from a `security_mode: local-only` project, or onboard a tool by editing a core template file (§2f).
+- Switch back to PLAN MODE mid-execution once ACT MODE started, or run a thread past 15–20 turns without a handoff reset (§2d).
+- Write code or docs without checking the matching `docs/guidelines/` file (§2g).
 - Claim success you did not verify.

@@ -43,6 +43,9 @@
 | Optional env with a default | silently runs with a weak value | `${VAR:-default}` fallback | required vars via `${VAR:?}` — fail fast |
 | Mutable image tags | an update arrives unannounced | `:latest` tag | pin explicit image tags |
 | No log rotation | host disk fills up | default json-file logging | set `max-size` / `max-file` per service |
+| Slow / throttled Docker dev environment | builds, PHP requests and DB seeds crawl; containers capped like prod | prod-style `deploy.resources.limits` copied into the dev compose, optional tools always running | dev compose without limits — core services only, optional tools behind Docker `profiles` — split `blueprints/infrastructure/docker-compose.dev.yml` (unthrottled) from `blueprints/infrastructure/docker-compose-hardened.yml` (Prod limits) |
+| Sluggish page loads (PHP file parsing / blocking external services) | every request re-parses each PHP include; pages stall when mail/AI/LDAP is down | OPcache disabled in dev; optional calls block with long or default timeouts | enable PHP Dev OPcache (`opcache.enable=1`, `revalidate_freq=2`), isolate optional services via Docker profiles, enforce short timeouts (< 2–3 s) — `blueprints/language-stacks/php-reference.md` |
+| Infinite redirect loops (`ERR_TOO_MANY_REDIRECTS`) in Docker or local LAMP VMs | browser bounces login ↔ start forever on an HTTP-only dev host | DocumentRoot = repo root instead of `app/`/`public/`; HTTPS forced on an HTTP host; `www-data` cannot write session/cache dirs | point DocumentRoot at `app/` or `public/`, set `FORCE_HTTPS=false` in Dev, grant `www-data` write access to session/cache dirs, clear browser HSTS cache — `blueprints/infrastructure/server-baseline-hardening.md` |
 
 ## 4. Integration & architecture pitfalls
 
@@ -61,6 +64,7 @@
 | Escalation sprawl | 3.7× over cap: $73.91 actual vs $20 cap | 78.7 % of spend on escalation/frontier models | strict 85/12/3 routing, no auto-escalation — see `docs/finops-empirical-report.md` |
 | Slices "finished" without a full re-run | seed-generator syntax errors, LDAP attribute drift, routing drift, panel TypeErrors | gates 5–8 skipped | the 8-gate vertical slice (`workflows/05-vertical-slice-protocol.md`); no new slice while a gate is red |
 | "Fictional only" credentials file committed | credentials file later receives real generated values and stays in git history | the file existed in git at all | never commit any credentials file — gitignored from day one |
+| Escalating AI costs from PLAN ↔ ACT mode-hopping & bloated threads | every small fix re-enters the expensive PLAN model; 15–20-turn threads re-send a huge history per call | switching back to PLAN for each bug and never resetting the chat | **Stay-in-ACT** (fix bugs directly in the cheap ACT model without switching back to PLAN) + **New-Chat reset** after 15–20 turns via `workflows/00-handoff-snapshot.md` (`AGENTS.md` §2d, `finops/llm-token-optimization.md`) |
 
 ## 6. Repository hygiene pitfalls
 
@@ -83,3 +87,7 @@
 - [ ] No demo data, credentials file or runtime artifact in the repository.
 - [ ] Vertical-slice gates 1–8 are all green before the next slice starts.
 - [ ] Model routing stays inside the policy; escalations need a human decision.
+- [ ] Dev compose is unthrottled; optional services gated behind Docker `profiles`.
+- [ ] PHP dev OPcache enabled; optional external calls time out in < 2–3 s and degrade gracefully.
+- [ ] Local Dev: DocumentRoot = public subdir, `FORCE_HTTPS=false`, `www-data` can write session/cache dirs.
+- [ ] Stay in ACT MODE for fixes; start a fresh chat after 15–20 turns via a handoff snapshot.

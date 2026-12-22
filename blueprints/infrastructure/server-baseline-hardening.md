@@ -119,3 +119,31 @@ Never bind a service to `0.0.0.0` without explicit human approval
 - Present this table via `scripts/audit/decision_advisor.py --category infra`; the human
   chooses and the approved budget is recorded in the project `AGENTS.md` / ADR.
 - Right-size before paying: `finops/infrastructure-cost-control.md` (limits, retention, egress).
+
+## 7. Local Dev / VM (LAMP) & Docker Redirect-Prevention Checklist
+
+Infinite redirect loops (`ERR_TOO_MANY_REDIRECTS`) in a local stack almost always come
+from one of three causes. Check them in this order:
+
+1. **Web Server `DocumentRoot`** — must point directly at the public subdirectory
+   (`/app` or `/public`), **never** the repository root. Enable `mod_rewrite` and
+   `AllowOverride All` (Apache) or the proper `try_files` rule (Nginx). A wrong root
+   makes every route fall through to the redirect catch-all.
+2. **Disable HTTPS Enforcement in Local Dev** — set `APP_ENV=development` and
+   `FORCE_HTTPS=false` on local HTTP environments without SSL certificates. An active
+   force-HTTPS flag on an HTTP-only host bounces the browser forever. If the browser
+   already cached an HSTS entry for the host, **clear the HSTS cache or test in an
+   Incognito window** — HSTS is cached client-side and ignores server-side fixes.
+3. **Session & Cache Write Permissions** — the web server user (`www-data`) must own or
+   have write permissions on the session storage and cache directories. When a session
+   write fails, the session check fails too and the app redirects to login again — loop.
+
+```bash
+# quick permission fix (LAMP example)
+sudo chown -R www-data:www-data /var/lib/php/sessions <app>/var/session <app>/var/cache
+```
+
+- [ ] `DocumentRoot` (Apache) / `root` (Nginx) points at `app/` or `public/` — not the repo root.
+- [ ] `APP_ENV=development` + `FORCE_HTTPS=false` on HTTP-only local environments.
+- [ ] `www-data` can write session + cache directories.
+- [ ] Browser HSTS cache cleared (or Incognito used) after an HTTPS-enforcement change.

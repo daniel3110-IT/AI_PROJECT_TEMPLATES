@@ -47,6 +47,14 @@
    per call) or split the file into two edits. Never abandon the step.
 4. Never re-read a file you just edited; verify with a targeted read of the changed
    range only.
+5. **New-Chat reset (context reset — mandatory FinOps control):** after completing a run
+   or reaching **15–20 turns**, open a **fresh chat thread** and resume via
+   `workflows/00-handoff-snapshot.md` — never grow one thread past the budget;
+   compounding input tokens are the largest FinOps leak.
+
+Both rules (**Stay-in-ACT without backward switching** + **New-Chat reset every 15–20
+turns via handoff snapshot**) are mirrored as mandatory cost controls in `AGENTS.md` §2d
+and `finops/llm-token-optimization.md` §2.7–§2.8.
 
 ## 4. Micro-planning & bug-fix loop (inside ACT MODE)
 

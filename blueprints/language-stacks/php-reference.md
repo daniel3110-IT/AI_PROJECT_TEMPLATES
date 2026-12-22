@@ -24,7 +24,7 @@
 ## 2. Templates available in `reference/php-templates/`
 
 `bootstrap.sh` (scaffold) · `Dockerfile` · `docker-compose.yml` · `vhost.conf` ·
-`php.ini` · `phpcs.xml.dist` · `ruff.toml` · `editorconfig` · `gitignore` ·
+`php.ini` · `opcache.ini` · `phpcs.xml.dist` · `ruff.toml` · `editorconfig` · `gitignore` · `dockerignore` ·
 `env.template` · `ci.yml` · `Makefile` · `core/bootstrap.php` · `core/integrations.php` ·
 `core/index.php` · `core/migrate.php` · `core/0001_init.sql` · `core/tokens.css` ·
 `core/smoke.sh`.
@@ -49,9 +49,61 @@
 | `smoke.sh` | `testing/test-pyramid.md` (core-only gate) |
 | `ci.yml` | `cicd/pipeline-and-gates.md` |
 
-## 5. Acceptance
+## 5. PHP Dev OPcache Configuration (mandatory in Dev)
+
+Frameworkless PHP re-parses **every include file on every request** — this is the
+number-one cause of sluggish page loads. Enable OPcache in Dev and mount this ini
+(`docker/dev/php/opcache.ini` → `/usr/local/etc/php/conf.d/99-opcache.ini:ro`; see
+`blueprints/infrastructure/docker-compose.dev.yml`):
+
+```ini
+; Dev OPcache: parse each PHP file once, re-validate changed files every 2s.
+opcache.enable=1
+opcache.memory_consumption=128
+opcache.validate_timestamps=1
+opcache.revalidate_freq=2
+; Performance tuning — room for large multi-file codebases + JIT:
+opcache.interned_strings_buffer=16
+opcache.max_accelerated_files=10000
+opcache.jit=tracing
+opcache.jit_buffer_size=64M
+```
+
+- `validate_timestamps=1` + `revalidate_freq=2`: edits stay live with ≤ 2 s latency.
+- `interned_strings_buffer=16` + `max_accelerated_files=10000`: defaults (8 MB / 10 k
+  files) thrash on large multi-file codebases — raise them in Dev.
+- `jit=tracing` + `jit_buffer_size=64M`: OPcache JIT for CPU-heavy PHP; compatible with
+  `validate_timestamps=1`. Disable when step-debugging with Xdebug.
+- Realpath cache in `php.ini`: `realpath_cache_size=4096K` + `realpath_cache_ttl=600`
+  — faster include resolution on deep include trees.
+- Production keeps `validate_timestamps=0` (preloaded, immutable code — see the hardened image).
+- Verify: `<?php var_dump(opcache_get_status()['opcache_enabled']);` → `bool(true)`.
+
+## 6. Short Connection/Read Timeouts & Graceful Fallbacks
+
+An offline optional service (Mail, LDAP, AI-RAG, payment simulator) must **never block
+page loads**. For every optional external call:
+
+- **Connect/read timeouts < 2–3 s** (health checks 2–3 s, LLM connect ≤ 3 s, payment ≤ 6 s);
+  never rely on the language default (which can be minutes).
+- Divert through the integration flag resolver (`integration_guard()`) — flag OFF means
+  no network call at all.
+- Client returns `{ok, data, error}` and never throws; log the failure via `error_log()`
+  and render the feature's "unavailable" state.
+- The core page must still return 200 with every optional service down
+  (core-only gate: `blueprints/architecture/decoupling-core-integrations.md`).
+
+```php
+$ctx = stream_context_create(['http' => ['timeout' => 2]]);
+$res = mail_client()->send($msg);                 // never throws
+if (!$res['ok']) { error_log('[mail] ' . $res['error']); /* degrade: queue in outbox */ }
+```
+
+## 7. Acceptance
 - [ ] Only `app/public/` is web-reachable.
 - [ ] Native PDO; no shim; all inputs parameterized.
 - [ ] Numbered migrations + `schema_migrations`.
 - [ ] Dev tooling (tests/static analysis) present and run in CI.
 - [ ] Secrets via env/AEAD; strict-CSP-ready frontend.
+- [ ] Dev OPcache enabled (`opcache.enable=1`, `revalidate_freq=2`) and mounted via compose.
+- [ ] Optional external calls time out in < 2–3 s and degrade gracefully (core stays 200).

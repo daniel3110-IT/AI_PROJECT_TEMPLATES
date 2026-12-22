@@ -1,0 +1,18 @@
+# .dockerignore — shrink the build context (faster builds, no secrets in the context).
+# Copied to the project root as `.dockerignore` by bootstrap.sh.
+# The image only needs: app/ · database/ · docker/app/vhost.conf
+.git
+.github
+docs
+tests
+tools
+docker/dev
+*.md
+.env
+.env.*
+.editorconfig
+.gitignore
+.dockerignore
+phpcs.xml.dist
+ruff.toml
+Makefile

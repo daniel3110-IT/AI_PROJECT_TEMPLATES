@@ -82,7 +82,7 @@ The existing requirements plan is **solid in substance regarding the task/tier c
 
 | Component | Version / status (audit 2026-12-14) | Dependency / risk |
 | :--- | :--- | :--- |
-| Docker Engine + Compose v2 | planned in `Setup-Computer.txt`; **not visible inside the VS Code Flatpak sandbox** (`which docker` without a hit) – check on the host | basis for LiteLLM, Postgres, Langfuse, n8n |
+| Docker Engine + Compose v2 | **present on the host — verified 2026-12-22: Docker 29.1.3 + Compose 2.40.3**; not visible inside the VS Code Flatpak sandbox (`which docker` without a hit) – reachable via `flatpak-spawn --host docker …` | basis for LiteLLM, Postgres, Langfuse, n8n |
 | Ollama | **not installed** (check on host) | Vulkan backend for Radeon 680M; alternatively ROCm with `HSA_OVERRIDE_GFX_VERSION=10.3.0` (unofficial) |
 | `/dev/kfd`, `/dev/dri/renderD128` | **present** | prerequisite for ROCm or Vulkan GPU access; the user must be in the `render` and `video` groups |
 | LM Studio | in the setup list | its own server `:1234`; competes with Ollama for UMA memory, never load both models in parallel |
@@ -689,7 +689,7 @@ gantt
 | `01_Projekte/ki-hybrid-gateway/scripts/create_keys.sh` | virtual keys C0/C1/C2 | ✅ `bash -n`, JSON build tested |
 | `01_Projekte/ki-hybrid-gateway/scripts/bench_local.py` | local/gateway benchmark → CSV | ✅ `py_compile`, `--help` |
 
-**Not tested live** (neither Ollama nor Docker is available in the VS Code Flatpak sandbox): starting the LiteLLM stack, real benchmarks, the fallback test and `create_keys.sh` against a running instance. These steps are defined as acceptance points in roadmap phase 1 (1.4–1.7).
+**Not tested live** (as of 2026-12-14: neither Ollama nor Docker was available in the VS Code Flatpak sandbox; **update 2026-12-22: host Docker 29.1.3 + Compose 2.40.3 verified reachable via `flatpak-spawn --host docker`**, Ollama still unverified): starting the LiteLLM stack, real benchmarks, the fallback test and `create_keys.sh` against a running instance. These steps are defined as acceptance points in roadmap phase 1 (1.4–1.7).
 
 ## Appendix B – Sources (retrieved 2026-12-14)
 

@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # =============================================================================
 # __PROJECT_NAME__ - application image (Apache 2.4 + mod_php)
 # Derived from KI_CINEHAUS Dockerfile (Rev. 39). Lessons applied:
@@ -7,18 +8,22 @@
 #   * only app/public is web-reachable; app/src, app/cli stay outside DocumentRoot
 #   * production php.ini; the dev stack mounts php-dev.ini on top
 # Build context = project root:  docker build -f docker/app/Dockerfile .
+# Speed: keep a `.dockerignore` at the project root (php-templates ships one) and
+# use the BuildKit apt cache mounts below -> fast rebuilds after layer invalidation.
 # =============================================================================
 ARG PHP_VERSION=8.5
 FROM php:${PHP_VERSION}-apache
 
-RUN apt-get update \
+# BuildKit cache mounts: apt lists + package cache survive between builds.
+RUN --mount=type=cache,target=/var/cache/apt \
+    --mount=type=cache,target=/var/lib/apt/lists \
+    apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev curl \
     && docker-php-ext-install -j"$(nproc)" pdo_mysql intl \
     && { php -m | grep -qi '^Zend OPcache$' || docker-php-ext-install opcache; } \
     && a2enmod headers deflate expires \
     && echo 'ServerName localhost' > /etc/apache2/conf-available/servername.conf \
-    && a2enconf servername \
-    && rm -rf /var/lib/apt/lists/*
+    && a2enconf servername
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { echo 'expose_php=Off'; echo 'upload_max_filesize=16M'; echo 'post_max_size=20M'; } \

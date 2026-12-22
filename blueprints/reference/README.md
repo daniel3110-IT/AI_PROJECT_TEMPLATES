@@ -6,7 +6,7 @@ supply copy-ready content.
 
 | Item | What it is | Use |
 |---|---|---|
-| `php-templates/` | 19 copy-ready files (PHP/PDO, Compose, Dockerfile, vhost, phpcs, ruff, editorconfig, gitignore, env.template, ci.yml, Makefile, `core/` skeleton) | scaffold a PHP reference project (`language-stacks/php-reference.md`) |
+| `php-templates/` | 21 copy-ready files (PHP/PDO, Compose, Dockerfile, vhost, `php.ini` + `opcache.ini`, phpcs, ruff, editorconfig, gitignore, dockerignore, env.template, ci.yml, Makefile, `core/` skeleton) | scaffold a PHP reference project (`language-stacks/php-reference.md`) |
 | `agent-md-full-template.md` | the full AGENTS.md template with placeholder checklist + self-evolution protocol | start a project `AGENTS.md`; fill the `«…»` slots |
 | `lessons-from-cinehaus.md` | the 10 design principles + 20 optimization lessons extracted from the source | rationale + checklist in one page |
 

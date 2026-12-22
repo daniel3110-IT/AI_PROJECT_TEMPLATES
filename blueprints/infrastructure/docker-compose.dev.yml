@@ -1,0 +1,174 @@
+# docker-compose.dev.yml — UNTHROTTLED local development baseline (app + db)
+# Copy:     cp blueprints/infrastructure/docker-compose.dev.yml docker-compose.dev.yml
+# Validate: docker compose -f docker-compose.dev.yml config
+# Run:      docker compose -f docker-compose.dev.yml up -d --wait
+# Speed:    keep a `.dockerignore` at the project root (php-templates ships one) —
+#           small build context + BuildKit cache mounts = fast rebuilds.
+#
+# DEV vs PROD — read this first:
+#   * This file is for LOCAL DEV ONLY. It has NO deploy.resources.limits on purpose:
+#     builds, PHP requests and DB seeds run at full host CPU/RAM speed.
+#   * Staging/Production MUST use blueprints/infrastructure/docker-compose-hardened.yml
+#     (mandatory CPU/RAM limits + worst-case sum check, finops/infrastructure-cost-control.md).
+#   * Default stack is CORE ONLY: app + db. Optional tools never slow a normal `up`.
+#
+# Optional services — opt-in via Docker profiles:
+#   docker compose -f docker-compose.dev.yml --profile tools up -d   # + phpmyadmin, mailpit
+#   docker compose -f docker-compose.dev.yml --profile full  up -d   # + redis, ai-worker
+#
+# Rules kept even in Dev: every secret is REQUIRED (${VAR:?}), no default passwords,
+# ports bind to 127.0.0.1 only, pinned image tags, healthchecks, log rotation.
+# ---------------------------------------------------------------------------------------
+
+name: ${COMPOSE_PROJECT_NAME:-app}-dev
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+networks:
+  core:
+    internal: true      # app <-> db traffic stays private
+  edge: {}              # loopback-published ports only
+
+volumes:
+  db_data:
+  storage:              # writable runtime dir (sessions/cache/uploads)
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile   # PHP + Apache image (see blueprints/reference/php-templates/)
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-app
+    restart: "no"                          # dev: no auto-restart loops while debugging
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      FORCE_HTTPS: ${FORCE_HTTPS:-false}   # local HTTP dev: no TLS cert -> no redirects
+    ports:
+      - "127.0.0.1:${APP_HTTP_PORT:-8081}:80"
+    volumes:
+      # Native Linux bind mount (fastest). macOS: append `:cached` (app -> container);
+      # Windows: keep the repo INSIDE the WSL2 Linux filesystem (/home/...), never /mnt/c/.
+      - ./app:/var/www/app
+      - ./database:/var/www/database:ro
+      # Dev OPcache config — mount the ini below (see the end of this file for its content).
+      - ./docker/dev/php/opcache.ini:/usr/local/etc/php/conf.d/99-opcache.ini:ro
+      # Dev php.ini (display_errors=On, session hardening) — optional, same directory.
+      # - ./docker/dev/php/php-dev.ini:/usr/local/etc/php/conf.d/zz-app-dev.ini:ro
+      - storage:/var/www/storage
+    networks: [core, edge]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/ -o /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    logging: *default-logging
+    # NO deploy.resources.limits HERE — local dev runs unthrottled at full host speed.
+    # Limits are mandatory in blueprints/infrastructure/docker-compose-hardened.yml (Staging/Prod).
+
+  db:
+    image: mariadb:11.4                     # pinned tag — never :latest
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-db
+    restart: "no"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${APP_DB_ROOT_PASS:?set APP_DB_ROOT_PASS in .env}
+      MARIADB_DATABASE: ${APP_DB_NAME:?set APP_DB_NAME in .env}
+    ports:
+      - "127.0.0.1:${APP_DB_PORT:-3307}:3306"   # loopback only; host tools can connect
+    volumes:
+      - db_data:/var/lib/mysql
+      # First-start init scripts (optional): mount ./database/init:/docker-entrypoint-initdb.d:ro
+    networks: [core]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s                        # fast Dev startup — app waits only seconds
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+    # NO deploy.resources.limits — unthrottled (see header).
+
+  # ----- OPTIONAL SERVICES — Docker profiles only, never part of the default `up` -----
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-phpmyadmin
+    restart: "no"
+    profiles: ["tools"]                   # docker compose --profile tools up -d
+    environment:
+      PMA_HOST: db
+      PMA_USER: ${PMA_USER:?set PMA_USER in .env}
+      PMA_PASSWORD: ${PMA_PASS:?set PMA_PASS in .env}
+    ports:
+      - "127.0.0.1:${APP_PMA_PORT:-8082}:80"
+    networks: [core, edge]
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *default-logging
+
+  mail:
+    image: axllent/mailpit:v1.20          # SMTP catcher — UI on 8025, SMTP on 1025
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-mail
+    restart: "no"
+    profiles: ["tools"]                   # docker compose --profile tools up -d
+    ports:
+      - "127.0.0.1:${APP_MAIL_UI_PORT:-8025}:8025"
+      - "127.0.0.1:${APP_MAIL_SMTP_PORT:-1025}:1025"
+    networks: [core, edge]
+    logging: *default-logging
+
+  redis:
+    image: redis:7-alpine
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-redis
+    restart: "no"
+    profiles: ["full"]                    # docker compose --profile full up -d
+    command: ["redis-server", "--save", "", "--appendonly", "no"]   # dev: no persistence
+    ports:
+      - "127.0.0.1:${APP_REDIS_PORT:-6379}:6379"
+    networks: [core]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging: *default-logging
+
+  ai-worker:
+    build:
+      context: .
+      dockerfile: docker/ai-worker/Dockerfile   # your worker image; optional in Dev
+    container_name: ${COMPOSE_PROJECT_NAME:-app}-ai-worker
+    restart: "no"
+    profiles: ["full"]                    # docker compose --profile full up -d
+    env_file: .env
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+    networks: [core]
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *default-logging
+    # Dev only: long AI jobs must never throttle the web stack -> keep the worker
+    # OUT of the default stack (profiles) instead of capping it.
+
+# ---------------------------------------------------------------------------------------
+# docker/dev/php/opcache.ini — copy verbatim to the mounted path (dev OPcache):
+#
+#   ; Dev OPcache: parse each PHP file once, re-validate changed files every 2s.
+#   opcache.enable=1
+#   opcache.memory_consumption=128
+#   opcache.validate_timestamps=1
+#   opcache.revalidate_freq=2
+#
+# Why: frameworkless PHP re-parses every include per request -> sluggish page loads.
+#     With OPcache on, requests drop to milliseconds; revalidate_freq=2 keeps edits live.
+# Production keeps validate_timestamps=0 (see the hardened image / php.ini-production).
+# ---------------------------------------------------------------------------------------
