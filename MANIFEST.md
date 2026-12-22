@@ -91,6 +91,8 @@ Per-app-type Single vs Multi-Tenant profiles (Software, App, Website, Web App, S
 |---|---|
 | Debugging, refactoring, security hardening, API versioning, packaging, testing | `07_skills_workflows/sop_workflows.md` |
 | PLAN → ACT transition | `HANDOFF_CHECKLIST.md` |
+| Multi-wave task tracking / open topics register | `workflows/06-open-topics-tracker.md` |
+| Capture / carry forward reusable project knowledge | `PROJECT_KNOWLEDGE/README.md` |
 
 ## Common Recipes
 - **SaaS Web App (TypeScript full-stack):** Core + multi_tenancy + web_frontend + backend_enterprise + os_and_targets + database_caching + active model file.

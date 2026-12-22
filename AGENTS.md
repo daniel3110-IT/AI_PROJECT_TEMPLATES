@@ -162,6 +162,25 @@ conventions. Load exactly one guideline file per task.**
 
 ---
 
+## 2h. Reusable Knowledge Base (`PROJECT_KNOWLEDGE/`)
+
+**Capture and carry forward verified engineering knowledge** so the next project does
+not relearn it. `PROJECT_KNOWLEDGE/` is a copy-carry module set: architecture, stack /
+infra, security / network, and a reusable pattern + pitfall catalog.
+
+| # | Rule |
+|---|---|
+| 1 | Read `PROJECT_KNOWLEDGE/README.md` first, then load **only** the module the current task needs (never the whole folder — `TEMPLATE_INDEX.md` §2 budgets). |
+| 2 | Populate it with **verified** facts only: paths, commands, measured results — no aspirations. |
+| 3 | Strip product-specific names before copying the folder into a successor project; keep the pattern, drop the brand. |
+| 4 | Never place credentials, real environment values or customer data in it — variable names only. |
+| 5 | Multi-wave task status lives in one register (`workflows/06-open-topics-tracker.md`); renames/legacy names are recorded in `docs/guidelines/language-identity-map.md`. |
+
+Binding artefacts: `PROJECT_KNOWLEDGE/README.md` · `workflows/06-open-topics-tracker.md` ·
+`docs/guidelines/language-identity-map.md` · `docs/lessons-learned-and-pitfalls.md`.
+
+---
+
 ## 3. Context hygiene (token discipline)
 
 1. **Grep before you read.** `grep -rn "symbol" <source dirs>` first; read files only after.

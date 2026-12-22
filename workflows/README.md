@@ -11,6 +11,7 @@ criteria** — you advance only when the criteria are met.
 | `03-testing-verification.md` | unit, API contract, containerized integration, UI/layout regression | proving it works |
 | `04-debugging-postmortem.md` | root-cause triage without side effects + retrospective | something broke |
 | `05-vertical-slice-protocol.md` | the master loop that binds 01–04 for **every** feature | always |
+| `06-open-topics-tracker.md` | multi-wave task register + per-topic slice detail + session verification evidence | coordinating several tasks across waves/threads |
 
 ## The master loop (summary)
 
