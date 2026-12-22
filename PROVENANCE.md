@@ -15,7 +15,7 @@
 | Publisher | `daniel3110-IT/AI_PROJECT_TEMPLATES` (GitHub template repository) |
 | Origin | Built from the hard-won lessons of `AI_CINEHAUS_Cinemasystem_SASS` (Rev. 11 → 45), generalized so no project relearns them |
 | First release | v1.0.0 (Dec 2026) — initial suite derived from `KI_CINEHAUS` Rev. 39–44 (`docs/`, `AGENT.md`, after-action reports) |
-| Current version | **v1.10.0** (2026-12-22) |
+| Current version | **v1.11.0** (2026-12-22) |
 | Scope | **Dev & Test environments only** — Production stays AI-free (`AGENTS.md` §2e) |
 | Nature | A GitHub template repository, not a runnable app: the operating system a human + AI team boots **before** the first line of product code |
 | License | MIT (see [`LICENSE`](./LICENSE)) |
@@ -43,6 +43,16 @@
 
 ### 2.2 Release history (newest first)
 
+- **v1.11.0** (2026-12-22): **reusable knowledge base + multi-wave tracking + identity map** — new
+  `PROJECT_KNOWLEDGE/` copy-carry knowledge base (`README.md` + 4 domain-agnostic module
+  templates: `01_ARCHITECTURE_AND_STRUCTURE.md`, `02_TECH_STACK_AND_INFRA.md`,
+  `03_SECURITY_NETWORK_SOCKETS.md`, `04_REUSABLE_PATTERNS_AND_LESSONS.md`; English only,
+  ≤350 lines, no secrets) generalized from the source project's knowledge base; new
+  `AGENTS.md` §2h (Reusable Knowledge Base) binding rule; new
+  `workflows/06-open-topics-tracker.md` (multi-wave task register + per-topic slice detail +
+  session verification evidence); new `docs/guidelines/language-identity-map.md` (rename-wave
+  and deferred-legacy-name recording); `TEMPLATE_INDEX.md`, `MANIFEST.md`, `README.md`,
+  `workflows/README.md` and `docs/guidelines/README.md` synchronized.
 - **v1.10.0** (2026-12-22): **context-routing layer (lazy-loading router)** — new
   `MANIFEST.md` (5-dimension lookup router: App Type · Language/Framework · Database ·
   Architecture · Infra/OS; per-session load of `00_core/` + one matching dimension file +

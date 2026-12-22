@@ -73,6 +73,9 @@
 | Take over / migrate a legacy project | `docs/legacy-migration-playbook.md` | blueprints internals |
 | See measured AI cost evidence (85/12/3 proof) | `docs/finops-empirical-report.md` | provider docs |
 | Stop over-engineering / scope creep | `docs/anti-over-engineering-rules.md` | – |
+| Capture / copy reusable project knowledge | `PROJECT_KNOWLEDGE/README.md` → the matching module (01–04) | whole repo |
+| Track multi-wave tasks / open topics | `workflows/06-open-topics-tracker.md` | whole `workflows/` |
+| Record a rename wave / deferred legacy names | `docs/guidelines/language-identity-map.md` | other guideline files |
 
 ## 2. Context budgets (enforce them)
 
@@ -142,3 +145,5 @@ The authoritative per-artifact table is `tiers/scaling_matrix.md`. Quick guide:
 | `docs/lessons-learned-and-pitfalls.md` · `docs/legacy-migration-playbook.md` · `docs/finops-empirical-report.md` · `docs/anti-over-engineering-rules.md` | ✅ | ✅ | ✅ | ✅ |
 | `docs/guidelines/*` (one file per task) | ✅ | ✅ | ✅ | ✅ |
 | `blueprints/infrastructure/docker-compose.dev.yml` | ✅ | ✅ | ✅ | ✅ |
+| `workflows/06-open-topics-tracker.md` | opt | opt | ✅ | ✅ |
+| `PROJECT_KNOWLEDGE/README.md` (+ modules 01–04) | opt | ✅ | ✅ | ✅ |

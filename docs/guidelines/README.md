@@ -14,6 +14,7 @@
 | Security posture, auth, secrets, headers, audit | `security-guidelines.md` |
 | Operational scripts, CI/CD, containers, ops tooling | `operational-guidelines.md` |
 | UI components, design tokens, accessibility | `ui-ux-guidelines.md` |
+| Rename identifiers / record deferred legacy names | `language-identity-map.md` |
 
 **Agent loading rule (binding):**
 
@@ -31,6 +32,7 @@
 | `security-guidelines.md` | Input validation, output encoding, session hardening, secrets, CSRF, audit trails |
 | `operational-guidelines.md` | Scripting standards, CI/CD gates, container hygiene, log rotation, dry-run contracts |
 | `ui-ux-guidelines.md` | Design tokens, component discipline, accessibility, no-inline-styles, responsive rules |
+| `language-identity-map.md` | Rename-wave recording, deferred legacy names, identifier-namespace language rules |
 
 ## 3. Relationship to other template files
 

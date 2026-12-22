@@ -133,3 +133,30 @@ post-mortem entry in `BUG_FIX_LOG.md`, pick the conservative workaround, continu
 The same protocol applies to every future update of this template: analyze → write
 the successor of this file → execute in ACT MODE with the bug-fix loop → record the
 verification results here.
+
+
+---
+
+## 8. Run 2026-12-22 — v1.11.0 delta (PROJECT_KNOWLEDGE · open-topics tracker · identity map)
+
+Delta audit of `AI_CINEHAUS_Cinemasystem_SASS` against the v1.10.0 template (which already
+carried the earlier extraction) surfaced three artifacts absent from the template,
+generalized here and stripped of all domain-specific names:
+
+| # | Target path | Action |
+|---|---|---|
+| E1 | `PROJECT_KNOWLEDGE/README.md` | create — reusable knowledge-base index (domain-agnostic) |
+| E2 | `PROJECT_KNOWLEDGE/01_ARCHITECTURE_AND_STRUCTURE.md` | create — architecture knowledge template |
+| E3 | `PROJECT_KNOWLEDGE/02_TECH_STACK_AND_INFRA.md` | create — stack/infra knowledge template |
+| E4 | `PROJECT_KNOWLEDGE/03_SECURITY_NETWORK_SOCKETS.md` | create — security/network knowledge template |
+| E5 | `PROJECT_KNOWLEDGE/04_REUSABLE_PATTERNS_AND_LESSONS.md` | create — patterns/pitfalls template |
+| E6 | `workflows/06-open-topics-tracker.md` | create — multi-wave task/status register |
+| E7 | `docs/guidelines/language-identity-map.md` | create — rename-wave / legacy-name record |
+| E8 | `AGENTS.md` | add §2h Reusable Knowledge Base |
+| E9 | `TEMPLATE_INDEX.md`, `MANIFEST.md`, `README.md`, `PROVENANCE.md`, `workflows/README.md`, `docs/guidelines/README.md` | register the new artifacts + bump to v1.11.0 |
+
+Verification (this environment): static file verification via `read_files`; the shell
+audit scripts (`verify_repo_integrity.py --strict`, `secret_scanner.py`) are recorded as
+`UNVERIFIED` here because the terminal output was not capturable (see `BUG_FIX_LOG.md`).
+All additions are English only, ≤350 lines, no secrets, links resolve to existing files.
+
